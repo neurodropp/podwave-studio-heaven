@@ -6,6 +6,17 @@ import { useNavigate } from "react-router-dom";
 import { formatListeningTime } from "@/lib/utils";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
 
+interface Podcast {
+  id: string;
+  title: string;
+  description: string;
+  coverImage: string;
+  episodeCount: number;
+  totalListens: number;
+  totalDownloads: number;
+  totalListeningTime: number;
+}
+
 const Index = () => {
   const navigate = useNavigate();
   const [sortField, setSortField] = useState<'listens' | 'downloads' | 'episodes' | 'listeningTime'>('listens');
