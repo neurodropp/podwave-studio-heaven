@@ -22,16 +22,18 @@ const EditEpisode = () => {
       // Here you would typically fetch the episode data
       // This is a mock implementation
       return {
+        podcastId: id,
         title: "Understanding React Hooks",
         description: "Deep dive into React Hooks",
         episodeNumber: 1,
         season: 1,
-        type: "full",
+        type: "full" as const,
         explicit: "false",
         keywords: "react, hooks, javascript",
         duration: 1800,
         fileSize: 15000000,
-      };
+        audioFile: null,
+      } as EpisodeFormValues;
     },
   });
 
