@@ -19,7 +19,7 @@ const PodcastDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'episodes' | 'listeningTime'>('views');
-  const [sortField, setSortField] = useState<'listens' | 'downloads' | 'episodes' | 'listeningTime'>('listens');
+  const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('listens');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   // Mock data - replace with actual data fetching
@@ -37,6 +37,8 @@ const PodcastDetails = () => {
       {
         id: "1",
         title: "Episode 1",
+        episodeNumber: 1,
+        duration: 1800,
         listens: 150,
         downloads: 80,
         listeningTime: 1200,
@@ -45,6 +47,8 @@ const PodcastDetails = () => {
       {
         id: "2",
         title: "Episode 2",
+        episodeNumber: 2,
+        duration: 2400,
         listens: 300,
         downloads: 160,
         listeningTime: 1800,
@@ -75,7 +79,7 @@ const PodcastDetails = () => {
     },
   };
 
-  const handleSort = (field: 'listens' | 'downloads' | 'episodes' | 'listeningTime') => {
+  const handleSort = (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => {
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {

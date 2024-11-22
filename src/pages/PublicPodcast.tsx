@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { formatListeningTime } from "@/lib/utils";
@@ -7,7 +7,8 @@ import { useState } from "react";
 
 const PublicPodcast = () => {
   const { id } = useParams();
-  const [sortField, setSortField] = useState<'listens' | 'downloads' | 'episodes' | 'listeningTime'>('listens');
+  const navigate = useNavigate();
+  const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('listens');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   const { data: podcast, isLoading } = useQuery({
@@ -24,6 +25,8 @@ const PublicPodcast = () => {
           {
             id: "1",
             title: "Understanding React Hooks",
+            episodeNumber: 1,
+            duration: 1800,
             listens: 150,
             downloads: 80,
             listeningTime: 1200,
@@ -32,6 +35,8 @@ const PublicPodcast = () => {
           {
             id: "2",
             title: "Advanced TypeScript Tips",
+            episodeNumber: 2,
+            duration: 2400,
             listens: 300,
             downloads: 160,
             listeningTime: 1800,
@@ -42,7 +47,7 @@ const PublicPodcast = () => {
     },
   });
 
-  const handleSort = (field: 'listens' | 'downloads' | 'episodes' | 'listeningTime') => {
+  const handleSort = (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => {
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {
