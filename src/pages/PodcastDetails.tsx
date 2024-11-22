@@ -7,10 +7,13 @@ import { useState } from "react";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
 import { DateRange } from "react-day-picker";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useToast } from "@/hooks/use-toast";
 
 const PodcastDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'episodes' | 'listeningTime'>('views');
   const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('listens');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
@@ -79,6 +82,22 @@ const PodcastDetails = () => {
     },
   };
 
+  const handleCopyRSSLink = async () => {
+    const success = await copyToClipboard(podcast.rssLink);
+    if (success) {
+      toast({
+        title: "Success",
+        description: "RSS feed URL copied to clipboard!",
+      });
+    } else {
+      toast({
+        title: "Error",
+        description: "Failed to copy RSS feed URL",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleSort = (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => {
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
@@ -103,7 +122,7 @@ const PodcastDetails = () => {
           <div className="flex gap-2">
             <Button
               variant="outline"
-              onClick={() => window.open(podcast.rssLink, "_blank")}
+              onClick={handleCopyRSSLink}
             >
               <Rss className="mr-2 h-4 w-4" />
               RSS Feed
