@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import Index from "./pages/Index";
 import NewPodcast from "./pages/NewPodcast";
+import EditPodcast from "./pages/EditPodcast";
 import NewEpisode from "./pages/NewEpisode";
 import PodcastDetails from "./pages/PodcastDetails";
 
@@ -22,6 +23,7 @@ const App = () => (
           <Route path="/login" element={<Login />} />
           <Route path="/dashboard" element={<Index />} />
           <Route path="/new-podcast" element={<NewPodcast />} />
+          <Route path="/edit-podcast/:id" element={<EditPodcast />} />
           <Route path="/new-episode" element={<NewEpisode />} />
           <Route path="/podcast/:id" element={<PodcastDetails />} />
         </Routes>
