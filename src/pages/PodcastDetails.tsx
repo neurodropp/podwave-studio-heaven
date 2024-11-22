@@ -21,8 +21,13 @@ const PodcastDetails = () => {
   const podcast = {
     id,
     title: "Tech Talk Weekly",
-    description: "Latest in technology and development",
-    coverImage: "/placeholder.svg",
+    description: "Latest in technology and development. We cover everything from web development to artificial intelligence, bringing you the most relevant tech discussions and insights.",
+    author: "John Doe",
+    email: "john@example.com",
+    category: "Technology",
+    language: "English",
+    website: "https://techtalkweekly.com",
+    coverImage: "https://images.unsplash.com/photo-1518770660439-4636190af475",
     episodeCount: 12,
     totalListens: 1500,
     totalDownloads: 800,
@@ -92,58 +97,82 @@ const PodcastDetails = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">{podcast.title}</h1>
-          <p className="mt-1 text-sm text-gray-500">{podcast.description}</p>
+      <div className="mb-8 grid gap-8 md:grid-cols-[300px_1fr]">
+        <div className="space-y-4">
+          <img
+            src={podcast.coverImage}
+            alt={podcast.title}
+            className="aspect-square w-full rounded-lg object-cover shadow-lg"
+          />
+          <div className="space-y-2">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => window.open(podcast.rssLink, "_blank")}
+            >
+              <Rss className="mr-2 h-4 w-4" />
+              RSS Feed
+            </Button>
+            <Button 
+              className="w-full"
+              onClick={() => navigate(`/edit-podcast/${id}`)}
+            >
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Podcast
+            </Button>
+          </div>
         </div>
-        <div className="flex gap-4">
-          <Button
-            variant="outline"
-            onClick={() => window.open(podcast.rssLink, "_blank")}
-          >
-            <Rss className="mr-2 h-4 w-4" />
-            RSS Feed
-          </Button>
-          <Button onClick={() => navigate(`/edit-podcast/${id}`)}>
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Podcast
-          </Button>
+        <div className="space-y-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">{podcast.title}</h1>
+            <p className="mt-2 text-gray-600">By {podcast.author}</p>
+            <p className="mt-4 text-gray-700">{podcast.description}</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <h3 className="font-semibold text-gray-900">Category</h3>
+              <p className="text-gray-600">{podcast.category}</p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900">Language</h3>
+              <p className="text-gray-600">{podcast.language}</p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900">Website</h3>
+              <a href={podcast.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                {podcast.website}
+              </a>
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900">Contact</h3>
+              <a href={`mailto:${podcast.email}`} className="text-blue-600 hover:underline">
+                {podcast.email}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Card 
-          className="cursor-pointer transition-colors hover:bg-gray-100" 
-          onClick={() => setSelectedMetric('views')}
-        >
+        <Card className="cursor-pointer transition-colors hover:bg-gray-100" onClick={() => setSelectedMetric('views')}>
           <CardContent className="p-6">
             <div className="text-2xl font-bold">{podcast.totalListens.toLocaleString()}</div>
             <div className="text-sm text-gray-500">Total Views</div>
           </CardContent>
         </Card>
-        <Card 
-          className="cursor-pointer transition-colors hover:bg-gray-100" 
-          onClick={() => setSelectedMetric('downloads')}
-        >
+        <Card className="cursor-pointer transition-colors hover:bg-gray-100" onClick={() => setSelectedMetric('downloads')}>
           <CardContent className="p-6">
             <div className="text-2xl font-bold">{podcast.totalDownloads.toLocaleString()}</div>
             <div className="text-sm text-gray-500">Total Downloads</div>
           </CardContent>
         </Card>
-        <Card 
-          className="cursor-pointer transition-colors hover:bg-gray-100" 
-          onClick={() => setSelectedMetric('episodes')}
-        >
+        <Card className="cursor-pointer transition-colors hover:bg-gray-100" onClick={() => setSelectedMetric('episodes')}>
           <CardContent className="p-6">
             <div className="text-2xl font-bold">{podcast.episodeCount}</div>
             <div className="text-sm text-gray-500">Episodes</div>
           </CardContent>
         </Card>
-        <Card 
-          className="cursor-pointer transition-colors hover:bg-gray-100" 
-          onClick={() => setSelectedMetric('listeningTime')}
-        >
+        <Card className="cursor-pointer transition-colors hover:bg-gray-100" onClick={() => setSelectedMetric('listeningTime')}>
           <CardContent className="p-6">
             <div className="text-2xl font-bold">{formatListeningTime(podcast.totalListeningTime)}</div>
             <div className="text-sm text-gray-500">Total Listening Time</div>
