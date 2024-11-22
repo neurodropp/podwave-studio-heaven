@@ -100,20 +100,17 @@ const EpisodeDetails = () => {
               alt={episode.title}
               className="aspect-square w-full rounded-lg object-cover shadow-lg"
             />
-            <div className="bg-white rounded-lg p-4 shadow">
-              <h3 className="font-semibold text-gray-900 mb-2">Episode Type</h3>
-              <div className="text-sm text-gray-500">{episode.type}</div>
-            </div>
           </div>
 
           <div className="space-y-6">
             <div className="space-y-2">
               <div className="flex flex-wrap gap-4 text-sm text-gray-500">
+                <span>Author: {episode.author}</span>
+                <span>Type: {episode.type}</span>
                 <span>Season {episode.season}</span>
                 <span>Episode {episode.episodeNumber}</span>
                 <span>Duration: {formatListeningTime(episode.duration)}</span>
                 <span>Published: {new Date(episode.publishDate).toLocaleDateString()}</span>
-                <span>Author: {episode.author}</span>
               </div>
             </div>
 

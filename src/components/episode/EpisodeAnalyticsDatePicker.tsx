@@ -21,34 +21,6 @@ export function EpisodeAnalyticsDatePicker({
 }: EpisodeAnalyticsDatePickerProps) {
   return (
     <div className="flex gap-2 items-center">
-      <Button 
-        variant={timeRange === 'week' ? 'default' : 'outline'} 
-        onClick={() => setTimeRange('week')}
-        size="sm"
-      >
-        Last Week
-      </Button>
-      <Button 
-        variant={timeRange === '30days' ? 'default' : 'outline'} 
-        onClick={() => setTimeRange('30days')}
-        size="sm"
-      >
-        Last 30 Days
-      </Button>
-      <Button 
-        variant={timeRange === '3months' ? 'default' : 'outline'} 
-        onClick={() => setTimeRange('3months')}
-        size="sm"
-      >
-        Last 3 Months
-      </Button>
-      <Button 
-        variant={timeRange === 'all' ? 'default' : 'outline'} 
-        onClick={() => setTimeRange('all')}
-        size="sm"
-      >
-        All Time
-      </Button>
       <Popover>
         <PopoverTrigger asChild>
           <Button
@@ -90,6 +62,34 @@ export function EpisodeAnalyticsDatePicker({
           />
         </PopoverContent>
       </Popover>
+      <Button 
+        variant={timeRange === 'week' ? 'default' : 'outline'} 
+        onClick={() => setTimeRange('week')}
+        size="sm"
+      >
+        Last Week
+      </Button>
+      <Button 
+        variant={timeRange === '30days' ? 'default' : 'outline'} 
+        onClick={() => setTimeRange('30days')}
+        size="sm"
+      >
+        Last 30 Days
+      </Button>
+      <Button 
+        variant={timeRange === '3months' ? 'default' : 'outline'} 
+        onClick={() => setTimeRange('3months')}
+        size="sm"
+      >
+        Last 3 Months
+      </Button>
+      <Button 
+        variant={timeRange === 'all' ? 'default' : 'outline'} 
+        onClick={() => setTimeRange('all')}
+        size="sm"
+      >
+        All Time
+      </Button>
     </div>
   );
 }
