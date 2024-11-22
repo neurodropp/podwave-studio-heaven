@@ -1,11 +1,10 @@
 import { z } from "zod";
 
+// Podcast Schema
 export const podcastSchema = z.object({
+  id: z.string().optional(),
   title: z.string().min(1, "Title is required").max(100),
-  description: z
-    .string()
-    .min(10, "Description must be at least 10 characters")
-    .max(4000),
+  description: z.string().min(10, "Description must be at least 10 characters").max(4000),
   author: z.string().min(1, "Author name is required"),
   email: z.string().email("Invalid email address"),
   category: z.string().min(1, "Category is required"),
@@ -14,9 +13,13 @@ export const podcastSchema = z.object({
   copyright: z.string().min(1, "Copyright information is required"),
   website: z.string().url("Must be a valid URL"),
   coverImage: z.any().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
 });
 
+// Episode Schema
 export const episodeSchema = z.object({
+  id: z.string().optional(),
   podcastId: z.string().min(1, "Please select a podcast"),
   title: z.string().min(1, "Title is required").max(100),
   description: z.string().min(10, "Description must be at least 10 characters").max(4000),
@@ -28,7 +31,43 @@ export const episodeSchema = z.object({
   audioFile: z.any(),
   duration: z.number().optional(),
   fileSize: z.number().optional(),
+  publishDate: z.string().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+});
+
+// Analytics Schema
+export const analyticsSchema = z.object({
+  id: z.string().optional(),
+  podcastId: z.string().optional(),
+  episodeId: z.string().optional(),
+  listens: z.number().default(0),
+  downloads: z.number().default(0),
+  listeningTime: z.number().default(0),
+  date: z.string(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
 });
 
 export type PodcastFormValues = z.infer<typeof podcastSchema>;
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
+export type AnalyticsValues = z.infer<typeof analyticsSchema>;
+
+// Database table types
+export type Podcast = z.infer<typeof podcastSchema>;
+export type Episode = z.infer<typeof episodeSchema>;
+export type Analytics = z.infer<typeof analyticsSchema>;
+
+// Database relationships
+export interface PodcastWithEpisodes extends Podcast {
+  episodes?: Episode[];
+}
+
+export interface EpisodeWithAnalytics extends Episode {
+  analytics?: Analytics[];
+}
+
+export interface PodcastWithEpisodesAndAnalytics extends Podcast {
+  episodes?: EpisodeWithAnalytics[];
+  analytics?: Analytics[];
+}
