@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import Index from "./pages/Index";
 import NewPodcast from "./pages/NewPodcast";
+import NewEpisode from "./pages/NewEpisode";
 
 const queryClient = new QueryClient();
 
