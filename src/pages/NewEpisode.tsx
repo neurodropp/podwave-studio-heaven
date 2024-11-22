@@ -11,6 +11,7 @@ import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
 
 const episodeSchema = z.object({
+  podcastId: z.string().min(1, "Please select a podcast"),
   title: z.string().min(1, "Title is required").max(100),
   description: z.string().min(10, "Description must be at least 10 characters").max(4000),
   episodeNumber: z.number().min(1, "Episode number must be at least 1"),
