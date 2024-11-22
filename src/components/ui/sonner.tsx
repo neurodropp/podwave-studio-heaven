@@ -13,6 +13,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       position="top-center"
       expand={false}
       closeButton
+      duration={3000}
       toastOptions={{
         classNames: {
           toast:
