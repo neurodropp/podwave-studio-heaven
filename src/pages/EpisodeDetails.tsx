@@ -23,12 +23,17 @@ const EpisodeDetails = () => {
   const episode = {
     id: episodeId,
     title: "Understanding React Hooks",
-    description: "Deep dive into React Hooks",
+    description: "In this episode, we dive deep into React Hooks, exploring how they work and best practices for using them effectively in your applications. We'll cover useState, useEffect, and custom hooks with practical examples.",
+    coverImage: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
     publishDate: "2024-02-15",
     duration: 1800,
+    episodeNumber: 1,
+    season: 1,
     totalListens: 500,
     totalDownloads: 300,
     totalListeningTime: 25000,
+    author: "John Doe",
+    type: "full",
     analytics: {
       views: [
         { date: "2024-01", value: 100 },
@@ -50,45 +55,56 @@ const EpisodeDetails = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
-          <p className="mt-1 text-sm text-gray-500">{episode.description}</p>
+      <div className="mb-8 grid gap-8 md:grid-cols-[300px_1fr]">
+        <div className="space-y-4">
+          <img
+            src={episode.coverImage}
+            alt={episode.title}
+            className="aspect-square w-full rounded-lg object-cover shadow-lg"
+          />
+          <Button 
+            className="w-full"
+            onClick={() => navigate(`/edit-episode/${id}/${episodeId}`)}
+          >
+            <Edit className="mr-2 h-4 w-4" />
+            Edit Episode
+          </Button>
         </div>
-        <Button onClick={() => navigate(`/edit-episode/${id}/${episodeId}`)}>
-          <Edit className="mr-2 h-4 w-4" />
-          Edit Episode
-        </Button>
-      </div>
 
-      <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card 
-          className="cursor-pointer transition-colors hover:bg-gray-100" 
-          onClick={() => setSelectedMetric('views')}
-        >
-          <CardContent className="p-6">
-            <div className="text-2xl font-bold">{episode.totalListens.toLocaleString()}</div>
-            <div className="text-sm text-gray-500">Total Views</div>
-          </CardContent>
-        </Card>
-        <Card 
-          className="cursor-pointer transition-colors hover:bg-gray-100" 
-          onClick={() => setSelectedMetric('downloads')}
-        >
-          <CardContent className="p-6">
-            <div className="text-2xl font-bold">{episode.totalDownloads.toLocaleString()}</div>
-            <div className="text-sm text-gray-500">Total Downloads</div>
-          </CardContent>
-        </Card>
-        <Card 
-          className="cursor-pointer transition-colors hover:bg-gray-100" 
-          onClick={() => setSelectedMetric('listeningTime')}
-        >
-          <CardContent className="p-6">
-            <div className="text-2xl font-bold">{formatListeningTime(episode.totalListeningTime)}</div>
-            <div className="text-sm text-gray-500">Total Listening Time</div>
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
+            <div className="mt-2 flex flex-wrap gap-4 text-sm text-gray-500">
+              <span>Season {episode.season}</span>
+              <span>Episode {episode.episodeNumber}</span>
+              <span>Duration: {formatListeningTime(episode.duration)}</span>
+              <span>Published: {new Date(episode.publishDate).toLocaleDateString()}</span>
+            </div>
+          </div>
+
+          <p className="text-gray-700">{episode.description}</p>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <Card>
+              <CardContent className="p-6">
+                <div className="text-2xl font-bold">{episode.totalListens.toLocaleString()}</div>
+                <div className="text-sm text-gray-500">Total Views</div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="text-2xl font-bold">{episode.totalDownloads.toLocaleString()}</div>
+                <div className="text-sm text-gray-500">Total Downloads</div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="text-2xl font-bold">{formatListeningTime(episode.totalListeningTime)}</div>
+                <div className="text-sm text-gray-500">Total Listening Time</div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
 
       <Card className="mb-8">
