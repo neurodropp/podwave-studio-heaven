@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 interface Episode {
   id: string;
   title: string;
+  episodeNumber: number;
+  duration: number;
   listens: number;
   downloads: number;
   listeningTime: number;
@@ -16,19 +18,37 @@ interface Episode {
 interface EpisodeListProps {
   episodes: Episode[];
   podcastId: string;
-  sortField: 'listens' | 'downloads' | 'episodes' | 'listeningTime';
+  sortField: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime';
   sortDirection: 'asc' | 'desc';
-  onSort: (field: 'listens' | 'downloads' | 'episodes' | 'listeningTime') => void;
+  onSort: (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => void;
 }
 
 export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onSort }: EpisodeListProps) => {
   const navigate = useNavigate();
 
   const sortedEpisodes = [...episodes].sort((a, b) => {
-    let valueA: number;
-    let valueB: number;
+    let valueA: string | number;
+    let valueB: string | number;
 
     switch (sortField) {
+      case 'title':
+        valueA = a.title.toLowerCase();
+        valueB = b.title.toLowerCase();
+        return sortDirection === 'asc' 
+          ? valueA.localeCompare(valueB)
+          : valueB.localeCompare(valueA);
+      case 'publishDate':
+        valueA = new Date(a.publishDate).getTime();
+        valueB = new Date(b.publishDate).getTime();
+        break;
+      case 'episodeNumber':
+        valueA = a.episodeNumber;
+        valueB = b.episodeNumber;
+        break;
+      case 'duration':
+        valueA = a.duration;
+        valueB = b.duration;
+        break;
       case 'listens':
         valueA = a.listens;
         valueB = b.listens;
@@ -45,41 +65,43 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
         return 0;
     }
 
-    return sortDirection === 'asc' ? valueA - valueB : valueB - valueA;
+    return sortDirection === 'asc' ? Number(valueA) - Number(valueB) : Number(valueB) - Number(valueA);
   });
+
+  const SortButton = ({ field, children }: { field: typeof sortField, children: React.ReactNode }) => (
+    <Button
+      variant="ghost"
+      onClick={() => onSort(field)}
+      className="flex items-center gap-2 hover:bg-transparent"
+    >
+      {children} <ArrowUpDown className="h-4 w-4" />
+    </Button>
+  );
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Title</TableHead>
-          <TableHead>Publish Date</TableHead>
           <TableHead>
-            <Button
-              variant="ghost"
-              onClick={() => onSort('listens')}
-              className="flex items-center gap-2 hover:bg-transparent"
-            >
-              Views <ArrowUpDown className="h-4 w-4" />
-            </Button>
+            <SortButton field="episodeNumber">Episode #</SortButton>
           </TableHead>
           <TableHead>
-            <Button
-              variant="ghost"
-              onClick={() => onSort('downloads')}
-              className="flex items-center gap-2 hover:bg-transparent"
-            >
-              Downloads <ArrowUpDown className="h-4 w-4" />
-            </Button>
+            <SortButton field="title">Title</SortButton>
           </TableHead>
           <TableHead>
-            <Button
-              variant="ghost"
-              onClick={() => onSort('listeningTime')}
-              className="flex items-center gap-2 hover:bg-transparent"
-            >
-              Listening Time <ArrowUpDown className="h-4 w-4" />
-            </Button>
+            <SortButton field="publishDate">Publish Date</SortButton>
+          </TableHead>
+          <TableHead>
+            <SortButton field="duration">Duration</SortButton>
+          </TableHead>
+          <TableHead>
+            <SortButton field="listens">Views</SortButton>
+          </TableHead>
+          <TableHead>
+            <SortButton field="downloads">Downloads</SortButton>
+          </TableHead>
+          <TableHead>
+            <SortButton field="listeningTime">Listening Time</SortButton>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -90,8 +112,10 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
             className="cursor-pointer hover:bg-gray-100"
             onClick={() => navigate(`/podcast/${podcastId}/episode/${episode.id}`)}
           >
+            <TableCell>#{episode.episodeNumber}</TableCell>
             <TableCell>{episode.title}</TableCell>
             <TableCell>{new Date(episode.publishDate).toLocaleDateString()}</TableCell>
+            <TableCell>{formatListeningTime(episode.duration)}</TableCell>
             <TableCell>{episode.listens.toLocaleString()}</TableCell>
             <TableCell>{episode.downloads.toLocaleString()}</TableCell>
             <TableCell>{formatListeningTime(episode.listeningTime)}</TableCell>
