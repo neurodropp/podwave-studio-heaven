@@ -1,27 +1,22 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Edit } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-import { addDays, subDays, subMonths, startOfDay } from "date-fns";
+import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
+import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
 
 const EpisodeDetails = () => {
   const { id, episodeId } = useParams();
   const navigate = useNavigate();
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
-  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all'>('all');
+  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
+  const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
+    from: undefined,
+    to: undefined,
+  });
 
-  // Mock data - replace with actual data fetching
   const episode = {
     id: episodeId,
     title: "Understanding React Hooks",
@@ -59,10 +54,17 @@ const EpisodeDetails = () => {
     const today = startOfDay(new Date());
     const yesterday = subDays(today, 1);
     
+    if (timeRange === 'custom' && dateRange.from && dateRange.to) {
+      return episode.analytics[selectedMetric].filter(item => {
+        const itemDate = new Date(item.date);
+        return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
+      });
+    }
+
     let startDate;
     switch (timeRange) {
       case 'week':
-        startDate = subDays(yesterday, 6); // Last 7 days including yesterday
+        startDate = subDays(yesterday, 6);
         break;
       case '30days':
         startDate = subDays(today, 30);
@@ -85,9 +87,7 @@ const EpisodeDetails = () => {
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
-          <Button 
-            onClick={() => navigate(`/edit-episode/${id}/${episodeId}`)}
-          >
+          <Button onClick={() => navigate(`/edit-episode/${id}/${episodeId}`)}>
             <Edit className="mr-2 h-4 w-4" />
             Edit Episode
           </Button>
@@ -143,61 +143,14 @@ const EpisodeDetails = () => {
         </div>
       </div>
 
-      <Card className="mb-8">
-        <CardHeader>
-          <div className="flex justify-between items-center">
-            <CardTitle>Analytics Overview - {selectedMetric.charAt(0).toUpperCase() + selectedMetric.slice(1)}</CardTitle>
-            <div className="flex gap-2">
-              <Button 
-                variant={timeRange === 'week' ? 'default' : 'outline'} 
-                onClick={() => setTimeRange('week')}
-                size="sm"
-              >
-                Last Week
-              </Button>
-              <Button 
-                variant={timeRange === '30days' ? 'default' : 'outline'} 
-                onClick={() => setTimeRange('30days')}
-                size="sm"
-              >
-                Last 30 Days
-              </Button>
-              <Button 
-                variant={timeRange === '3months' ? 'default' : 'outline'} 
-                onClick={() => setTimeRange('3months')}
-                size="sm"
-              >
-                Last 3 Months
-              </Button>
-              <Button 
-                variant={timeRange === 'all' ? 'default' : 'outline'} 
-                onClick={() => setTimeRange('all')}
-                size="sm"
-              >
-                All Time
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={getFilteredData()}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Line 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke="#8884d8" 
-                  name={selectedMetric.charAt(0).toUpperCase() + selectedMetric.slice(1)} 
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+      <EpisodeAnalyticsChart
+        selectedMetric={selectedMetric}
+        timeRange={timeRange}
+        setTimeRange={setTimeRange}
+        dateRange={dateRange}
+        setDateRange={setDateRange}
+        data={getFilteredData()}
+      />
     </div>
   );
 };
