@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Edit, Rss } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { formatListeningTime } from "@/lib/utils";
@@ -97,24 +97,18 @@ const PodcastDetails = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mb-8 grid gap-8 md:grid-cols-[300px_1fr]">
-        <div className="space-y-4">
-          <img
-            src={podcast.coverImage}
-            alt={podcast.title}
-            className="aspect-square w-full rounded-lg object-cover shadow-lg"
-          />
-          <div className="space-y-2">
+      <div className="mb-8">
+        <div className="flex justify-between items-start mb-6">
+          <h1 className="text-3xl font-bold text-gray-900">{podcast.title}</h1>
+          <div className="flex gap-2">
             <Button
               variant="outline"
-              className="w-full"
               onClick={() => window.open(podcast.rssLink, "_blank")}
             >
               <Rss className="mr-2 h-4 w-4" />
               RSS Feed
             </Button>
             <Button 
-              className="w-full"
               onClick={() => navigate(`/edit-podcast/${id}`)}
             >
               <Edit className="mr-2 h-4 w-4" />
@@ -122,12 +116,19 @@ const PodcastDetails = () => {
             </Button>
           </div>
         </div>
+      </div>
+
+      <div className="mb-8 grid gap-8 md:grid-cols-[300px_1fr]">
         <div className="space-y-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">{podcast.title}</h1>
-            <p className="mt-2 text-gray-600">By {podcast.author}</p>
-            <p className="mt-4 text-gray-700">{podcast.description}</p>
-          </div>
+          <img
+            src={podcast.coverImage}
+            alt={podcast.title}
+            className="aspect-square w-full rounded-lg object-cover shadow-lg"
+          />
+        </div>
+        <div className="space-y-4">
+          <p className="mt-2 text-gray-600">By {podcast.author}</p>
+          <p className="mt-4 text-gray-700">{podcast.description}</p>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <h3 className="font-semibold text-gray-900">Category</h3>
