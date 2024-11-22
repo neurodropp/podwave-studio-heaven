@@ -5,15 +5,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
+import { DateRange } from "react-day-picker";
 
 const PodcastDetails = () => {
   const { id } = useParams();
@@ -21,6 +14,8 @@ const PodcastDetails = () => {
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'episodes' | 'listeningTime'>('views');
   const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('listens');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   // Mock data - replace with actual data fetching
   const podcast = {
@@ -88,6 +83,13 @@ const PodcastDetails = () => {
     }
   };
 
+  const getFilteredData = () => {
+    const metricKey = selectedMetric === 'episodes' ? 'episodes' : 
+                     selectedMetric === 'downloads' ? 'downloads' :
+                     selectedMetric === 'listeningTime' ? 'listeningTime' : 'views';
+    return podcast.analytics[metricKey];
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mb-8 flex items-center justify-between">
@@ -149,29 +151,14 @@ const PodcastDetails = () => {
         </Card>
       </div>
 
-      <Card className="mb-8">
-        <CardHeader>
-          <CardTitle>Analytics Overview - {selectedMetric.charAt(0).toUpperCase() + selectedMetric.slice(1)}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={podcast.analytics[selectedMetric]}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Line 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke="#8884d8" 
-                  name={selectedMetric.charAt(0).toUpperCase() + selectedMetric.slice(1)} 
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+      <EpisodeAnalyticsChart
+        selectedMetric={selectedMetric === 'episodes' ? 'views' : selectedMetric}
+        timeRange={timeRange}
+        setTimeRange={setTimeRange}
+        dateRange={dateRange}
+        setDateRange={setDateRange}
+        data={getFilteredData()}
+      />
 
       <div className="mb-4">
         <h2 className="text-2xl font-bold text-gray-900">Episodes</h2>
