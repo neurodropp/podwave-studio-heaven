@@ -1,22 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, ArrowUpDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatListeningTime } from "@/lib/utils";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
-import { SortControls } from "@/components/podcast/SortControls";
-
-interface Podcast {
-  id: string;
-  title: string;
-  description: string;
-  coverImage: string;
-  episodeCount: number;
-  totalListens: number;
-  totalDownloads: number;
-  totalListeningTime: number;
-}
 
 const Index = () => {
   const navigate = useNavigate();
@@ -104,7 +92,6 @@ const Index = () => {
         </div>
       </div>
 
-      <SortControls onSort={handleSort} />
       <PodcastGrid podcasts={sortedPodcasts} onPodcastClick={(id) => navigate(`/podcast/${id}`)} />
     </div>
   );
