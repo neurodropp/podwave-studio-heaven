@@ -55,54 +55,63 @@ const EpisodeDetails = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mb-8 grid gap-8 md:grid-cols-[300px_1fr]">
-        <div className="space-y-4">
-          <img
-            src={episode.coverImage}
-            alt={episode.title}
-            className="aspect-square w-full rounded-lg object-cover shadow-lg"
-          />
+      <div className="mb-8">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
           <Button 
-            className="w-full"
             onClick={() => navigate(`/edit-episode/${id}/${episodeId}`)}
           >
             <Edit className="mr-2 h-4 w-4" />
             Edit Episode
           </Button>
         </div>
-
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
-            <div className="mt-2 flex flex-wrap gap-4 text-sm text-gray-500">
-              <span>Season {episode.season}</span>
-              <span>Episode {episode.episodeNumber}</span>
-              <span>Duration: {formatListeningTime(episode.duration)}</span>
-              <span>Published: {new Date(episode.publishDate).toLocaleDateString()}</span>
+        
+        <div className="grid gap-8 md:grid-cols-[300px_1fr]">
+          <div className="space-y-4">
+            <img
+              src={episode.coverImage}
+              alt={episode.title}
+              className="aspect-square w-full rounded-lg object-cover shadow-lg"
+            />
+            <div className="bg-white rounded-lg p-4 shadow">
+              <h3 className="font-semibold text-gray-900 mb-2">Author</h3>
+              <div className="text-gray-600">{episode.author}</div>
+              <div className="text-sm text-gray-500 mt-1">Episode Type: {episode.type}</div>
             </div>
           </div>
 
-          <p className="text-gray-700">{episode.description}</p>
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-4 text-sm text-gray-500">
+                <span>Season {episode.season}</span>
+                <span>Episode {episode.episodeNumber}</span>
+                <span>Duration: {formatListeningTime(episode.duration)}</span>
+                <span>Published: {new Date(episode.publishDate).toLocaleDateString()}</span>
+              </div>
+            </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Card>
-              <CardContent className="p-6">
-                <div className="text-2xl font-bold">{episode.totalListens.toLocaleString()}</div>
-                <div className="text-sm text-gray-500">Total Views</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6">
-                <div className="text-2xl font-bold">{episode.totalDownloads.toLocaleString()}</div>
-                <div className="text-sm text-gray-500">Total Downloads</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6">
-                <div className="text-2xl font-bold">{formatListeningTime(episode.totalListeningTime)}</div>
-                <div className="text-sm text-gray-500">Total Listening Time</div>
-              </CardContent>
-            </Card>
+            <p className="text-gray-700">{episode.description}</p>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <Card>
+                <CardContent className="p-6">
+                  <div className="text-2xl font-bold">{episode.totalListens.toLocaleString()}</div>
+                  <div className="text-sm text-gray-500">Total Views</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6">
+                  <div className="text-2xl font-bold">{episode.totalDownloads.toLocaleString()}</div>
+                  <div className="text-sm text-gray-500">Total Downloads</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6">
+                  <div className="text-2xl font-bold">{formatListeningTime(episode.totalListeningTime)}</div>
+                  <div className="text-sm text-gray-500">Total Listening Time</div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>
