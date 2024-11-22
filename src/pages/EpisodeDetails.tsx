@@ -6,16 +6,14 @@ import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
+import { DateRange } from "react-day-picker";
 
 const EpisodeDetails = () => {
   const { id, episodeId } = useParams();
   const navigate = useNavigate();
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
   const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
-  const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
-    from: undefined,
-    to: undefined,
-  });
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const episode = {
     id: episodeId,
@@ -54,7 +52,7 @@ const EpisodeDetails = () => {
     const today = startOfDay(new Date());
     const yesterday = subDays(today, 1);
     
-    if (timeRange === 'custom' && dateRange.from && dateRange.to) {
+    if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
       return episode.analytics[selectedMetric].filter(item => {
         const itemDate = new Date(item.date);
         return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
