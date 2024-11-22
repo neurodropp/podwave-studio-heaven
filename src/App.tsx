@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import Index from "./pages/Index";
+import NewPodcast from "./pages/NewPodcast";
 
 const queryClient = new QueryClient();
 
@@ -18,7 +19,7 @@ const App = () => (
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/dashboard" element={<Index />} />
-          <Route path="/new-podcast" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/new-podcast" element={<NewPodcast />} />
           <Route path="/new-episode" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
