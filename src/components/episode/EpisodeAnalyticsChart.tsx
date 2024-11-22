@@ -9,13 +9,14 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { EpisodeAnalyticsDatePicker } from "./EpisodeAnalyticsDatePicker";
+import { DateRange } from "react-day-picker";
 
 interface EpisodeAnalyticsChartProps {
   selectedMetric: 'views' | 'downloads' | 'listeningTime';
   timeRange: 'week' | '30days' | '3months' | 'all' | 'custom';
   setTimeRange: (range: 'week' | '30days' | '3months' | 'all' | 'custom') => void;
-  dateRange: { from: Date | undefined; to: Date | undefined };
-  setDateRange: (range: { from: Date | undefined; to: Date | undefined }) => void;
+  dateRange: DateRange | undefined;
+  setDateRange: (range: DateRange | undefined) => void;
   data: Array<{ date: string; value: number }>;
 }
 

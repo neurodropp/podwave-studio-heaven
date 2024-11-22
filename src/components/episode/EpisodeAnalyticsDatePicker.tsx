@@ -4,12 +4,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { DateRange } from "react-day-picker";
 
 interface EpisodeAnalyticsDatePickerProps {
   timeRange: 'week' | '30days' | '3months' | 'all' | 'custom';
   setTimeRange: (range: 'week' | '30days' | '3months' | 'all' | 'custom') => void;
-  dateRange: { from: Date | undefined; to: Date | undefined };
-  setDateRange: (range: { from: Date | undefined; to: Date | undefined }) => void;
+  dateRange: DateRange | undefined;
+  setDateRange: (range: DateRange | undefined) => void;
 }
 
 export function EpisodeAnalyticsDatePicker({ 
@@ -80,7 +81,7 @@ export function EpisodeAnalyticsDatePicker({
             defaultMonth={dateRange?.from}
             selected={dateRange}
             onSelect={(range) => {
-              setDateRange(range || { from: undefined, to: undefined });
+              setDateRange(range);
               if (range?.from && range?.to) {
                 setTimeRange('custom');
               }
