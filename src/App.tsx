@@ -18,6 +18,8 @@ const App = () => (
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/dashboard" element={<Index />} />
+          <Route path="/new-podcast" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/new-episode" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
