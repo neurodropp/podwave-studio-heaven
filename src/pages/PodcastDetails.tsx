@@ -4,7 +4,6 @@ import { Edit, Rss } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
-import { SortControls } from "@/components/podcast/SortControls";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import {
   LineChart,
@@ -174,8 +173,6 @@ const PodcastDetails = () => {
         <h2 className="text-2xl font-bold text-gray-900">Episodes</h2>
       </div>
 
-      <SortControls onSort={handleSort} />
-
       <Card>
         <CardContent className="p-6">
           <EpisodeList 
@@ -183,6 +180,7 @@ const PodcastDetails = () => {
             podcastId={id || ''}
             sortField={sortField}
             sortDirection={sortDirection}
+            onSort={handleSort}
           />
         </CardContent>
       </Card>

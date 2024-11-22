@@ -1,6 +1,8 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatListeningTime } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
+import { ArrowUpDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface Episode {
   id: string;
@@ -16,9 +18,10 @@ interface EpisodeListProps {
   podcastId: string;
   sortField: 'listens' | 'downloads' | 'episodes' | 'listeningTime';
   sortDirection: 'asc' | 'desc';
+  onSort: (field: 'listens' | 'downloads' | 'episodes' | 'listeningTime') => void;
 }
 
-export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection }: EpisodeListProps) => {
+export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onSort }: EpisodeListProps) => {
   const navigate = useNavigate();
 
   const sortedEpisodes = [...episodes].sort((a, b) => {
@@ -51,9 +54,33 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection }: E
         <TableRow>
           <TableHead>Title</TableHead>
           <TableHead>Publish Date</TableHead>
-          <TableHead>Views</TableHead>
-          <TableHead>Downloads</TableHead>
-          <TableHead>Listening Time</TableHead>
+          <TableHead>
+            <Button
+              variant="ghost"
+              onClick={() => onSort('listens')}
+              className="flex items-center gap-2 hover:bg-transparent"
+            >
+              Views <ArrowUpDown className="h-4 w-4" />
+            </Button>
+          </TableHead>
+          <TableHead>
+            <Button
+              variant="ghost"
+              onClick={() => onSort('downloads')}
+              className="flex items-center gap-2 hover:bg-transparent"
+            >
+              Downloads <ArrowUpDown className="h-4 w-4" />
+            </Button>
+          </TableHead>
+          <TableHead>
+            <Button
+              variant="ghost"
+              onClick={() => onSort('listeningTime')}
+              className="flex items-center gap-2 hover:bg-transparent"
+            >
+              Listening Time <ArrowUpDown className="h-4 w-4" />
+            </Button>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

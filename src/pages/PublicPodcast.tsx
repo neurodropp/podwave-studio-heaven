@@ -3,9 +3,12 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { formatListeningTime } from "@/lib/utils";
+import { useState } from "react";
 
 const PublicPodcast = () => {
   const { id } = useParams();
+  const [sortField, setSortField] = useState<'listens' | 'downloads' | 'episodes' | 'listeningTime'>('listens');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   const { data: podcast, isLoading } = useQuery({
     queryKey: ["public-podcast", id],
@@ -38,6 +41,15 @@ const PublicPodcast = () => {
       };
     },
   });
+
+  const handleSort = (field: 'listens' | 'downloads' | 'episodes' | 'listeningTime') => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('desc');
+    }
+  };
 
   if (isLoading) {
     return <div className="p-8">Loading...</div>;
@@ -72,8 +84,9 @@ const PublicPodcast = () => {
           <EpisodeList
             episodes={podcast.episodes}
             podcastId={id || ''}
-            sortField="listens"
-            sortDirection="desc"
+            sortField={sortField}
+            sortDirection={sortDirection}
+            onSort={handleSort}
           />
         </CardContent>
       </Card>
