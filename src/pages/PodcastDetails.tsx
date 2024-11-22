@@ -5,14 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
 import { SortControls } from "@/components/podcast/SortControls";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { EpisodeList } from "@/components/podcast/EpisodeList";
 import {
   LineChart,
   Line,
@@ -92,30 +85,6 @@ const PodcastDetails = () => {
     }
   };
 
-  const sortedEpisodes = [...podcast.episodes].sort((a, b) => {
-    let valueA: number;
-    let valueB: number;
-
-    switch (sortField) {
-      case 'listens':
-        valueA = a.listens;
-        valueB = b.listens;
-        break;
-      case 'downloads':
-        valueA = a.downloads;
-        valueB = b.downloads;
-        break;
-      case 'listeningTime':
-        valueA = a.listeningTime;
-        valueB = b.listeningTime;
-        break;
-      default:
-        return 0;
-    }
-
-    return sortDirection === 'asc' ? valueA - valueB : valueB - valueA;
-  });
-
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mb-8 flex items-center justify-between">
@@ -139,25 +108,37 @@ const PodcastDetails = () => {
       </div>
 
       <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="cursor-pointer transition-colors hover:bg-gray-100" onClick={() => setSelectedMetric('views')}>
+        <Card 
+          className="cursor-pointer transition-colors hover:bg-gray-100" 
+          onClick={() => setSelectedMetric('views')}
+        >
           <CardContent className="p-6">
             <div className="text-2xl font-bold">{podcast.totalListens.toLocaleString()}</div>
             <div className="text-sm text-gray-500">Total Views</div>
           </CardContent>
         </Card>
-        <Card className="cursor-pointer transition-colors hover:bg-gray-100" onClick={() => setSelectedMetric('downloads')}>
+        <Card 
+          className="cursor-pointer transition-colors hover:bg-gray-100" 
+          onClick={() => setSelectedMetric('downloads')}
+        >
           <CardContent className="p-6">
             <div className="text-2xl font-bold">{podcast.totalDownloads.toLocaleString()}</div>
             <div className="text-sm text-gray-500">Total Downloads</div>
           </CardContent>
         </Card>
-        <Card className="cursor-pointer transition-colors hover:bg-gray-100" onClick={() => setSelectedMetric('episodes')}>
+        <Card 
+          className="cursor-pointer transition-colors hover:bg-gray-100" 
+          onClick={() => setSelectedMetric('episodes')}
+        >
           <CardContent className="p-6">
             <div className="text-2xl font-bold">{podcast.episodeCount}</div>
             <div className="text-sm text-gray-500">Episodes</div>
           </CardContent>
         </Card>
-        <Card className="cursor-pointer transition-colors hover:bg-gray-100" onClick={() => setSelectedMetric('listeningTime')}>
+        <Card 
+          className="cursor-pointer transition-colors hover:bg-gray-100" 
+          onClick={() => setSelectedMetric('listeningTime')}
+        >
           <CardContent className="p-6">
             <div className="text-2xl font-bold">{formatListeningTime(podcast.totalListeningTime)}</div>
             <div className="text-sm text-gray-500">Total Listening Time</div>
@@ -197,28 +178,12 @@ const PodcastDetails = () => {
 
       <Card>
         <CardContent className="p-6">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Publish Date</TableHead>
-                <TableHead>Views</TableHead>
-                <TableHead>Downloads</TableHead>
-                <TableHead>Listening Time</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortedEpisodes.map((episode) => (
-                <TableRow key={episode.id}>
-                  <TableCell>{episode.title}</TableCell>
-                  <TableCell>{new Date(episode.publishDate).toLocaleDateString()}</TableCell>
-                  <TableCell>{episode.listens.toLocaleString()}</TableCell>
-                  <TableCell>{episode.downloads.toLocaleString()}</TableCell>
-                  <TableCell>{formatListeningTime(episode.listeningTime)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <EpisodeList 
+            episodes={podcast.episodes}
+            podcastId={id || ''}
+            sortField={sortField}
+            sortDirection={sortDirection}
+          />
         </CardContent>
       </Card>
     </div>

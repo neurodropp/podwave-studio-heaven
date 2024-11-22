@@ -9,6 +9,8 @@ import NewPodcast from "./pages/NewPodcast";
 import EditPodcast from "./pages/EditPodcast";
 import NewEpisode from "./pages/NewEpisode";
 import PodcastDetails from "./pages/PodcastDetails";
+import EpisodeDetails from "./pages/EpisodeDetails";
+import EditEpisode from "./pages/EditEpisode";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +28,8 @@ const App = () => (
           <Route path="/edit-podcast/:id" element={<EditPodcast />} />
           <Route path="/new-episode" element={<NewEpisode />} />
           <Route path="/podcast/:id" element={<PodcastDetails />} />
+          <Route path="/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
+          <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
