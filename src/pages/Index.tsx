@@ -1,109 +1,157 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { formatListeningTime } from "@/lib/utils";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
+import { EpisodeList } from "@/components/podcast/EpisodeList";
 
-interface Podcast {
+interface Publisher {
   id: string;
-  title: string;
+  name: string;
   description: string;
-  coverImage: string;
-  episodeCount: number;
-  totalListens: number;
-  totalDownloads: number;
-  totalListeningTime: number;
+  website: string;
 }
 
 const Index = () => {
   const navigate = useNavigate();
-  const [sortField, setSortField] = useState<'listens' | 'downloads' | 'episodes' | 'listeningTime'>('listens');
+  const [publisherSearch, setPublisherSearch] = useState("");
+  const [podcastSearch, setPodcastSearch] = useState("");
+  const [episodeSearch, setEpisodeSearch] = useState("");
+  const [sortField, setSortField] = useState<'listens'>('listens');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
-  const [podcasts] = useState<Podcast[]>([
+  // Temporary mock data - replace with actual data fetching
+  const [publishers] = useState<Publisher[]>([
     {
       id: "1",
-      title: "Tech Talk Weekly",
-      description: "Latest in technology and development",
-      coverImage: "/placeholder.svg",
-      episodeCount: 12,
-      totalListens: 1500,
-      totalDownloads: 800,
-      totalListeningTime: 3600,
+      name: "Tech Publisher",
+      description: "Technology focused content",
+      website: "https://tech-publisher.com",
     },
     {
       id: "2",
-      title: "Creative Corner",
-      description: "Exploring creativity and design",
-      coverImage: "/placeholder.svg",
-      episodeCount: 8,
-      totalListens: 800,
-      totalDownloads: 400,
-      totalListeningTime: 2400,
+      name: "Creative Media",
+      description: "Creative content and stories",
+      website: "https://creative-media.com",
     },
   ]);
 
-  const handleSort = (field: 'listens' | 'downloads' | 'episodes' | 'listeningTime') => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortField(field);
-      setSortDirection('desc');
-    }
-  };
-
-  const sortedPodcasts = [...podcasts].sort((a, b) => {
-    let valueA: number;
-    let valueB: number;
-
-    switch (sortField) {
-      case 'listens':
-        valueA = a.totalListens;
-        valueB = b.totalListens;
-        break;
-      case 'downloads':
-        valueA = a.totalDownloads;
-        valueB = b.totalDownloads;
-        break;
-      case 'episodes':
-        valueA = a.episodeCount;
-        valueB = b.episodeCount;
-        break;
-      case 'listeningTime':
-        valueA = a.totalListeningTime;
-        valueB = b.totalListeningTime;
-        break;
-      default:
-        return 0;
-    }
-
-    return sortDirection === 'asc' ? valueA - valueB : valueB - valueA;
-  });
+  // Filter functions
+  const filteredPublishers = publishers.filter(publisher =>
+    publisher.name.toLowerCase().includes(publisherSearch.toLowerCase()) ||
+    publisher.description.toLowerCase().includes(publisherSearch.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Your Podcasts</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Manage and track your podcast content
+            Manage your content
           </p>
-        </div>
-        <div className="flex gap-4">
-          <Button onClick={() => navigate("/new-episode")} className="bg-accent">
-            <Plus className="mr-2 h-4 w-4" />
-            New Episode
-          </Button>
-          <Button onClick={() => navigate("/new-podcast")}>
-            <Plus className="mr-2 h-4 w-4" />
-            New Podcast
-          </Button>
         </div>
       </div>
 
-      <PodcastGrid podcasts={sortedPodcasts} onPodcastClick={(id) => navigate(`/podcast/${id}`)} />
+      <Tabs defaultValue="publishers" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="publishers">Publishers</TabsTrigger>
+          <TabsTrigger value="podcasts">Podcasts</TabsTrigger>
+          <TabsTrigger value="episodes">Episodes</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="publishers" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <Input
+              placeholder="Search publishers..."
+              value={publisherSearch}
+              onChange={(e) => setPublisherSearch(e.target.value)}
+              className="max-w-sm"
+            />
+            <Button onClick={() => navigate("/publisher/new")}>
+              <Plus className="mr-2 h-4 w-4" />
+              New Publisher
+            </Button>
+          </div>
+          
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredPublishers.map((publisher) => (
+              <Card
+                key={publisher.id}
+                className="cursor-pointer hover:shadow-lg transition-shadow"
+                onClick={() => navigate(`/publisher/${publisher.id}`)}
+              >
+                <CardHeader>
+                  <CardTitle>{publisher.name}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-500">{publisher.description}</p>
+                  <a 
+                    href={publisher.website}
+                    className="text-sm text-blue-500 hover:underline mt-2 block"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {publisher.website}
+                  </a>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="podcasts" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <Input
+              placeholder="Search podcasts..."
+              value={podcastSearch}
+              onChange={(e) => setPodcastSearch(e.target.value)}
+              className="max-w-sm"
+            />
+            <Button onClick={() => navigate("/new-podcast")}>
+              <Plus className="mr-2 h-4 w-4" />
+              New Podcast
+            </Button>
+          </div>
+          
+          <PodcastGrid 
+            podcasts={[]} // Replace with filtered podcasts
+            onPodcastClick={(id) => navigate(`/podcast/${id}`)}
+          />
+        </TabsContent>
+
+        <TabsContent value="episodes" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <Input
+              placeholder="Search episodes..."
+              value={episodeSearch}
+              onChange={(e) => setEpisodeSearch(e.target.value)}
+              className="max-w-sm"
+            />
+            <Button onClick={() => navigate("/new-episode")}>
+              <Plus className="mr-2 h-4 w-4" />
+              New Episode
+            </Button>
+          </div>
+          
+          <EpisodeList
+            episodes={[]} // Replace with filtered episodes
+            podcastId=""
+            sortField={sortField}
+            sortDirection={sortDirection}
+            onSort={(field) => {
+              if (field === sortField) {
+                setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+              } else {
+                setSortField(field);
+                setSortDirection('desc');
+              }
+            }}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
