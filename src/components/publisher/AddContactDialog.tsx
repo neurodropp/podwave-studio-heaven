@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
-import * as Icons from "lucide-react";
+import { Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Github } from "lucide-react";
 import { ContactLink } from "@/types/podcast";
 
 type AddContactDialogProps = {
@@ -52,18 +52,17 @@ export function AddContactDialog({ onAddContact }: AddContactDialogProps) {
   ];
 
   const getIconForPlatform = (platform: ContactLink["type"]) => {
-    const iconMap: Record<ContactLink["type"], keyof typeof Icons> = {
-      website: "Globe",
-      email: "Mail",
-      facebook: "Facebook",
-      twitter: "Twitter",
-      instagram: "Instagram",
-      linkedin: "Linkedin",
-      youtube: "Youtube",
-      github: "Github",
+    const iconMap = {
+      website: Globe,
+      email: Mail,
+      facebook: Facebook,
+      twitter: Twitter,
+      instagram: Instagram,
+      linkedin: Linkedin,
+      youtube: Youtube,
+      github: Github,
     };
-    const Icon = Icons[iconMap[platform]];
-    return Icon;
+    return iconMap[platform];
   };
 
   return (
@@ -88,11 +87,11 @@ export function AddContactDialog({ onAddContact }: AddContactDialogProps) {
               </SelectTrigger>
               <SelectContent>
                 {platformOptions.map((platform) => {
-                  const Icon = getIconForPlatform(platform);
+                  const IconComponent = getIconForPlatform(platform);
                   return (
                     <SelectItem key={platform} value={platform}>
                       <div className="flex items-center gap-2">
-                        <Icon className="h-4 w-4" />
+                        <IconComponent className="h-4 w-4" />
                         <span className="capitalize">{platform}</span>
                       </div>
                     </SelectItem>
