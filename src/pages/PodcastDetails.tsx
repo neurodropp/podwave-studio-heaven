@@ -7,11 +7,17 @@ import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { toast } from "@/components/ui/use-toast";
+import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
+import { DateRange } from "react-day-picker";
+import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 
 const PodcastDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
+  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const { data: podcast, isLoading } = useQuery({
     queryKey: ["podcast", id],
@@ -25,6 +31,23 @@ const PodcastDetails = () => {
         totalListens: 500,
         totalDownloads: 300,
         totalListeningTime: 25000,
+        analytics: {
+          views: [
+            { date: "2024-01", value: 100 },
+            { date: "2024-02", value: 200 },
+            { date: "2024-03", value: 500 },
+          ],
+          downloads: [
+            { date: "2024-01", value: 50 },
+            { date: "2024-02", value: 150 },
+            { date: "2024-03", value: 300 },
+          ],
+          listeningTime: [
+            { date: "2024-01", value: 5000 },
+            { date: "2024-02", value: 10000 },
+            { date: "2024-03", value: 25000 },
+          ],
+        },
       };
     },
   });
@@ -45,6 +68,38 @@ const PodcastDetails = () => {
         variant: "destructive",
       });
     }
+  };
+
+  const getFilteredData = () => {
+    const today = startOfDay(new Date());
+    const yesterday = subDays(today, 1);
+    
+    if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
+      return podcast?.analytics[selectedMetric].filter(item => {
+        const itemDate = new Date(item.date);
+        return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
+      });
+    }
+
+    let startDate;
+    switch (timeRange) {
+      case 'week':
+        startDate = subDays(yesterday, 6);
+        break;
+      case '30days':
+        startDate = subDays(today, 30);
+        break;
+      case '3months':
+        startDate = subMonths(today, 3);
+        break;
+      default:
+        return podcast?.analytics[selectedMetric];
+    }
+
+    return podcast?.analytics[selectedMetric].filter(item => {
+      const itemDate = new Date(item.date);
+      return itemDate >= startDate && itemDate <= yesterday;
+    });
   };
 
   if (isLoading) {
@@ -104,6 +159,38 @@ const PodcastDetails = () => {
               </Card>
             </div>
           </div>
+        </div>
+
+        <div className="mt-8 space-y-4">
+          <div className="flex gap-4">
+            <Button
+              variant={selectedMetric === 'views' ? 'default' : 'outline'}
+              onClick={() => setSelectedMetric('views')}
+            >
+              Views
+            </Button>
+            <Button
+              variant={selectedMetric === 'downloads' ? 'default' : 'outline'}
+              onClick={() => setSelectedMetric('downloads')}
+            >
+              Downloads
+            </Button>
+            <Button
+              variant={selectedMetric === 'listeningTime' ? 'default' : 'outline'}
+              onClick={() => setSelectedMetric('listeningTime')}
+            >
+              Listening Time
+            </Button>
+          </div>
+
+          <EpisodeAnalyticsChart
+            selectedMetric={selectedMetric}
+            timeRange={timeRange}
+            setTimeRange={setTimeRange}
+            dateRange={dateRange}
+            setDateRange={setDateRange}
+            data={getFilteredData() || []}
+          />
         </div>
 
         <DeleteConfirmationDialog
