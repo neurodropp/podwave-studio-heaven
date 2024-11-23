@@ -1,11 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
-import { Edit } from "lucide-react";
+import { Edit, Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Github, Link } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
-import * as Icons from "lucide-react";
 
 const PublisherDetails = () => {
   const { id } = useParams();
@@ -61,18 +60,17 @@ const PublisherDetails = () => {
   });
 
   const getIconForPlatform = (platform: string) => {
-    const iconMap: Record<string, any> = {
-      website: Icons.Globe,
-      email: Icons.Mail,
-      facebook: Icons.Facebook,
-      twitter: Icons.Twitter,
-      instagram: Icons.Instagram,
-      linkedin: Icons.Linkedin,
-      youtube: Icons.Youtube,
-      github: Icons.Github,
+    const iconMap: Record<string, typeof Link> = {
+      website: Globe,
+      email: Mail,
+      facebook: Facebook,
+      twitter: Twitter,
+      instagram: Instagram,
+      linkedin: Linkedin,
+      youtube: Youtube,
+      github: Github,
     };
-    const Icon = iconMap[platform] || Icons.Link;
-    return Icon;
+    return iconMap[platform] || Link;
   };
 
   if (isLoadingPublisher || isLoadingPodcasts) {
@@ -102,7 +100,7 @@ const PublisherDetails = () => {
                   href={`mailto:${publisher?.email}`}
                   className="flex items-center gap-2 text-blue-600 hover:underline"
                 >
-                  <Icons.Mail className="h-4 w-4" />
+                  <Mail className="h-4 w-4" />
                   {publisher?.email}
                 </a>
                 <a
@@ -111,7 +109,7 @@ const PublisherDetails = () => {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-blue-600 hover:underline"
                 >
-                  <Icons.Globe className="h-4 w-4" />
+                  <Globe className="h-4 w-4" />
                   {publisher?.website}
                 </a>
               </div>
@@ -122,7 +120,7 @@ const PublisherDetails = () => {
               <h3 className="font-semibold text-gray-900">Social Media</h3>
               <div className="mt-4 space-y-3">
                 {publisher?.contactLinks?.map((link) => {
-                  const Icon = getIconForPlatform(link.type);
+                  const IconComponent = getIconForPlatform(link.type);
                   return (
                     <a
                       key={link.id}
@@ -131,7 +129,7 @@ const PublisherDetails = () => {
                       rel="noopener noreferrer"
                       className="flex items-center gap-2 text-blue-600 hover:underline"
                     >
-                      <Icon className="h-4 w-4" />
+                      <IconComponent className="h-4 w-4" />
                       {link.url}
                     </a>
                   );
