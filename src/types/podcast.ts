@@ -49,9 +49,27 @@ export const analyticsSchema = z.object({
   updatedAt: z.string().optional(),
 });
 
+export const contactLinkSchema = z.object({
+  id: z.string(),
+  type: z.enum(["website", "email", "facebook", "twitter", "instagram", "linkedin", "youtube", "github"]),
+  url: z.string().url("Must be a valid URL"),
+});
+
+export const publisherSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, "Name is required"),
+  description: z.string().min(10, "Description must be at least 10 characters"),
+  website: z.string().url("Must be a valid URL"),
+  email: z.string().email("Invalid email address"),
+  logo: z.any().optional(),
+  contactLinks: z.array(contactLinkSchema).optional(),
+});
+
 export type PodcastFormValues = z.infer<typeof podcastSchema>;
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 export type AnalyticsValues = z.infer<typeof analyticsSchema>;
+export type ContactLink = z.infer<typeof contactLinkSchema>;
+export type Publisher = z.infer<typeof publisherSchema>;
 
 // Database table types
 export type Podcast = z.infer<typeof podcastSchema>;

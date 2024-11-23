@@ -5,6 +5,7 @@ import { Edit } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
+import * as Icons from "lucide-react";
 
 const PublisherDetails = () => {
   const { id } = useParams();
@@ -21,7 +22,11 @@ const PublisherDetails = () => {
         description: "Leading tech podcast publisher",
         website: "https://techmedia.com",
         email: "contact@techmedia.com",
-        logo: "/placeholder.svg"
+        logo: "/placeholder.svg",
+        contactLinks: [
+          { id: "1", type: "twitter", url: "https://twitter.com/techmedia" },
+          { id: "2", type: "linkedin", url: "https://linkedin.com/company/techmedia" },
+        ],
       };
     },
   });
@@ -55,6 +60,21 @@ const PublisherDetails = () => {
     },
   });
 
+  const getIconForPlatform = (platform: string) => {
+    const iconMap: Record<string, any> = {
+      website: Icons.Globe,
+      email: Icons.Mail,
+      facebook: Icons.Facebook,
+      twitter: Icons.Twitter,
+      instagram: Icons.Instagram,
+      linkedin: Icons.Linkedin,
+      youtube: Icons.Youtube,
+      github: Icons.Github,
+    };
+    const Icon = iconMap[platform] || Icons.Link;
+    return Icon;
+  };
+
   if (isLoadingPublisher || isLoadingPodcasts) {
     return <div className="p-8">Loading...</div>;
   }
@@ -67,9 +87,7 @@ const PublisherDetails = () => {
             <h1 className="text-3xl font-bold text-gray-900">{publisher?.name}</h1>
             <p className="mt-2 text-gray-600">{publisher?.description}</p>
           </div>
-          <Button 
-            onClick={() => navigate(`/publisher/${id}/edit`)}
-          >
+          <Button onClick={() => navigate(`/publisher/${id}/edit`)}>
             <Edit className="mr-2 h-4 w-4" />
             Edit Publisher
           </Button>
@@ -79,17 +97,46 @@ const PublisherDetails = () => {
           <Card>
             <CardContent className="p-6">
               <h3 className="font-semibold text-gray-900">Contact</h3>
-              <a href={`mailto:${publisher?.email}`} className="text-blue-600 hover:underline">
-                {publisher?.email}
-              </a>
+              <div className="mt-4 space-y-3">
+                <a
+                  href={`mailto:${publisher?.email}`}
+                  className="flex items-center gap-2 text-blue-600 hover:underline"
+                >
+                  <Icons.Mail className="h-4 w-4" />
+                  {publisher?.email}
+                </a>
+                <a
+                  href={publisher?.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-blue-600 hover:underline"
+                >
+                  <Icons.Globe className="h-4 w-4" />
+                  {publisher?.website}
+                </a>
+              </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-6">
-              <h3 className="font-semibold text-gray-900">Website</h3>
-              <a href={publisher?.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                {publisher?.website}
-              </a>
+              <h3 className="font-semibold text-gray-900">Social Media</h3>
+              <div className="mt-4 space-y-3">
+                {publisher?.contactLinks?.map((link) => {
+                  const Icon = getIconForPlatform(link.type);
+                  return (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-blue-600 hover:underline"
+                    >
+                      <Icon className="h-4 w-4" />
+                      {link.url}
+                    </a>
+                  );
+                })}
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -99,7 +146,7 @@ const PublisherDetails = () => {
         </div>
 
         {podcasts && (
-          <PodcastGrid 
+          <PodcastGrid
             podcasts={podcasts}
             onPodcastClick={(id) => navigate(`/podcast/${id}`)}
           />

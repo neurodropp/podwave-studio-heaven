@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Globe, Mail, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -17,14 +17,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-
-const publisherSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  description: z.string().min(10, "Description must be at least 10 characters"),
-  website: z.string().url("Must be a valid URL"),
-  email: z.string().email("Invalid email address"),
-  logo: z.any().optional(),
-});
+import { publisherSchema, ContactLink } from "@/types/podcast";
+import { AddContactDialog } from "@/components/publisher/AddContactDialog";
+import * as Icons from "lucide-react";
 
 type PublisherFormValues = z.infer<typeof publisherSchema>;
 
@@ -42,14 +37,18 @@ const EditPublisher = () => {
         description: "Leading tech podcast publisher",
         website: "https://techmedia.com",
         email: "contact@techmedia.com",
-        logo: "/placeholder.svg"
+        logo: "/placeholder.svg",
+        contactLinks: [
+          { id: "1", type: "twitter", url: "https://twitter.com/techmedia" },
+          { id: "2", type: "linkedin", url: "https://linkedin.com/company/techmedia" },
+        ],
       };
     },
   });
 
   const form = useForm<PublisherFormValues>({
     resolver: zodResolver(publisherSchema),
-    values: publisher,
+    defaultValues: publisher,
   });
 
   const onSubmit = async (values: PublisherFormValues) => {
@@ -70,6 +69,34 @@ const EditPublisher = () => {
         duration: 3000,
       });
     }
+  };
+
+  const handleAddContact = (contact: ContactLink) => {
+    const currentLinks = form.getValues("contactLinks") || [];
+    form.setValue("contactLinks", [...currentLinks, contact]);
+  };
+
+  const handleRemoveContact = (contactId: string) => {
+    const currentLinks = form.getValues("contactLinks") || [];
+    form.setValue(
+      "contactLinks",
+      currentLinks.filter((link) => link.id !== contactId)
+    );
+  };
+
+  const getIconForPlatform = (platform: string) => {
+    const iconMap: Record<string, any> = {
+      website: Icons.Globe,
+      email: Icons.Mail,
+      facebook: Icons.Facebook,
+      twitter: Icons.Twitter,
+      instagram: Icons.Instagram,
+      linkedin: Icons.Linkedin,
+      youtube: Icons.Youtube,
+      github: Icons.Github,
+    };
+    const Icon = iconMap[platform] || Icons.Link;
+    return Icon;
   };
 
   if (isLoading) {
@@ -97,7 +124,7 @@ const EditPublisher = () => {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="rounded-lg border bg-card p-6">
+            <div className="rounded-lg border bg-card p-6 space-y-6">
               <FormField
                 control={form.control}
                 name="name"
@@ -116,7 +143,7 @@ const EditPublisher = () => {
                 control={form.control}
                 name="description"
                 render={({ field }) => (
-                  <FormItem className="mt-6">
+                  <FormItem>
                     <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea
@@ -134,7 +161,7 @@ const EditPublisher = () => {
                 control={form.control}
                 name="website"
                 render={({ field }) => (
-                  <FormItem className="mt-6">
+                  <FormItem>
                     <FormLabel>Website</FormLabel>
                     <FormControl>
                       <Input type="url" placeholder="https://example.com" {...field} />
@@ -148,7 +175,7 @@ const EditPublisher = () => {
                 control={form.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem className="mt-6">
+                  <FormItem>
                     <FormLabel>Contact Email</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="contact@example.com" {...field} />
@@ -160,6 +187,37 @@ const EditPublisher = () => {
                   </FormItem>
                 )}
               />
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <FormLabel>Contact Links</FormLabel>
+                  <AddContactDialog onAddContact={handleAddContact} />
+                </div>
+                <div className="space-y-2">
+                  {form.watch("contactLinks")?.map((link) => {
+                    const Icon = getIconForPlatform(link.type);
+                    return (
+                      <div
+                        key={link.id}
+                        className="flex items-center justify-between p-3 border rounded-md"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Icon className="h-4 w-4" />
+                          <span className="text-sm">{link.url}</span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleRemoveContact(link.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             <div className="flex justify-end gap-4">
