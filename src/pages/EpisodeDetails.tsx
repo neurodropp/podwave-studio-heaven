@@ -7,10 +7,15 @@ import { useState } from "react";
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
 import { DateRange } from "react-day-picker";
+import { Trash2 } from "lucide-react";
+import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
+import { useToast } from "@/components/ui/use-toast";
 
 const EpisodeDetails = () => {
   const { id, episodeId } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
   const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
@@ -80,17 +85,44 @@ const EpisodeDetails = () => {
     });
   };
 
+  const handleDelete = async () => {
+    try {
+      // Here you would typically make an API call to delete the episode
+      console.log("Deleting episode:", episodeId);
+      toast({
+        title: "Success",
+        description: "Episode has been deleted successfully!",
+      });
+      navigate(`/podcast/${id}`);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete episode. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
-          <Button onClick={() => navigate(`/edit-episode/${id}/${episodeId}`)}>
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Episode
-          </Button>
+          <div className="flex gap-4">
+            <Button onClick={() => navigate(`/edit-episode/${id}/${episodeId}`)}>
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Episode
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => setIsDeleteDialogOpen(true)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete Episode
+            </Button>
+          </div>
         </div>
-        
+
         <div className="grid gap-8 md:grid-cols-[300px_1fr]">
           <div className="space-y-4">
             <img
@@ -145,6 +177,14 @@ const EpisodeDetails = () => {
         dateRange={dateRange}
         setDateRange={setDateRange}
         data={getFilteredData()}
+      />
+
+      <DeleteConfirmationDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        onConfirm={handleDelete}
+        title="Delete Episode"
+        description="Are you sure you want to delete this episode? This action cannot be undone."
       />
     </div>
   );

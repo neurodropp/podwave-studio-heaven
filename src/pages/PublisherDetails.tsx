@@ -5,6 +5,9 @@ import { Edit, Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Git
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
+import { Trash2 } from "lucide-react";
+import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
+import { useState } from "react";
 
 const PublisherDetails = () => {
   const { id } = useParams();
@@ -73,6 +76,26 @@ const PublisherDetails = () => {
     return iconMap[platform] || Link;
   };
 
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  const handleDelete = async () => {
+    try {
+      // Here you would typically make an API call to delete the publisher
+      console.log("Deleting publisher:", id);
+      toast({
+        title: "Success",
+        description: "Publisher has been deleted successfully!",
+      });
+      navigate("/dashboard");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete publisher. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   if (isLoadingPublisher || isLoadingPodcasts) {
     return <div className="p-8">Loading...</div>;
   }
@@ -85,10 +108,19 @@ const PublisherDetails = () => {
             <h1 className="text-3xl font-bold text-gray-900">{publisher?.name}</h1>
             <p className="mt-2 text-gray-600">{publisher?.description}</p>
           </div>
-          <Button onClick={() => navigate(`/publisher/${id}/edit`)}>
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Publisher
-          </Button>
+          <div className="flex gap-4">
+            <Button onClick={() => navigate(`/publisher/${id}/edit`)}>
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Publisher
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => setIsDeleteDialogOpen(true)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete Publisher
+            </Button>
+          </div>
         </div>
 
         <div className="mb-8 grid gap-6 md:grid-cols-2">
@@ -149,6 +181,14 @@ const PublisherDetails = () => {
             onPodcastClick={(id) => navigate(`/podcast/${id}`)}
           />
         )}
+
+        <DeleteConfirmationDialog
+          isOpen={isDeleteDialogOpen}
+          onClose={() => setIsDeleteDialogOpen(false)}
+          onConfirm={handleDelete}
+          title="Delete Publisher"
+          description="Are you sure you want to delete this publisher? This action cannot be undone and will delete all associated podcasts and episodes."
+        />
       </div>
     </div>
   );
