@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
@@ -84,15 +84,15 @@ const Index = () => {
                 className="cursor-pointer hover:shadow-lg transition-shadow"
                 onClick={() => navigate(`/publisher/${publisher.id}`)}
               >
-                <CardHeader>
-                  <CardTitle>{publisher.name}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-gray-500">{publisher.description}</p>
+                <CardContent className="p-6">
+                  <h3 className="text-xl font-semibold mb-2">{publisher.name}</h3>
+                  <p className="text-sm text-gray-500 mb-4">{publisher.description}</p>
                   <a 
                     href={publisher.website}
-                    className="text-sm text-blue-500 hover:underline mt-2 block"
+                    className="text-sm text-blue-500 hover:underline"
                     onClick={(e) => e.stopPropagation()}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     {publisher.website}
                   </a>
@@ -145,7 +145,7 @@ const Index = () => {
               if (field === sortField) {
                 setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
               } else {
-                setSortField(field);
+                setSortField('listens');
                 setSortDirection('desc');
               }
             }}
