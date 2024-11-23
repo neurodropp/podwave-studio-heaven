@@ -10,6 +10,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecovering, setIsRecovering] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -23,7 +24,29 @@ const Login = () => {
       navigate("/dashboard");
       toast({
         title: "Welcome back!",
-        description: "Successfully logged in to PodWave.",
+        description: "Successfully logged in to Studio Heaven.",
+      });
+    }, 1500);
+  };
+
+  const handlePasswordRecovery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast({
+        title: "Error",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsRecovering(true);
+    // TODO: Implement actual password recovery
+    setTimeout(() => {
+      setIsRecovering(false);
+      toast({
+        title: "Password Recovery Email Sent",
+        description: "Please check your email for further instructions.",
       });
     }, 1500);
   };
@@ -35,6 +58,9 @@ const Login = () => {
           <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
             PodWave
           </h1>
+          <h2 className="mt-2 text-xl font-medium text-zinc-600">
+            Studio Heaven
+          </h2>
           <p className="mt-2 text-sm text-zinc-600">
             Sign in to manage your podcasts
           </p>
@@ -89,6 +115,19 @@ const Login = () => {
               Sign in
             </Button>
           </form>
+
+          <div className="mt-4 text-center">
+            <button
+              onClick={handlePasswordRecovery}
+              className="text-sm text-zinc-600 hover:text-zinc-900 transition-colors"
+              disabled={isRecovering}
+            >
+              {isRecovering ? (
+                <Loader2 className="inline mr-2 h-4 w-4 animate-spin" />
+              ) : null}
+              Forgot your password?
+            </button>
+          </div>
         </Card>
 
         <p className="text-center text-sm text-zinc-600">
