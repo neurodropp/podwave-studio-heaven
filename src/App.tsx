@@ -17,6 +17,7 @@ import PublisherProfile from "./pages/PublisherProfile";
 import PublicPodcast from "./pages/PublicPodcast";
 import PublisherDetails from "./pages/PublisherDetails";
 import EditPublisher from "./pages/EditPublisher";
+import UserAccount from "./pages/UserAccount";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
               <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
               <Route path="/publisher/:id" element={<PublisherDetails />} />
               <Route path="/publisher/:id/edit" element={<EditPublisher />} />
+              <Route path="/account" element={<UserAccount />} />
               
               {/* Public Routes */}
               <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />
