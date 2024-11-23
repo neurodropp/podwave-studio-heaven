@@ -58,7 +58,7 @@ const Login = () => {
           <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
             PodWave
           </h1>
-          <h2 className="mt-1 text-3xl font-bold bg-gradient-to-b from-blue-500 to-violet-500 bg-clip-text text-transparent">
+          <h2 className="mt-1 text-3xl font-bold bg-gradient-to-b from-blue-500 to-pink-500 bg-clip-text text-transparent">
             Studio Heaven
           </h2>
           <p className="mt-2 text-sm text-zinc-600">
