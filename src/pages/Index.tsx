@@ -54,6 +54,20 @@ const Index = () => {
             Manage your content
           </p>
         </div>
+        <div className="flex gap-4">
+          <Button onClick={() => navigate("/publisher/new")}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Publisher
+          </Button>
+          <Button onClick={() => navigate("/new-podcast")}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Podcast
+          </Button>
+          <Button onClick={() => navigate("/new-episode")}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Episode
+          </Button>
+        </div>
       </div>
 
       <Tabs defaultValue="publishers" className="space-y-4">
@@ -71,10 +85,6 @@ const Index = () => {
               onChange={(e) => setPublisherSearch(e.target.value)}
               className="max-w-sm"
             />
-            <Button onClick={() => navigate("/publisher/new")}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Publisher
-            </Button>
           </div>
           
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -110,10 +120,6 @@ const Index = () => {
               onChange={(e) => setPodcastSearch(e.target.value)}
               className="max-w-sm"
             />
-            <Button onClick={() => navigate("/new-podcast")}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Podcast
-            </Button>
           </div>
           
           <PodcastGrid 
@@ -130,10 +136,6 @@ const Index = () => {
               onChange={(e) => setEpisodeSearch(e.target.value)}
               className="max-w-sm"
             />
-            <Button onClick={() => navigate("/new-episode")}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Episode
-            </Button>
           </div>
           
           <EpisodeList
