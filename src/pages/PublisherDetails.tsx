@@ -37,6 +37,9 @@ const PublisherDetails = () => {
           description: "Latest in technology",
           coverImage: "/placeholder.svg",
           episodeCount: 12,
+          totalListens: 1500,
+          totalDownloads: 800,
+          totalListeningTime: 3600,
         },
         {
           id: "2",
@@ -44,6 +47,9 @@ const PublisherDetails = () => {
           description: "Developer focused podcast",
           coverImage: "/placeholder.svg",
           episodeCount: 8,
+          totalListens: 1200,
+          totalDownloads: 600,
+          totalListeningTime: 2400,
         },
       ];
     },
