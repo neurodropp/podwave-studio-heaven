@@ -55,17 +55,17 @@ const Index = () => {
           </p>
         </div>
         <div className="flex gap-4">
-          <Button onClick={() => navigate("/publisher/new")}>
-            <Plus className="mr-2 h-4 w-4" />
-            New Publisher
-          </Button>
-          <Button onClick={() => navigate("/new-podcast")}>
+          <Button onClick={() => navigate("/new-podcast")} className="bg-blue-500 hover:bg-blue-600">
             <Plus className="mr-2 h-4 w-4" />
             New Podcast
           </Button>
-          <Button onClick={() => navigate("/new-episode")}>
+          <Button onClick={() => navigate("/new-episode")} className="bg-green-500 hover:bg-green-600">
             <Plus className="mr-2 h-4 w-4" />
             New Episode
+          </Button>
+          <Button onClick={() => navigate("/publisher/new")}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Publisher
           </Button>
         </div>
       </div>
