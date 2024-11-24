@@ -99,9 +99,9 @@ const App = () => {
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <div className="min-h-screen flex">
+          <div className="min-h-screen flex flex-col md:flex-row">
             {shouldShowSidebar() && isAuthenticated && <LeftNavBar />}
-            <div className="flex-1 flex flex-col">
+            <div className="flex-1 flex flex-col min-h-screen">
               <div className="flex-1">
                 <Routes>
                   <Route path="/" element={<Navigate to="/dashboard" replace />} />

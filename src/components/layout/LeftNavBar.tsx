@@ -26,58 +26,60 @@ export const LeftNavBar = () => {
   const buttonClasses = `w-full flex ${isCollapsed ? 'justify-center px-4' : 'justify-start px-4'} items-center gap-2 py-2`;
 
   return (
-    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 min-h-screen p-4 border-r border-zinc-200 flex flex-col animate-fade-in transition-all duration-300`}>
-      <Button
-        variant="ghost"
-        className={buttonClasses}
-        onClick={() => setIsCollapsed(!isCollapsed)}
-      >
-        <Menu className="h-4 w-4 min-w-4" />
-        {!isCollapsed && "Menu"}
-      </Button>
-      
-      <nav className="space-y-2 flex-1">
+    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 border-r border-zinc-200 flex flex-col animate-fade-in transition-all duration-300 fixed md:relative h-screen z-50`}>
+      <div className="p-4 flex flex-col h-full">
         <Button
           variant="ghost"
           className={buttonClasses}
-          onClick={() => navigate("/dashboard")}
+          onClick={() => setIsCollapsed(!isCollapsed)}
         >
-          <Home className="h-4 w-4 min-w-4" />
-          {!isCollapsed && "Dashboard"}
+          <Menu className="h-4 w-4 min-w-4" />
+          {!isCollapsed && "Menu"}
         </Button>
+        
+        <nav className="space-y-2 flex-1">
+          <Button
+            variant="ghost"
+            className={buttonClasses}
+            onClick={() => navigate("/dashboard")}
+          >
+            <Home className="h-4 w-4 min-w-4" />
+            {!isCollapsed && "Dashboard"}
+          </Button>
+          <Button
+            variant="ghost"
+            className={buttonClasses}
+            onClick={() => navigate("/about")}
+          >
+            <Info className="h-4 w-4 min-w-4" />
+            {!isCollapsed && "About"}
+          </Button>
+          <Button
+            variant="ghost"
+            className={buttonClasses}
+            onClick={() => navigate("/knowledge-base")}
+          >
+            <BookOpen className="h-4 w-4 min-w-4" />
+            {!isCollapsed && "Knowledge Base"}
+          </Button>
+          <Button
+            variant="ghost"
+            className={buttonClasses}
+            onClick={() => navigate("/account")}
+          >
+            <Radio className="h-4 w-4 min-w-4" />
+            {!isCollapsed && "My Account"}
+          </Button>
+        </nav>
         <Button
           variant="ghost"
-          className={buttonClasses}
-          onClick={() => navigate("/about")}
+          className={`${buttonClasses} text-red-600 hover:text-red-700 hover:bg-red-50`}
+          onClick={handleLogout}
         >
-          <Info className="h-4 w-4 min-w-4" />
-          {!isCollapsed && "About"}
+          <LogOut className="h-4 w-4 min-w-4" />
+          {!isCollapsed && "Log Out"}
         </Button>
-        <Button
-          variant="ghost"
-          className={buttonClasses}
-          onClick={() => navigate("/knowledge-base")}
-        >
-          <BookOpen className="h-4 w-4 min-w-4" />
-          {!isCollapsed && "Knowledge Base"}
-        </Button>
-        <Button
-          variant="ghost"
-          className={buttonClasses}
-          onClick={() => navigate("/account")}
-        >
-          <Radio className="h-4 w-4 min-w-4" />
-          {!isCollapsed && "My Account"}
-        </Button>
-      </nav>
-      <Button
-        variant="ghost"
-        className={`${buttonClasses} text-red-600 hover:text-red-700 hover:bg-red-50`}
-        onClick={handleLogout}
-      >
-        <LogOut className="h-4 w-4 min-w-4" />
-        {!isCollapsed && "Log Out"}
-      </Button>
+      </div>
     </div>
   );
 };

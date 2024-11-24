@@ -9,15 +9,15 @@ const Index = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mb-8 flex items-center justify-between">
+    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+      <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Dashboard</h1>
           <p className="mt-1 text-sm text-gray-500">
             Manage your content
           </p>
         </div>
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           <Button onClick={() => navigate("/new-episode")} className="bg-green-500 hover:bg-green-600">
             <Plus className="mr-2 h-4 w-4" />
             New Episode
@@ -33,7 +33,7 @@ const Index = () => {
         </div>
       </div>
 
-      <div className="space-y-12">
+      <div className="space-y-8 md:space-y-12">
         <PublishersSection />
         <PodcastsSection />
         <EpisodesSection />
