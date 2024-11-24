@@ -37,9 +37,9 @@ export const LeftNavBar = () => {
         ${isCollapsed ? 'w-16' : 'w-64'} 
         bg-zinc-50 border-r border-zinc-200 
         flex flex-col transition-all duration-300 
-        h-screen z-50 
-        ${isPinned ? 'static' : 'hover:absolute'} 
-        group
+        h-screen
+        ${isPinned ? 'relative' : 'absolute left-0 top-0'} 
+        z-50
       `}
       onMouseEnter={() => !isPinned && setIsCollapsed(false)}
       onMouseLeave={() => !isPinned && setIsCollapsed(true)}
