@@ -32,6 +32,19 @@ const SignUp = () => {
   }) => {
     setIsLoading(true);
     try {
+      // First check if the user already exists
+      const { data: existingUser } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('email', formData.email)
+        .single();
+
+      if (existingUser) {
+        setShowExistingEmailDialog(true);
+        setIsLoading(false);
+        return;
+      }
+
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -54,6 +67,28 @@ const SignUp = () => {
       }
 
       if (authData.user) {
+        // Check if profile was created
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', authData.user.id)
+          .single();
+
+        if (profileError || !profile) {
+          // Manually create profile if trigger didn't work
+          const { error: createProfileError } = await supabase
+            .from('profiles')
+            .insert({
+              id: authData.user.id,
+              email: formData.email,
+              first_name: formData.firstName,
+              last_name: formData.lastName,
+              username: formData.username,
+            });
+
+          if (createProfileError) throw createProfileError;
+        }
+
         toast({
           title: "Success",
           description: "Account created successfully! Please check your email to verify your account.",
