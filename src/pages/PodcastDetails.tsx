@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/use-toast";
 import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
 import { DateRange } from "react-day-picker";
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
+import { supabase } from "@/integrations/supabase/client";
 
 const PodcastDetails = () => {
   const { id } = useParams();
@@ -22,30 +23,43 @@ const PodcastDetails = () => {
   const { data: podcast, isLoading } = useQuery({
     queryKey: ["podcast", id],
     queryFn: async () => {
-      // Replace with actual API call to fetch podcast by id
+      const { data, error } = await supabase
+        .from('podcasts')
+        .select(`
+          *,
+          episodes (*)
+        `)
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+
+      if (!data) throw new Error('Podcast not found');
+
       return {
-        id,
-        title: "Understanding React Hooks",
-        description: "A deep dive into React Hooks.",
-        coverImage: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
-        totalListens: 500,
-        totalDownloads: 300,
-        totalListeningTime: 25000,
+        id: data.id,
+        title: data.title,
+        description: data.description,
+        coverImage: data.cover_image_url || '/placeholder.svg',
+        totalListens: 0,
+        totalDownloads: 0,
+        totalListeningTime: data.episodes?.reduce((acc: number, episode: any) => 
+          acc + (episode.duration || 0), 0) || 0,
         analytics: {
           views: [
-            { date: "2024-01", value: 100 },
-            { date: "2024-02", value: 200 },
-            { date: "2024-03", value: 500 },
+            { date: "2024-01", value: 0 },
+            { date: "2024-02", value: 0 },
+            { date: "2024-03", value: 0 },
           ],
           downloads: [
-            { date: "2024-01", value: 50 },
-            { date: "2024-02", value: 150 },
-            { date: "2024-03", value: 300 },
+            { date: "2024-01", value: 0 },
+            { date: "2024-02", value: 0 },
+            { date: "2024-03", value: 0 },
           ],
           listeningTime: [
-            { date: "2024-01", value: 5000 },
-            { date: "2024-02", value: 10000 },
-            { date: "2024-03", value: 25000 },
+            { date: "2024-01", value: 0 },
+            { date: "2024-02", value: 0 },
+            { date: "2024-03", value: 0 },
           ],
         },
       };
@@ -54,8 +68,15 @@ const PodcastDetails = () => {
 
   const handleDelete = async () => {
     try {
-      // Here you would typically make an API call to delete the podcast
-      console.log("Deleting podcast:", id);
+      if (!id) return;
+      
+      const { error } = await supabase
+        .from('podcasts')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
       toast({
         title: "Success",
         description: "Podcast has been deleted successfully!",
@@ -71,11 +92,13 @@ const PodcastDetails = () => {
   };
 
   const getFilteredData = () => {
+    if (!podcast?.analytics?.[selectedMetric]) return [];
+
     const today = startOfDay(new Date());
     const yesterday = subDays(today, 1);
     
     if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
-      return podcast?.analytics[selectedMetric].filter(item => {
+      return podcast.analytics[selectedMetric].filter(item => {
         const itemDate = new Date(item.date);
         return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
       });
@@ -93,10 +116,10 @@ const PodcastDetails = () => {
         startDate = subMonths(today, 3);
         break;
       default:
-        return podcast?.analytics[selectedMetric];
+        return podcast.analytics[selectedMetric];
     }
 
-    return podcast?.analytics[selectedMetric].filter(item => {
+    return podcast.analytics[selectedMetric].filter(item => {
       const itemDate = new Date(item.date);
       return itemDate >= startDate && itemDate <= yesterday;
     });
@@ -106,11 +129,15 @@ const PodcastDetails = () => {
     return <div>Loading...</div>;
   }
 
+  if (!podcast) {
+    return <div>Podcast not found</div>;
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">{podcast?.title}</h1>
+          <h1 className="text-3xl font-bold text-gray-900">{podcast.title}</h1>
           <div className="flex gap-4">
             <Button onClick={() => navigate(`/edit-podcast/${id}`)}>
               <Edit className="mr-2 h-4 w-4" />
@@ -141,19 +168,19 @@ const PodcastDetails = () => {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <Card>
                 <CardContent className="p-6">
-                  <div className="text-2xl font-bold">{podcast.totalListens.toLocaleString()}</div>
+                  <div className="text-2xl font-bold">{(podcast.totalListens || 0).toLocaleString()}</div>
                   <div className="text-sm text-gray-500">Total Views</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-6">
-                  <div className="text-2xl font-bold">{podcast.totalDownloads.toLocaleString()}</div>
+                  <div className="text-2xl font-bold">{(podcast.totalDownloads || 0).toLocaleString()}</div>
                   <div className="text-sm text-gray-500">Total Downloads</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-6">
-                  <div className="text-2xl font-bold">{formatListeningTime(podcast.totalListeningTime)}</div>
+                  <div className="text-2xl font-bold">{formatListeningTime(podcast.totalListeningTime || 0)}</div>
                   <div className="text-sm text-gray-500">Total Listening Time</div>
                 </CardContent>
               </Card>
@@ -189,7 +216,7 @@ const PodcastDetails = () => {
             setTimeRange={setTimeRange}
             dateRange={dateRange}
             setDateRange={setDateRange}
-            data={getFilteredData() || []}
+            data={getFilteredData()}
           />
         </div>
 
