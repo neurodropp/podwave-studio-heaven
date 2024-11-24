@@ -40,7 +40,6 @@ const EditPublisher = () => {
         throw error;
       }
 
-      // Ensure contact_links is properly typed as ContactLink[]
       const contactLinks = Array.isArray(data.contact_links) 
         ? (data.contact_links as ContactLink[])
         : [];
@@ -63,7 +62,7 @@ const EditPublisher = () => {
           website: values.website,
           email: values.email,
           profile_image_url: values.profileImage,
-          contact_links: values.contactLinks // Save contact links to the database
+          contact_links: values.contactLinks
         })
         .eq('id', id)
         .select()

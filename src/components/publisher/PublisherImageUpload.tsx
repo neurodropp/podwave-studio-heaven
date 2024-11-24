@@ -40,8 +40,8 @@ export const PublisherImageUpload = ({
         .from('publisher-images')
         .getPublicUrl(fileName);
 
-      // Update the form with the new profile_image_url
-      form.setValue('profile_image_url', publicUrl);
+      // Update the form with the new profileImage
+      form.setValue('profileImage', publicUrl);
       
       return publicUrl;
     } catch (error) {
@@ -58,7 +58,7 @@ export const PublisherImageUpload = ({
   return (
     <FormField
       control={form.control}
-      name="profile_image_url"
+      name="profileImage"
       render={({ field: { value, onChange } }) => (
         <FormItem>
           <FormLabel>Profile Image</FormLabel>
