@@ -20,12 +20,13 @@ export const seedDatabase = async () => {
       first_name: 'Neuro',
       last_name: 'Drop',
       username: 'neurodrop',
-      password: 'neurodrop', // In a real app, this should be hashed
+      password: 'neurodrop',
       email_verified: true,
       active_status: true,
       timezone: 'UTC',
       preferred_language: 'en',
-      last_login_at: new Date().toISOString()
+      last_login_at: new Date().toISOString(),
+      profile_picture_url: '/placeholder.svg'
     });
 
     // Create publishers
@@ -35,14 +36,16 @@ export const seedDatabase = async () => {
         name: 'Mindscape Studios',
         description: 'Exploring the frontiers of neuroscience and consciousness',
         website: 'https://mindscape-studios.com',
-        email: 'contact@mindscape-studios.com'
+        email: 'contact@mindscape-studios.com',
+        logo_url: '/placeholder.svg'
       }),
       createPublisher({
         user_id: user.id,
         name: 'Brain Wave Media',
         description: 'Revolutionary insights into brain science and psychology',
         website: 'https://brainwave-media.com',
-        email: 'info@brainwave-media.com'
+        email: 'info@brainwave-media.com',
+        logo_url: '/placeholder.svg'
       })
     ]);
 
@@ -58,7 +61,8 @@ export const seedDatabase = async () => {
           language: 'en',
           explicit: false,
           copyright: `© ${new Date().getFullYear()} ${publisher.name}`,
-          website: publisher.website
+          website: publisher.website,
+          cover_image_url: '/placeholder.svg'
         }),
         createPodcast({
           publisher_id: publisher.id,
@@ -69,7 +73,8 @@ export const seedDatabase = async () => {
           language: 'en',
           explicit: false,
           copyright: `© ${new Date().getFullYear()} ${publisher.name}`,
-          website: publisher.website
+          website: publisher.website,
+          cover_image_url: '/placeholder.svg'
         })
       ]);
 
