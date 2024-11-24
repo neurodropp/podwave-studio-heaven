@@ -27,7 +27,7 @@ const EditPublisher = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('publishers')
-        .select('*')
+        .select('*, contact_links')
         .eq('id', id)
         .single();
       
@@ -39,7 +39,10 @@ const EditPublisher = () => {
         });
         throw error;
       }
-      return data;
+      return {
+        ...data,
+        contactLinks: data.contact_links || []
+      };
     },
   });
 
@@ -54,7 +57,7 @@ const EditPublisher = () => {
           email: values.email,
           logo_url: values.logo,
           profile_image_url: values.profileImage,
-          contact_links: values.contactLinks,
+          contact_links: values.contactLinks || []
         })
         .eq('id', id)
         .select()

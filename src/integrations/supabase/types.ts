@@ -153,6 +153,7 @@ export type Database = {
       }
       publishers: {
         Row: {
+          contact_links: Json | null
           created_at: string | null
           description: string
           email: string | null
@@ -165,6 +166,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          contact_links?: Json | null
           created_at?: string | null
           description: string
           email?: string | null
@@ -177,6 +179,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          contact_links?: Json | null
           created_at?: string | null
           description?: string
           email?: string | null
