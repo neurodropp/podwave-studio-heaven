@@ -45,30 +45,32 @@ const SignUp = () => {
       });
 
       if (signUpError) {
-        // Check specifically for the user_already_exists error code
         if (signUpError.message === "User already registered" || 
             (typeof signUpError === 'object' && 
              'code' in signUpError && 
              signUpError.code === 'user_already_exists')) {
-          setShowExistingEmailDialog(true);
+          toast({
+            title: "Account Already Exists",
+            description: (
+              <div className="space-y-2">
+                <p>An account with this email already exists.</p>
+                <Button 
+                  variant="outline" 
+                  onClick={() => navigate("/recover-credentials")}
+                  className="w-full"
+                >
+                  Recover Credentials
+                </Button>
+              </div>
+            ),
+            duration: 6000,
+          });
           return;
         }
         throw signUpError;
       }
 
       if (authData.user) {
-        // Create profile
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .insert({
-            id: authData.user.id,
-            email: formData.email,
-            first_name: formData.firstName,
-            last_name: formData.lastName,
-          });
-
-        if (profileError) throw profileError;
-
         toast({
           title: "Success",
           description: "Account created successfully! Please check your email to verify your account.",
@@ -94,8 +96,8 @@ const SignUp = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4 pb-12">
-      <div className="w-full max-w-md space-y-8 animate-fade-up mb-12">
+    <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4">
+      <div className="w-full max-w-md space-y-8 animate-fade-up">
         <div className="flex items-center">
           <Button
             variant="ghost"
