@@ -16,8 +16,8 @@ export function Footer() {
           </div>
           <div className="text-sm text-gray-600 space-x-2">
             <span>© 2024 PodWave Studio Haven</span>
-            <span>•</span>
-            <span>Developed by Why to AI</span>
+            <span>-</span>
+            <span>Developed by <a href="https://www.whytoai.com" target="_blank" rel="noopener noreferrer" className="hover:text-gray-900 transition-colors">Why to AI</a></span>
           </div>
         </div>
       </div>
