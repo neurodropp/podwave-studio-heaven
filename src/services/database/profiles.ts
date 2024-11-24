@@ -26,3 +26,25 @@ export const getUserProfile = async (id: string) => {
   if (error) throw error;
   return data;
 };
+
+export const ensureUserProfile = async () => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('User not authenticated');
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile) {
+    return createUserProfile({
+      id: user.id,
+      email: user.email || '',
+      first_name: user.user_metadata?.first_name || '',
+      last_name: user.user_metadata?.last_name || ''
+    });
+  }
+
+  return profile;
+};
