@@ -28,7 +28,19 @@ const EditEpisode = () => {
         .single();
       
       if (error) throw error;
-      return data;
+      
+      // Transform the data to match form values
+      return {
+        ...data,
+        explicit: data.explicit ? 'true' : 'false',
+        podcastId: data.podcast_id,
+        episodeNumber: data.episode_number,
+        season: data.season_number,
+        audioFile: data.audio_url,
+        createdAt: data.created_at,
+        updatedAt: data.updated_at,
+        publishDate: data.publish_date,
+      };
     },
   });
 
@@ -41,10 +53,9 @@ const EditEpisode = () => {
           description: values.description,
           episode_number: values.episodeNumber,
           season_number: values.season,
-          type: values.type,
+          type: values.type as 'full' | 'trailer' | 'bonus',
           explicit: values.explicit === 'true',
-          // Only update audio file if it's provided
-          ...(values.audioFile && { audio_url: values.audioFile }),
+          audio_url: values.audioFile,
           publish_date: values.publishDate || new Date().toISOString(),
         })
         .eq('id', id)

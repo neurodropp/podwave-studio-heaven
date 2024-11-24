@@ -28,7 +28,15 @@ const EditPodcast = () => {
         .single();
       
       if (error) throw error;
-      return data;
+      
+      // Transform the data to match form values
+      return {
+        ...data,
+        explicit: data.explicit ? 'true' : 'false',
+        coverImage: data.cover_image_url,
+        createdAt: data.created_at,
+        updatedAt: data.updated_at,
+      };
     },
   });
 
@@ -45,8 +53,7 @@ const EditPodcast = () => {
           explicit: values.explicit === 'true',
           copyright: values.copyright,
           website: values.website,
-          // Only update cover image if it's provided
-          ...(values.coverImage && { cover_image_url: values.coverImage }),
+          cover_image_url: values.coverImage,
         })
         .eq('id', id)
         .select()
