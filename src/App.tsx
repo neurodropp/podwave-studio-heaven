@@ -20,6 +20,7 @@ import PublisherProfile from "./pages/PublisherProfile";
 import PublicPodcast from "./pages/PublicPodcast";
 import PublisherDetails from "./pages/PublisherDetails";
 import EditPublisher from "./pages/EditPublisher";
+import NewPublisher from "./pages/NewPublisher";
 import UserAccount from "./pages/UserAccount";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import { useEffect, useState } from "react";
@@ -131,6 +132,7 @@ const shouldShowSidebar = (path: string): boolean => {
     '/edit-podcast',
     '/edit-episode',
     '/edit-publisher',
+    '/new-publisher',
     '/public'
   ];
   return !noSidebarPaths.some(p => path.startsWith(p));
@@ -159,6 +161,7 @@ const App = () => {
             <Route path="/podcast/:id" element={<PodcastDetails />} />
             <Route path="/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
             <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
+            <Route path="/publisher/new" element={<NewPublisher />} />
             <Route path="/publisher/:id" element={<PublisherDetails />} />
             <Route path="/publisher/:id/edit" element={<EditPublisher />} />
             <Route path="/account" element={<UserAccount />} />
