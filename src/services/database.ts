@@ -3,11 +3,21 @@ import type { Database } from '@/integrations/supabase/types';
 
 type Tables = Database['public']['Tables'];
 
-// User operations
-export const createUser = async (userData: Omit<Tables['users']['Insert'], 'id' | 'created_at' | 'updated_at'>) => {
+// User profile operations
+export const createUserProfile = async (userData: {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+}) => {
   const { data, error } = await supabase
-    .from('users')
-    .insert(userData)
+    .from('profiles')
+    .insert({
+      id: userData.id,
+      email: userData.email,
+      first_name: userData.first_name,
+      last_name: userData.last_name
+    })
     .select()
     .single();
   
@@ -15,9 +25,9 @@ export const createUser = async (userData: Omit<Tables['users']['Insert'], 'id' 
   return data;
 };
 
-export const getUserById = async (id: string) => {
+export const getUserProfile = async (id: string) => {
   const { data, error } = await supabase
-    .from('users')
+    .from('profiles')
     .select('*')
     .eq('id', id)
     .single();
@@ -28,6 +38,27 @@ export const getUserById = async (id: string) => {
 
 // Publisher operations
 export const createPublisher = async (publisherData: Omit<Tables['publishers']['Insert'], 'id' | 'created_at' | 'updated_at'>) => {
+  // First ensure the user profile exists
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('User not authenticated');
+
+  // Check if profile exists, if not create it
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile) {
+    await createUserProfile({
+      id: user.id,
+      email: user.email || '',
+      first_name: user.user_metadata?.first_name || '',
+      last_name: user.user_metadata?.last_name || ''
+    });
+  }
+
+  // Now create the publisher
   const { data, error } = await supabase
     .from('publishers')
     .insert(publisherData)
