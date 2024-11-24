@@ -45,8 +45,15 @@ const SignUp = () => {
       });
 
       if (error) {
-        if (error.message.includes("User already registered") || 
-            (typeof error.message === 'string' && error.message.includes("user_already_exists"))) {
+        // Check for user already exists error in different possible formats
+        const errorMessage = error.message?.toLowerCase() || '';
+        const errorBody = typeof error.body === 'string' ? JSON.parse(error.body) : error.body;
+        const isUserExistsError = 
+          errorMessage.includes('user already registered') ||
+          errorMessage.includes('user_already_exists') ||
+          errorBody?.code === 'user_already_exists';
+
+        if (isUserExistsError) {
           setShowExistingEmailDialog(true);
           return;
         }
