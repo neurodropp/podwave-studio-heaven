@@ -5,6 +5,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PersonalInfoFields } from "./PersonalInfoFields";
 import { getOrCreateProfile, updateProfile } from "@/services/profileService";
+import { checkUsernameAvailability } from "@/utils/validation";
 
 interface PersonalInfoFormProps {
   isEditing: boolean;
@@ -25,6 +26,7 @@ export function PersonalInfoForm({
     username: "",
   });
   const [loading, setLoading] = useState(false);
+  const [currentUsername, setCurrentUsername] = useState("");
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -39,7 +41,6 @@ export function PersonalInfoForm({
           return;
         }
 
-        // Try to get the profile, if it doesn't exist it will be created
         const profile = await getOrCreateProfile(user.id, user.email || '');
         
         setFormData({
@@ -48,6 +49,7 @@ export function PersonalInfoForm({
           email: profile.email || "",
           username: profile.username || "",
         });
+        setCurrentUsername(profile.username || "");
       } catch (error) {
         console.error('Error fetching user data:', error);
         toast({
@@ -69,18 +71,33 @@ export function PersonalInfoForm({
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('No user found');
 
+      // Only check username availability if it has changed
+      if (formData.username !== currentUsername) {
+        const isAvailable = await checkUsernameAvailability(formData.username);
+        if (!isAvailable) {
+          toast({
+            title: "Error",
+            description: "Username is already taken. Please choose another one.",
+            variant: "destructive",
+          });
+          setLoading(false);
+          return;
+        }
+      }
+
       await updateProfile(user.id, formData);
 
       toast({
         title: "Success",
         description: "Your profile has been updated.",
       });
+      setCurrentUsername(formData.username);
       onCancel();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating profile:', error);
       toast({
         title: "Error",
-        description: "Failed to update profile",
+        description: error.message || "Failed to update profile",
         variant: "destructive",
       });
     } finally {
