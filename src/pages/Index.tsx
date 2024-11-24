@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -70,90 +69,96 @@ const Index = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="publishers" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="publishers">Publishers</TabsTrigger>
-          <TabsTrigger value="podcasts">Podcasts</TabsTrigger>
-          <TabsTrigger value="episodes">Episodes</TabsTrigger>
-        </TabsList>
+      <div className="space-y-12">
+        {/* Publishers Section */}
+        <section>
+          <h2 className="text-2xl font-semibold mb-4">Publishers</h2>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <Input
+                placeholder="Search publishers..."
+                value={publisherSearch}
+                onChange={(e) => setPublisherSearch(e.target.value)}
+                className="max-w-sm"
+              />
+            </div>
+            
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredPublishers.map((publisher) => (
+                <Card
+                  key={publisher.id}
+                  className="cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => navigate(`/publisher/${publisher.id}`)}
+                >
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-2">{publisher.name}</h3>
+                    <p className="text-sm text-gray-500 mb-4">{publisher.description}</p>
+                    <a 
+                      href={publisher.website}
+                      className="text-sm text-blue-500 hover:underline"
+                      onClick={(e) => e.stopPropagation()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {publisher.website}
+                    </a>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
 
-        <TabsContent value="publishers" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <Input
-              placeholder="Search publishers..."
-              value={publisherSearch}
-              onChange={(e) => setPublisherSearch(e.target.value)}
-              className="max-w-sm"
+        {/* Podcasts Section */}
+        <section>
+          <h2 className="text-2xl font-semibold mb-4">Podcasts</h2>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <Input
+                placeholder="Search podcasts..."
+                value={podcastSearch}
+                onChange={(e) => setPodcastSearch(e.target.value)}
+                className="max-w-sm"
+              />
+            </div>
+            
+            <PodcastGrid 
+              podcasts={[]} // Replace with filtered podcasts
+              onPodcastClick={(id) => navigate(`/podcast/${id}`)}
             />
           </div>
-          
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredPublishers.map((publisher) => (
-              <Card
-                key={publisher.id}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
-                onClick={() => navigate(`/publisher/${publisher.id}`)}
-              >
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold mb-2">{publisher.name}</h3>
-                  <p className="text-sm text-gray-500 mb-4">{publisher.description}</p>
-                  <a 
-                    href={publisher.website}
-                    className="text-sm text-blue-500 hover:underline"
-                    onClick={(e) => e.stopPropagation()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {publisher.website}
-                  </a>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
+        </section>
 
-        <TabsContent value="podcasts" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <Input
-              placeholder="Search podcasts..."
-              value={podcastSearch}
-              onChange={(e) => setPodcastSearch(e.target.value)}
-              className="max-w-sm"
+        {/* Episodes Section */}
+        <section>
+          <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <Input
+                placeholder="Search episodes..."
+                value={episodeSearch}
+                onChange={(e) => setEpisodeSearch(e.target.value)}
+                className="max-w-sm"
+              />
+            </div>
+            
+            <EpisodeList
+              episodes={[]} // Replace with filtered episodes
+              podcastId=""
+              sortField={sortField}
+              sortDirection={sortDirection}
+              onSort={(field) => {
+                if (field === sortField) {
+                  setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+                } else {
+                  setSortField('listens');
+                  setSortDirection('desc');
+                }
+              }}
             />
           </div>
-          
-          <PodcastGrid 
-            podcasts={[]} // Replace with filtered podcasts
-            onPodcastClick={(id) => navigate(`/podcast/${id}`)}
-          />
-        </TabsContent>
-
-        <TabsContent value="episodes" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <Input
-              placeholder="Search episodes..."
-              value={episodeSearch}
-              onChange={(e) => setEpisodeSearch(e.target.value)}
-              className="max-w-sm"
-            />
-          </div>
-          
-          <EpisodeList
-            episodes={[]} // Replace with filtered episodes
-            podcastId=""
-            sortField={sortField}
-            sortDirection={sortDirection}
-            onSort={(field) => {
-              if (field === sortField) {
-                setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-              } else {
-                setSortField('listens');
-                setSortDirection('desc');
-              }
-            }}
-          />
-        </TabsContent>
-      </Tabs>
+        </section>
+      </div>
     </div>
   );
 };
