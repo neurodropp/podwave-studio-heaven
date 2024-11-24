@@ -29,11 +29,11 @@ export const LeftNavBar = () => {
     <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 min-h-screen p-4 border-r border-zinc-200 flex flex-col animate-fade-in transition-all duration-300`}>
       <Button
         variant="ghost"
-        size="icon"
-        className="mb-4 self-start h-10 w-10 flex items-center justify-center"
+        className={buttonClasses}
         onClick={() => setIsCollapsed(!isCollapsed)}
       >
-        <Menu className="h-4 w-4" />
+        <Menu className="h-4 w-4 min-w-4" />
+        {!isCollapsed && "Menu"}
       </Button>
       
       <nav className="space-y-2 flex-1">
