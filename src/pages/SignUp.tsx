@@ -33,20 +33,8 @@ const SignUp = () => {
   }) => {
     setIsLoading(true);
     try {
-      // Check if user exists using parameterized query
-      const { data: existingUser } = await supabase
-        .from('profiles')
-        .select('id')
-        .or(`email.eq."${formData.email}",username.eq."${formData.username}"`)
-        .maybeSingle();
-
-      if (existingUser) {
-        setShowExistingEmailDialog(true);
-        setIsLoading(false);
-        return;
-      }
-
-      const { data: authData, error: signUpError } = await supabase.auth.signUp({
+      // First check if the email exists in auth.users
+      const { data: { user }, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
         options: {
@@ -59,25 +47,16 @@ const SignUp = () => {
       });
 
       if (signUpError) {
-        if (signUpError.message.includes("User already registered") || 
-            signUpError.message.includes("user_already_exists")) {
+        if (signUpError.message.includes("User already registered")) {
           setShowExistingEmailDialog(true);
           return;
         }
         throw signUpError;
       }
 
-      if (authData.user) {
+      if (user) {
         // Wait a moment for the trigger to create the profile
         await new Promise(resolve => setTimeout(resolve, 1000));
-
-        // Update the profile with the username
-        const { error: updateError } = await supabase
-          .from('profiles')
-          .update({ username: formData.username })
-          .eq('id', authData.user.id);
-
-        if (updateError) throw updateError;
 
         toast({
           title: "Success",
@@ -85,10 +64,15 @@ const SignUp = () => {
           duration: 5000,
         });
         
-        // Redirect to dashboard after successful signup
         navigate("/dashboard");
       }
     } catch (error: any) {
+      if (error.message.includes("User already registered") || 
+          error.message.includes("user_already_exists")) {
+        setShowExistingEmailDialog(true);
+        return;
+      }
+      
       toast({
         title: "Error",
         description: error.message || "Failed to create account",
