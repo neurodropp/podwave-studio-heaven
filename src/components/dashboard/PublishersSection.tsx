@@ -32,18 +32,18 @@ export const PublishersSection = () => {
             className="cursor-pointer hover:shadow-lg transition-shadow"
             onClick={() => navigate(`/publisher/${publisher.id}`)}
           >
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                {publisher.logo_url && (
+            <CardContent className="p-4">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
                   <img
-                    src={publisher.logo_url}
+                    src={publisher.logo_url || '/placeholder.svg'}
                     alt={publisher.name}
-                    className="w-12 h-12 rounded-full object-cover"
+                    className="w-16 h-16 object-cover rounded-lg"
                   />
-                )}
-                <div>
-                  <h3 className="font-semibold">{publisher.name}</h3>
-                  <p className="text-sm text-gray-500">{publisher.description}</p>
+                </div>
+                <div className="flex-grow min-w-0">
+                  <h3 className="font-semibold text-base truncate">{publisher.name}</h3>
+                  <p className="text-sm text-gray-500 line-clamp-2">{publisher.description}</p>
                 </div>
               </div>
             </CardContent>
