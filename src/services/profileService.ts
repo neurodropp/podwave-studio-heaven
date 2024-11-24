@@ -5,10 +5,9 @@ export interface Profile {
   email: string;
   first_name: string;
   last_name: string;
-  username?: string;
 }
 
-export async function getOrCreateProfile(userId: string, userEmail: string): Promise<Profile | null> {
+export async function getOrCreateProfile(userId: string, userEmail: string): Promise<Profile> {
   try {
     // Try to get existing profile
     const { data: profile, error } = await supabase
@@ -32,8 +31,7 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
         id: userId,
         email: userEmail,
         first_name: '',
-        last_name: '',
-        username: '',
+        last_name: ''
       })
       .select()
       .single();
@@ -44,6 +42,7 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
 
     return newProfile;
   } catch (error) {
+    console.error('Error in getOrCreateProfile:', error);
     throw error;
   }
 }

@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
+import { getOrCreateProfile } from '../profileService';
 
 type Tables = Database['public']['Tables'];
 
@@ -8,26 +9,8 @@ export const createPublisher = async (publisherData: Omit<Tables['publishers']['
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('User not authenticated');
 
-  // Check if profile exists
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile) {
-    // Create profile if it doesn't exist
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .insert({
-        id: user.id,
-        email: user.email || '',
-        first_name: user.user_metadata?.first_name || '',
-        last_name: user.user_metadata?.last_name || ''
-      });
-    
-    if (profileError) throw profileError;
-  }
+  // Ensure profile exists
+  await getOrCreateProfile(user.id, user.email || '');
 
   // Now create the publisher
   const { data, error } = await supabase
