@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { validateSignupForm } from "@/utils/validation";
+import { useToast } from "@/hooks/use-toast";
 
 interface SignUpFormProps {
   onSubmit: (formData: {
@@ -18,6 +19,7 @@ interface SignUpFormProps {
 }
 
 export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
+  const { toast } = useToast();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -34,12 +36,24 @@ export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const errors = validateSignupForm(formData);
-    if (errors.length > 0) {
-      // The parent component will handle the error toast
-      throw new Error(errors.join("\n"));
+    try {
+      const errors = validateSignupForm(formData);
+      if (errors.length > 0) {
+        toast({
+          title: "Error",
+          description: errors.join("\n"),
+          variant: "destructive",
+        });
+        return;
+      }
+      await onSubmit(formData);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "An error occurred during sign up",
+        variant: "destructive",
+      });
     }
-    await onSubmit(formData);
   };
 
   return (
