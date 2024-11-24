@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const PublicPodcast = () => {
   const { id } = useParams();
@@ -14,40 +15,46 @@ const PublicPodcast = () => {
   const { data: podcast, isLoading } = useQuery({
     queryKey: ["public-podcast", id],
     queryFn: async () => {
-      // Mock data - replace with actual API call
+      // Validate UUID format
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!id || !uuidRegex.test(id)) {
+        throw new Error('Invalid podcast ID format');
+      }
+
+      const { data, error } = await supabase
+        .from('podcasts')
+        .select(`
+          *,
+          episodes (*)
+        `)
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+      if (!data) throw new Error('Podcast not found');
+
       return {
-        id,
-        title: "Tech Talk Weekly",
-        description: "Latest in technology and development",
-        coverImage: "/placeholder.svg",
-        author: "John Doe",
-        episodes: [
-          {
-            id: "1",
-            title: "Understanding React Hooks",
-            episodeNumber: 1,
-            duration: 1800,
-            listens: 150,
-            downloads: 80,
-            listeningTime: 1200,
-            publishDate: "2024-01-15",
-          },
-          {
-            id: "2",
-            title: "Advanced TypeScript Tips",
-            episodeNumber: 2,
-            duration: 2400,
-            listens: 300,
-            downloads: 160,
-            listeningTime: 1800,
-            publishDate: "2024-02-01",
-          },
-        ],
+        id: data.id,
+        title: data.title,
+        description: data.description,
+        coverImage: data.cover_image_url || '/placeholder.svg',
+        author: data.author,
+        episodes: data.episodes?.map((episode: any) => ({
+          id: episode.id,
+          title: episode.title,
+          episodeNumber: episode.episode_number,
+          duration: episode.duration,
+          listens: 0,
+          downloads: 0,
+          listeningTime: episode.duration,
+          publishDate: episode.publish_date,
+        })) || [],
       };
     },
+    retry: false,
   });
 
-  const handleSort = (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => {
+  const handleSort = (field: typeof sortField) => {
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {
@@ -61,7 +68,20 @@ const PublicPodcast = () => {
   }
 
   if (!podcast) {
-    return <div className="p-8">Podcast not found</div>;
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Podcast Not Found</h1>
+          <p className="text-gray-600 mb-6">The podcast you're looking for doesn't exist or the ID format is invalid.</p>
+          <button
+            onClick={() => navigate('/')}
+            className="text-blue-600 hover:text-blue-800 font-medium"
+          >
+            Return to Home
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
