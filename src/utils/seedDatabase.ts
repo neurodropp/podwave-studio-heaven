@@ -15,81 +15,81 @@ const generateRandomDescription = () => {
   return `${intros[Math.floor(Math.random() * intros.length)]} ${topics[Math.floor(Math.random() * topics.length)]} ${outros[Math.floor(Math.random() * outros.length)]}`;
 };
 
+const categories = ['Technology', 'Business', 'Education', 'Entertainment', 'Science', 'Arts'];
+const languages = ['en', 'es', 'fr', 'de', 'it'];
+
 export const seedDatabase = async () => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('No authenticated user found');
 
+    // Step 1: Create 2 publishers
     const publishers = [];
-    const podcasts = [];
-    const episodes = [];
-
-    // Create 2 publishers
     for (let i = 1; i <= 2; i++) {
-      const publisher = {
-        id: uuidv4(),
-        user_id: user.id,
-        name: generateRandomTitle('Media'),
-        description: generateRandomDescription(),
-        website: `https://publisher${i}.example.com`
-      };
+      const { data: publisher, error: publisherError } = await supabase
+        .from('publishers')
+        .insert({
+          user_id: user.id,
+          name: `${generateRandomTitle('Media')} ${i}`,
+          description: generateRandomDescription(),
+          website: `https://publisher${i}.example.com`,
+          email: `publisher${i}@example.com`
+        })
+        .select()
+        .single();
+
+      if (publisherError) throw publisherError;
       publishers.push(publisher);
     }
 
-    // Insert publishers
-    const { error: publishersError } = await supabase
-      .from('publishers')
-      .insert(publishers);
-
-    if (publishersError) throw publishersError;
-
-    // Create 2 podcasts for each publisher
+    // Step 2: Create 2 podcasts for each publisher
+    const podcasts = [];
     for (const publisher of publishers) {
       for (let i = 1; i <= 2; i++) {
-        const podcast = {
-          id: uuidv4(),
-          publisher_id: publisher.id,
-          title: generateRandomTitle('Podcast'),
-          description: generateRandomDescription(),
-          author: `${publisher.name} Team`,
-          category: ['Technology', 'Business', 'Education', 'Entertainment'][Math.floor(Math.random() * 4)],
-          language: 'en'
-        };
+        const { data: podcast, error: podcastError } = await supabase
+          .from('podcasts')
+          .insert({
+            publisher_id: publisher.id,
+            title: generateRandomTitle('Podcast'),
+            description: generateRandomDescription(),
+            author: `${publisher.name} Team`,
+            category: categories[Math.floor(Math.random() * categories.length)],
+            language: languages[Math.floor(Math.random() * languages.length)],
+            explicit: Math.random() > 0.5,
+            website: `https://podcast${i}.${publisher.website?.split('//')[1]}`
+          })
+          .select()
+          .single();
+
+        if (podcastError) throw podcastError;
         podcasts.push(podcast);
       }
     }
 
-    // Insert podcasts
-    const { error: podcastsError } = await supabase
-      .from('podcasts')
-      .insert(podcasts);
-
-    if (podcastsError) throw podcastsError;
-
-    // Create 6 episodes for each podcast
+    // Step 3: Create 6 episodes for each podcast
     for (const podcast of podcasts) {
+      const episodesToCreate = [];
       for (let i = 1; i <= 6; i++) {
-        const episode = {
-          id: uuidv4(),
+        episodesToCreate.push({
           podcast_id: podcast.id,
           title: generateRandomTitle('Episode'),
           description: generateRandomDescription(),
-          audio_url: `https://example.com/audio${i}.mp3`,
+          audio_url: `https://example.com/audio/${podcast.id}/episode${i}.mp3`,
           duration: Math.floor(Math.random() * 3600) + 600, // 10-70 minutes
           episode_number: i,
+          season_number: Math.ceil(i / 3), // Episodes 1-3 in season 1, 4-6 in season 2
           publish_date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString(), // One day apart
-          type: 'full'
-        };
-        episodes.push(episode);
+          type: 'full',
+          explicit: Math.random() > 0.5
+        });
       }
+
+      const { error: episodesError } = await supabase
+        .from('episodes')
+        .insert(episodesToCreate);
+
+      if (episodesError) throw episodesError;
     }
-
-    // Insert episodes
-    const { error: episodesError } = await supabase
-      .from('episodes')
-      .insert(episodes);
-
-    if (episodesError) throw episodesError;
 
     return { success: true };
   } catch (error) {
