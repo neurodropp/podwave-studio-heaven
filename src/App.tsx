@@ -46,10 +46,16 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
     const checkAuth = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        setIsAuthenticated(!!session);
+        if (!session) {
+          setIsAuthenticated(false);
+          window.location.href = '/login';
+          return;
+        }
+        setIsAuthenticated(true);
       } catch (error) {
         console.error('Error checking auth status:', error);
         setIsAuthenticated(false);
+        window.location.href = '/login';
       } finally {
         setAuthChecked(true);
       }
@@ -60,7 +66,12 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session);
+      if (!session) {
+        setIsAuthenticated(false);
+        window.location.href = '/login';
+        return;
+      }
+      setIsAuthenticated(true);
       setAuthChecked(true);
     });
 
@@ -132,7 +143,7 @@ const App = () => {
         <Toaster />
         <Sonner />
         <AuthWrapper>
-          {/* Routes will be rendered as children */}
+          {/* This is intentionally empty as the routes are rendered inside AuthWrapper */}
         </AuthWrapper>
       </TooltipProvider>
     </QueryClientProvider>
