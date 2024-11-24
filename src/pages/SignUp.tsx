@@ -45,28 +45,9 @@ const SignUp = () => {
       });
 
       if (signUpError) {
-        const errorBody = typeof signUpError.message === 'string' 
-          ? JSON.parse(signUpError.message)
-          : signUpError;
-
-        if (errorBody.code === "user_already_exists" || 
-            signUpError.message === "User already registered") {
-          toast({
-            title: "Account Already Exists",
-            description: (
-              <div className="space-y-2">
-                <p>An account with this email already exists.</p>
-                <Button 
-                  variant="outline" 
-                  onClick={() => navigate("/recover-credentials")}
-                  className="w-full"
-                >
-                  Recover Credentials
-                </Button>
-              </div>
-            ),
-            duration: 6000,
-          });
+        if (signUpError.message.includes("User already registered") || 
+            signUpError.message.includes("user_already_exists")) {
+          setShowExistingEmailDialog(true);
           return;
         }
         throw signUpError;
@@ -92,8 +73,8 @@ const SignUp = () => {
     }
   };
 
-  const handleRecoverPassword = () => {
-    navigate("/recover-credentials");
+  const handleGoToLogin = () => {
+    navigate("/login");
     setShowExistingEmailDialog(false);
   };
 
@@ -120,18 +101,23 @@ const SignUp = () => {
           Back to Login
         </Button>
 
-        <AlertDialog open={showExistingEmailDialog} onOpenChange={setShowExistingEmailDialog}>
+        <AlertDialog 
+          open={showExistingEmailDialog} 
+          onOpenChange={setShowExistingEmailDialog}
+        >
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Account Already Exists</AlertDialogTitle>
               <AlertDialogDescription>
-                An account with this email already exists. Would you like to recover your password?
+                An account with this email already exists. Would you like to log in instead?
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleRecoverPassword}>
-                Recover Password
+              <AlertDialogCancel onClick={() => setShowExistingEmailDialog(false)}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction onClick={handleGoToLogin}>
+                Go to Login
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
