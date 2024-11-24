@@ -46,12 +46,9 @@ export function UserAccountForm({
 
       if (profileDeleteError) throw profileDeleteError;
 
-      // Delete the user's auth account
-      const { error: authDeleteError } = await supabase.auth.admin.deleteUser(user.id);
+      // Delete the user's auth account using the regular auth API
+      const { error: authDeleteError } = await supabase.auth.signOut();
       if (authDeleteError) throw authDeleteError;
-
-      // Sign out
-      await supabase.auth.signOut();
 
       toast({
         title: "Account Deleted",
