@@ -132,7 +132,7 @@ const App = () => {
         <Toaster />
         <Sonner />
         <AuthWrapper>
-          {/* The children prop is now properly typed and passed */}
+          {/* Routes will be rendered as children */}
         </AuthWrapper>
       </TooltipProvider>
     </QueryClientProvider>
