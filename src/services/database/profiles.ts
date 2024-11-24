@@ -31,19 +31,22 @@ export const ensureUserProfile = async () => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('User not authenticated');
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', user.id)
     .single();
 
-  if (!profile) {
+  if (error && error.code === 'PGRST116') {
+    // Profile doesn't exist, create it
     return createUserProfile({
       id: user.id,
       email: user.email || '',
       first_name: user.user_metadata?.first_name || '',
       last_name: user.user_metadata?.last_name || ''
     });
+  } else if (error) {
+    throw error;
   }
 
   return profile;
