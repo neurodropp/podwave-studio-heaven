@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
 import { Edit, Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Github, Link } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -8,11 +7,14 @@ import { PodcastGrid } from "@/components/podcast/PodcastGrid";
 import { Trash2 } from "lucide-react";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useState } from "react";
+import { PublisherAnalyticsChart } from "@/components/publisher/PublisherAnalyticsChart";
+import { PublisherContactInfo } from "@/components/publisher/PublisherContactInfo";
 
 const PublisherDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const { data: publisher, isLoading: isLoadingPublisher } = useQuery({
     queryKey: ["publisher", id],
@@ -29,6 +31,23 @@ const PublisherDetails = () => {
           { id: "1", type: "twitter", url: "https://twitter.com/techmedia" },
           { id: "2", type: "linkedin", url: "https://linkedin.com/company/techmedia" },
         ],
+        analytics: {
+          views: [
+            { date: "2024-01", value: 1500 },
+            { date: "2024-02", value: 2500 },
+            { date: "2024-03", value: 3500 },
+          ],
+          downloads: [
+            { date: "2024-01", value: 800 },
+            { date: "2024-02", value: 1200 },
+            { date: "2024-03", value: 1800 },
+          ],
+          listeningTime: [
+            { date: "2024-01", value: 25000 },
+            { date: "2024-02", value: 35000 },
+            { date: "2024-03", value: 45000 },
+          ],
+        },
       };
     },
   });
@@ -36,7 +55,6 @@ const PublisherDetails = () => {
   const { data: podcasts, isLoading: isLoadingPodcasts } = useQuery({
     queryKey: ["publisher-podcasts", id],
     queryFn: async () => {
-      // Mock data - replace with actual API call
       return [
         {
           id: "1",
@@ -75,8 +93,6 @@ const PublisherDetails = () => {
     };
     return iconMap[platform] || Link;
   };
-
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const handleDelete = async () => {
     try {
@@ -123,52 +139,17 @@ const PublisherDetails = () => {
           </div>
         </div>
 
+        {publisher?.analytics && (
+          <PublisherAnalyticsChart data={publisher.analytics} />
+        )}
+
         <div className="mb-8 grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardContent className="p-6">
-              <h3 className="font-semibold text-gray-900">Contact</h3>
-              <div className="mt-4 space-y-3">
-                <a
-                  href={`mailto:${publisher?.email}`}
-                  className="flex items-center gap-2 text-blue-600 hover:underline"
-                >
-                  <Mail className="h-4 w-4" />
-                  {publisher?.email}
-                </a>
-                <a
-                  href={publisher?.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-blue-600 hover:underline"
-                >
-                  <Globe className="h-4 w-4" />
-                  {publisher?.website}
-                </a>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6">
-              <h3 className="font-semibold text-gray-900">Social Media</h3>
-              <div className="mt-4 space-y-3">
-                {publisher?.contactLinks?.map((link) => {
-                  const IconComponent = getIconForPlatform(link.type);
-                  return (
-                    <a
-                      key={link.id}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-blue-600 hover:underline"
-                    >
-                      <IconComponent className="h-4 w-4" />
-                      {link.url}
-                    </a>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+          <PublisherContactInfo
+            email={publisher?.email}
+            website={publisher?.website}
+            contactLinks={publisher?.contactLinks}
+            getIconForPlatform={getIconForPlatform}
+          />
         </div>
 
         <div className="mb-4">
