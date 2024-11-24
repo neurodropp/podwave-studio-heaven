@@ -113,7 +113,7 @@ const SignUp = () => {
 
         <Button
           variant="ghost"
-          className="gap-2 w-full"
+          className="gap-2 hover:bg-transparent hover:text-inherit p-0 m-0 justify-start"
           onClick={() => navigate("/login")}
         >
           <ArrowLeft className="h-4 w-4" />
