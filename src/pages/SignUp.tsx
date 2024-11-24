@@ -104,7 +104,7 @@ const SignUp = () => {
           <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
             Create Account
           </h1>
-          <p className="mt-2 text-sm text-zinc-600">
+          <p className="mt-2 text-sm font-bold bg-gradient-to-r from-pink-500 to-blue-500 bg-clip-text text-transparent">
             Join PodWave Studio Heaven
           </p>
         </div>
