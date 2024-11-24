@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 
 export function CleanDatabase() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const { toast } = useToast();
 
   const handleCleanDatabase = async () => {
@@ -37,6 +39,7 @@ export function CleanDatabase() {
         title: "Success",
         description: "Database cleaned successfully!",
       });
+      setIsConfirmOpen(false);
     } catch (error) {
       console.error('Error cleaning database:', error);
       toast({
@@ -58,11 +61,19 @@ export function CleanDatabase() {
       </p>
       <Button 
         variant="destructive"
-        onClick={handleCleanDatabase}
+        onClick={() => setIsConfirmOpen(true)}
         disabled={isLoading}
       >
         {isLoading ? "Cleaning..." : "Clean Database"}
       </Button>
+
+      <DeleteConfirmationDialog
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={handleCleanDatabase}
+        title="Clean Database"
+        description="Are you sure you want to clean the database? This will permanently delete all publishers, podcasts, and episodes. This action cannot be undone."
+      />
     </div>
   );
 }

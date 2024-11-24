@@ -1,5 +1,4 @@
 import { SeedDatabase } from "@/components/database/SeedDatabase";
-import { CleanDatabase } from "@/components/database/CleanDatabase";
 
 const KnowledgeBase = () => {
   return (
@@ -22,10 +21,6 @@ const KnowledgeBase = () => {
                 </ul>
               </p>
               <SeedDatabase />
-            </div>
-
-            <div className="pt-4 border-t">
-              <CleanDatabase />
             </div>
           </div>
         </section>

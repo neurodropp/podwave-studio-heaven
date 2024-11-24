@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
 import { UserAccountForm } from "@/components/user/UserAccountForm";
 import { ArrowLeft } from "lucide-react";
+import { CleanDatabase } from "@/components/database/CleanDatabase";
 
 const UserAccount = () => {
   const navigate = useNavigate();
@@ -47,6 +48,13 @@ const UserAccount = () => {
           onEdit={() => setIsEditing(true)}
           onCancel={() => setIsEditing(false)}
         />
+      </Card>
+
+      <Card className="p-6">
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold text-red-600">Advanced Settings</h2>
+          <CleanDatabase />
+        </div>
       </Card>
     </div>
   );
