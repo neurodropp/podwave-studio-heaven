@@ -22,7 +22,10 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
     }
 
     if (profile) {
-      return profile;
+      return {
+        ...profile,
+        username: profile.username || null
+      } as Profile;
     }
 
     // Create new profile if none exists
@@ -42,7 +45,10 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
       throw createError;
     }
 
-    return newProfile;
+    return {
+      ...newProfile,
+      username: newProfile.username || null
+    } as Profile;
   } catch (error) {
     console.error('Error in getOrCreateProfile:', error);
     throw error;
