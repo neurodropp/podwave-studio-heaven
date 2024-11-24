@@ -9,7 +9,6 @@ export const LeftNavBar = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isCollapsed, setIsCollapsed] = useState(true);
-  const [isPinned, setIsPinned] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -24,46 +23,18 @@ export const LeftNavBar = () => {
     }
   };
 
-  const handleMenuToggle = () => {
-    setIsPinned(!isPinned);
-    setIsCollapsed(false);
-  };
-
-  const handleMouseEnter = () => {
-    if (!isPinned) {
-      setIsCollapsed(false);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (!isPinned) {
-      setIsCollapsed(true);
-    }
-  };
-
   const buttonClasses = `w-full flex ${isCollapsed ? 'justify-center px-4' : 'justify-start px-4'} items-center gap-2 py-2`;
 
   return (
-    <div 
-      className={`
-        ${isCollapsed ? 'w-16' : 'w-64'} 
-        bg-zinc-50 border-r border-zinc-200 
-        flex flex-col transition-all duration-300 
-        h-screen
-        ${isPinned ? 'relative' : 'absolute left-0 top-0'} 
-        z-50
-      `}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
+    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 border-r border-zinc-200 flex flex-col animate-fade-in transition-all duration-300 fixed sm:relative h-screen z-50`}>
       <div className="p-4 flex flex-col h-full">
         <Button
           variant="ghost"
-          className={`${buttonClasses} ${isPinned ? 'bg-zinc-100' : ''}`}
-          onClick={handleMenuToggle}
+          className={buttonClasses}
+          onClick={() => setIsCollapsed(!isCollapsed)}
         >
           <Menu className="h-4 w-4 min-w-4" />
-          {!isCollapsed && "Pin Menu"}
+          {!isCollapsed && "Menu"}
         </Button>
         
         <nav className="space-y-2 flex-1">
