@@ -27,8 +27,8 @@ export const PodcastsSection = () => {
         description: podcast.description,
         coverImage: podcast.cover_image_url || '/placeholder.svg',
         episodeCount: podcast.episodes?.length || 0,
-        totalListens: 0, // Initialize with default value
-        totalDownloads: 0, // Initialize with default value
+        totalListens: 0,
+        totalDownloads: 0,
         totalListeningTime: podcast.episodes?.reduce((acc: number, episode: any) => 
           acc + (episode.duration || 0), 0) || 0
       })) || [];
@@ -43,6 +43,10 @@ export const PodcastsSection = () => {
   if (isLoading) {
     return <div>Loading podcasts...</div>;
   }
+
+  const handlePodcastClick = (podcastId: string) => {
+    navigate(`/podcast/${podcastId}`);
+  };
 
   return (
     <section>
@@ -59,7 +63,7 @@ export const PodcastsSection = () => {
       </div>
       <PodcastGrid 
         podcasts={filteredPodcasts}
-        onPodcastClick={(id) => navigate(`/podcast/${id}`)}
+        onPodcastClick={handlePodcastClick}
       />
     </section>
   );
