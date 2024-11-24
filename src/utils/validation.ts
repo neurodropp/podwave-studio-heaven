@@ -39,13 +39,13 @@ export const checkUsernameAvailability = async (username: string): Promise<boole
   const { data, error } = await supabase
     .from('profiles')
     .select('username')
-    .eq('username', username)
-    .single();
+    .eq('username', username);
 
-  if (error && error.code === 'PGRST116') {
-    // PGRST116 means no rows returned, which means username is available
-    return true;
+  if (error) {
+    console.error('Error checking username:', error);
+    return false;
   }
 
-  return !data;
+  // If no data or empty array is returned, the username is available
+  return !data || data.length === 0;
 };
