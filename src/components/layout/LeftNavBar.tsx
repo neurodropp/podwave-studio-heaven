@@ -8,7 +8,7 @@ import { useState } from "react";
 export const LeftNavBar = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(true);
 
   const handleLogout = async () => {
     try {
@@ -28,7 +28,7 @@ export const LeftNavBar = () => {
       <Button
         variant="ghost"
         size="icon"
-        className="mb-4 self-end"
+        className="mb-4 self-start"
         onClick={() => setIsCollapsed(!isCollapsed)}
       >
         <Menu className="h-4 w-4" />

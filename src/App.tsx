@@ -57,6 +57,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [currentPath, setCurrentPath] = useState(window.location.pathname);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -69,8 +70,28 @@ const App = () => {
       setIsAuthenticated(!!session);
     });
 
-    return () => subscription.unsubscribe();
+    const handlePathChange = () => {
+      setCurrentPath(window.location.pathname);
+    };
+
+    window.addEventListener('popstate', handlePathChange);
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener('popstate', handlePathChange);
+    };
   }, []);
+
+  const shouldShowSidebar = () => {
+    const noSidebarPaths = [
+      '/login',
+      '/signup',
+      '/recover-credentials',
+      '/edit-podcast',
+      '/edit-episode',
+      '/edit-publisher',
+    ];
+    return !noSidebarPaths.some(path => currentPath.includes(path));
+  };
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -79,7 +100,7 @@ const App = () => {
         <Sonner />
         <BrowserRouter>
           <div className="min-h-screen flex">
-            {isAuthenticated && <LeftNavBar />}
+            {shouldShowSidebar() && isAuthenticated && <LeftNavBar />}
             <div className="flex-1 flex flex-col">
               <div className="flex-1">
                 <Routes>
@@ -87,10 +108,10 @@ const App = () => {
                   <Route path="/login" element={<Login />} />
                   <Route path="/signup" element={<SignUp />} />
                   <Route path="/recover-credentials" element={<RecoverCredentials />} />
+                  <Route path="/about" element={<About />} />
                   
                   {/* Protected Routes */}
                   <Route path="/dashboard" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-                  <Route path="/about" element={<ProtectedRoute><About /></ProtectedRoute>} />
                   <Route path="/knowledge-base" element={<ProtectedRoute><KnowledgeBase /></ProtectedRoute>} />
                   <Route path="/new-podcast" element={<ProtectedRoute><NewPodcast /></ProtectedRoute>} />
                   <Route path="/edit-podcast/:id" element={<ProtectedRoute><EditPodcast /></ProtectedRoute>} />
