@@ -28,25 +28,50 @@ export function PersonalInfoForm({
   // Fetch user data on component mount
   useEffect(() => {
     const fetchUserData = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const { data: profile } = await supabase
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          toast({
+            title: "Error",
+            description: "No user found",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const { data: profile, error } = await supabase
           .from('profiles')
-          .select('*')
+          .select()
           .eq('id', user.id)
           .single();
         
+        if (error) {
+          toast({
+            title: "Error",
+            description: "Failed to fetch profile",
+            variant: "destructive",
+          });
+          return;
+        }
+
         if (profile) {
           setFormData({
-            first_name: profile.first_name,
-            last_name: profile.last_name,
-            email: profile.email,
+            first_name: profile.first_name || "",
+            last_name: profile.last_name || "",
+            email: profile.email || "",
           });
         }
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to fetch user data",
+          variant: "destructive",
+        });
       }
     };
+
     fetchUserData();
-  }, []);
+  }, [toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
