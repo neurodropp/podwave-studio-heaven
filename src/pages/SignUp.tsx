@@ -100,17 +100,6 @@ const SignUp = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4 py-8">
       <div className="w-full max-w-md space-y-8 animate-fade-up mb-8">
-        <div className="flex items-center">
-          <Button
-            variant="ghost"
-            className="gap-2"
-            onClick={() => navigate("/login")}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Login
-          </Button>
-        </div>
-
         <div className="text-center">
           <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
             Create Account
@@ -121,6 +110,15 @@ const SignUp = () => {
         </div>
 
         <SignUpForm onSubmit={handleSubmit} isLoading={isLoading} />
+
+        <Button
+          variant="ghost"
+          className="gap-2 w-full"
+          onClick={() => navigate("/login")}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Login
+        </Button>
 
         <AlertDialog open={showExistingEmailDialog} onOpenChange={setShowExistingEmailDialog}>
           <AlertDialogContent>
