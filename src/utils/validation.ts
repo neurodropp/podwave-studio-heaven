@@ -30,3 +30,15 @@ export const validateSignupForm = (formData: {
 
   return errors;
 };
+
+export const checkUsernameAvailability = async (username: string): Promise<boolean> => {
+  if (!username) return false;
+  
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('username')
+    .eq('username', username)
+    .single();
+
+  return !data && !error;
+};
