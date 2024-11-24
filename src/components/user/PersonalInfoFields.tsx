@@ -6,7 +6,7 @@ interface PersonalInfoFieldsProps {
     first_name: string;
     last_name: string;
     email: string;
-    username: string;
+    username: string | null;
   };
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   disabled: boolean;
@@ -42,7 +42,7 @@ export function PersonalInfoFields({ formData, onChange, disabled }: PersonalInf
         <Input
           id="username"
           name="username"
-          value={formData.username}
+          value={formData.username || ''}
           onChange={onChange}
           disabled={disabled}
         />
