@@ -20,7 +20,9 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      // First try to find user by username if identifier is not an email
+      let email = identifier;
+
+      // If identifier is not an email, try to find the user's email by username
       if (!identifier.includes('@')) {
         const { data: userData, error: userError } = await supabase
           .from('users')
@@ -31,47 +33,39 @@ const Login = () => {
         if (userError || !userData) {
           toast({
             title: "Error",
-            description: "Invalid username or password",
+            description: "User not found. Please check your username or email.",
             variant: "destructive",
           });
           setIsLoading(false);
           return;
         }
 
-        // Use the email from the users table for authentication
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: userData.email,
-          password: password,
-        });
-
-        if (signInError) {
-          toast({
-            title: "Error",
-            description: "Invalid username or password",
-            variant: "destructive",
-          });
-          setIsLoading(false);
-          return;
-        }
-      } else {
-        // Direct email login
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: identifier,
-          password: password,
-        });
-
-        if (signInError) {
-          toast({
-            title: "Error",
-            description: "Invalid email or password",
-            variant: "destructive",
-          });
-          setIsLoading(false);
-          return;
-        }
+        email = userData.email;
       }
 
-      // If we get here, login was successful
+      // Attempt to sign in with email and password
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (signInError) {
+        if (signInError.message.includes('Invalid login credentials')) {
+          toast({
+            title: "Error",
+            description: "Invalid password. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Error",
+            description: signInError.message,
+            variant: "destructive",
+          });
+        }
+        return;
+      }
+
       toast({
         title: "Welcome back!",
         description: "Successfully logged in to Studio Heaven.",
@@ -80,7 +74,7 @@ const Login = () => {
     } catch (error) {
       toast({
         title: "Error",
-        description: "An unexpected error occurred",
+        description: "An unexpected error occurred. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -93,7 +87,7 @@ const Login = () => {
     if (!identifier || !identifier.includes('@')) {
       toast({
         title: "Error",
-        description: "Please enter a valid email address.",
+        description: "Please enter a valid email address for password recovery.",
         variant: "destructive",
       });
       return;
