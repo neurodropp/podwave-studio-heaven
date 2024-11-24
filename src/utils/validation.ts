@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client";
+
 export const validatePassword = (password: string): string[] => {
   const errors: string[] = [];
   if (password.length < 6) {
