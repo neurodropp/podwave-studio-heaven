@@ -14,6 +14,7 @@ import { ContactLinksList } from "@/components/publisher/ContactLinksList";
 import { PublisherImageUpload } from "@/components/publisher/PublisherImageUpload";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
+import { ContactLink } from "@/types/podcast";
 
 const EditPublisher = () => {
   const { id } = useParams();
@@ -39,9 +40,13 @@ const EditPublisher = () => {
         });
         throw error;
       }
+
+      // Ensure contact_links is properly typed as ContactLink[]
+      const contactLinks = (data.contact_links as ContactLink[]) || [];
+      
       return {
         ...data,
-        contactLinks: data.contact_links || []
+        contactLinks
       };
     },
   });
@@ -86,26 +91,19 @@ const EditPublisher = () => {
 
   const form = useForm<Publisher>({
     resolver: zodResolver(publisherSchema),
-    defaultValues: publisher || {
-      name: "",
-      description: "",
-      website: "",
-      email: "",
-      contactLinks: [],
-      profileImage: null,
-    },
+    values: publisher
   });
 
   const onSubmit = async (values: Publisher) => {
     updatePublisherMutation.mutate(values);
   };
 
-  const handleAddContact = (contact: Publisher["contactLinks"][number]) => {
+  const handleAddContact = (contact: ContactLink) => {
     const currentLinks = form.getValues("contactLinks") || [];
     form.setValue("contactLinks", [...currentLinks, contact]);
   };
 
-  const handleEditContact = (contact: Publisher["contactLinks"][number]) => {
+  const handleEditContact = (contact: ContactLink) => {
     setEditingContact(contact.id);
     const currentLinks = form.getValues("contactLinks") || [];
     form.setValue(
