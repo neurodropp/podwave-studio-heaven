@@ -33,10 +33,10 @@ export const LoginForm = () => {
               <p>No account found with this email.</p>
               <Button 
                 variant="outline"
-                className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50"
+                className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 hover:text-red-500"
                 onClick={() => navigate("/signup")}
               >
-                Sign up instead?
+                Sign up
               </Button>
             </div>
           ),
