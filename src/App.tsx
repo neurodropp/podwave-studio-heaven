@@ -18,6 +18,7 @@ import PublicPodcast from "./pages/PublicPodcast";
 import PublisherDetails from "./pages/PublisherDetails";
 import EditPublisher from "./pages/EditPublisher";
 import UserAccount from "./pages/UserAccount";
+import KnowledgeBase from "./pages/KnowledgeBase";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/dashboard" element={<Index />} />
               <Route path="/about" element={<About />} />
+              <Route path="/knowledge-base" element={<KnowledgeBase />} />
               <Route path="/new-podcast" element={<NewPodcast />} />
               <Route path="/edit-podcast/:id" element={<EditPodcast />} />
               <Route path="/new-episode" element={<NewEpisode />} />
