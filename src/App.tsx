@@ -34,9 +34,9 @@ const queryClient = new QueryClient({
   },
 });
 
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+const AuthWrapper = ({ children }: { children: React.ReactNode }) => {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -47,7 +47,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
         console.error('Error checking auth status:', error);
         setIsAuthenticated(false);
       } finally {
-        setIsLoading(false);
+        setAuthChecked(true);
       }
     };
 
@@ -57,108 +57,77 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setIsAuthenticated(!!session);
-      setIsLoading(false);
+      setAuthChecked(true);
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
-  if (isLoading) {
-    return <div>Loading...</div>;
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-zinc-900"></div>
+      </div>
+    );
   }
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
+  return (
+    <BrowserRouter>
+      <div className="min-h-screen flex flex-col md:flex-row">
+        {isAuthenticated && shouldShowSidebar(window.location.pathname) && <LeftNavBar />}
+        <div className="flex-1 flex flex-col min-h-screen">
+          <div className="flex-1">
+            <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />} />
+              <Route path="/signup" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <SignUp />} />
+              <Route path="/recover-credentials" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <RecoverCredentials />} />
+              <Route path="/about" element={<About />} />
+              
+              {/* Protected Routes */}
+              <Route path="/dashboard" element={!isAuthenticated ? <Navigate to="/login" replace /> : <Index />} />
+              <Route path="/knowledge-base" element={!isAuthenticated ? <Navigate to="/login" replace /> : <KnowledgeBase />} />
+              <Route path="/new-podcast" element={!isAuthenticated ? <Navigate to="/login" replace /> : <NewPodcast />} />
+              <Route path="/edit-podcast/:id" element={!isAuthenticated ? <Navigate to="/login" replace /> : <EditPodcast />} />
+              <Route path="/new-episode" element={!isAuthenticated ? <Navigate to="/login" replace /> : <NewEpisode />} />
+              <Route path="/podcast/:id" element={!isAuthenticated ? <Navigate to="/login" replace /> : <PodcastDetails />} />
+              <Route path="/podcast/:id/episode/:episodeId" element={!isAuthenticated ? <Navigate to="/login" replace /> : <EpisodeDetails />} />
+              <Route path="/edit-episode/:id/:episodeId" element={!isAuthenticated ? <Navigate to="/login" replace /> : <EditEpisode />} />
+              <Route path="/publisher/:id" element={!isAuthenticated ? <Navigate to="/login" replace /> : <PublisherDetails />} />
+              <Route path="/publisher/:id/edit" element={!isAuthenticated ? <Navigate to="/login" replace /> : <EditPublisher />} />
+              <Route path="/account" element={!isAuthenticated ? <Navigate to="/login" replace /> : <UserAccount />} />
+              
+              {/* Public Routes */}
+              <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />
+              <Route path="/public/podcast/:id" element={<PublicPodcast />} />
+            </Routes>
+          </div>
+          <Footer />
+        </div>
+      </div>
+    </BrowserRouter>
+  );
+};
 
-  return <>{children}</>;
+const shouldShowSidebar = (path: string) => {
+  const noSidebarPaths = [
+    '/login',
+    '/signup',
+    '/recover-credentials',
+    '/edit-podcast',
+    '/edit-episode',
+    '/edit-publisher',
+  ];
+  return !noSidebarPaths.some(p => path.includes(p));
 };
 
 const App = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
-
-  useEffect(() => {
-    const initAuth = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        setIsAuthenticated(!!session);
-      } catch (error) {
-        console.error('Error initializing auth:', error);
-        setIsAuthenticated(false);
-      }
-    };
-
-    initAuth();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session);
-    });
-
-    const handlePathChange = () => {
-      setCurrentPath(window.location.pathname);
-    };
-
-    window.addEventListener('popstate', handlePathChange);
-    return () => {
-      subscription.unsubscribe();
-      window.removeEventListener('popstate', handlePathChange);
-    };
-  }, []);
-
-  const shouldShowSidebar = () => {
-    const noSidebarPaths = [
-      '/login',
-      '/signup',
-      '/recover-credentials',
-      '/edit-podcast',
-      '/edit-episode',
-      '/edit-publisher',
-    ];
-    return !noSidebarPaths.some(path => currentPath.includes(path));
-  };
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
-          <div className="min-h-screen flex flex-col md:flex-row">
-            {shouldShowSidebar() && isAuthenticated && <LeftNavBar />}
-            <div className="flex-1 flex flex-col min-h-screen">
-              <div className="flex-1">
-                <Routes>
-                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/signup" element={<SignUp />} />
-                  <Route path="/recover-credentials" element={<RecoverCredentials />} />
-                  <Route path="/about" element={<About />} />
-                  
-                  {/* Protected Routes */}
-                  <Route path="/dashboard" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-                  <Route path="/knowledge-base" element={<ProtectedRoute><KnowledgeBase /></ProtectedRoute>} />
-                  <Route path="/new-podcast" element={<ProtectedRoute><NewPodcast /></ProtectedRoute>} />
-                  <Route path="/edit-podcast/:id" element={<ProtectedRoute><EditPodcast /></ProtectedRoute>} />
-                  <Route path="/new-episode" element={<ProtectedRoute><NewEpisode /></ProtectedRoute>} />
-                  <Route path="/podcast/:id" element={<ProtectedRoute><PodcastDetails /></ProtectedRoute>} />
-                  <Route path="/podcast/:id/episode/:episodeId" element={<ProtectedRoute><EpisodeDetails /></ProtectedRoute>} />
-                  <Route path="/edit-episode/:id/:episodeId" element={<ProtectedRoute><EditEpisode /></ProtectedRoute>} />
-                  <Route path="/publisher/:id" element={<ProtectedRoute><PublisherDetails /></ProtectedRoute>} />
-                  <Route path="/publisher/:id/edit" element={<ProtectedRoute><EditPublisher /></ProtectedRoute>} />
-                  <Route path="/account" element={<ProtectedRoute><UserAccount /></ProtectedRoute>} />
-                  
-                  {/* Public Routes */}
-                  <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />
-                  <Route path="/public/podcast/:id" element={<PublicPodcast />} />
-                </Routes>
-              </div>
-              <Footer />
-            </div>
-          </div>
-        </BrowserRouter>
+        <AuthWrapper />
       </TooltipProvider>
     </QueryClientProvider>
   );
