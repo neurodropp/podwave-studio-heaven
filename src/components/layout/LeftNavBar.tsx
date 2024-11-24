@@ -29,6 +29,18 @@ export const LeftNavBar = () => {
     setIsCollapsed(false);
   };
 
+  const handleMouseEnter = () => {
+    if (!isPinned) {
+      setIsCollapsed(false);
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (!isPinned) {
+      setIsCollapsed(true);
+    }
+  };
+
   const buttonClasses = `w-full flex ${isCollapsed ? 'justify-center px-4' : 'justify-start px-4'} items-center gap-2 py-2`;
 
   return (
@@ -41,8 +53,8 @@ export const LeftNavBar = () => {
         ${isPinned ? 'relative' : 'absolute left-0 top-0'} 
         z-50
       `}
-      onMouseEnter={() => !isPinned && setIsCollapsed(false)}
-      onMouseLeave={() => !isPinned && setIsCollapsed(true)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <div className="p-4 flex flex-col h-full">
         <Button
