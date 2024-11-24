@@ -18,7 +18,7 @@ const Index = () => {
       
       const { data: profile } = await supabase
         .from('profiles')
-        .select('first_name, last_name')
+        .select('first_name')
         .eq('id', session.user.id)
         .single();
       
@@ -28,9 +28,7 @@ const Index = () => {
 
   const getFormattedName = () => {
     if (!profile) return '';
-    const firstName = profile.first_name.charAt(0).toUpperCase() + profile.first_name.slice(1);
-    const lastName = profile.last_name.charAt(0).toUpperCase() + profile.last_name.slice(1);
-    return `${firstName} ${lastName}`;
+    return profile.first_name.charAt(0).toUpperCase() + profile.first_name.slice(1);
   };
 
   return (
@@ -40,31 +38,31 @@ const Index = () => {
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
             Hello {getFormattedName() || 'there'}!
           </h1>
-          <p className="mt-1 text-lg text-gray-600">
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
             Welcome to your PodWave dashboard
-          </p>
+          </h2>
           <p className="mt-2 text-sm text-gray-500">
             Your central hub for managing all your podcasting assets. Create and manage your publishers, podcasts, and episodes all in one place.
           </p>
         </div>
-        <div className="flex flex-col xl:flex-row gap-4">
+        <div className="flex flex-row gap-4 flex-wrap md:flex-nowrap">
           <Button 
             onClick={() => navigate("/new-episode")} 
-            className="bg-green-500 hover:bg-green-600 w-full xl:w-auto"
+            className="bg-green-500 hover:bg-green-600 flex-1"
           >
             <Plus className="mr-2 h-4 w-4" />
             New Episode
           </Button>
           <Button 
             onClick={() => navigate("/new-podcast")} 
-            className="bg-blue-500 hover:bg-blue-600 w-full xl:w-auto"
+            className="bg-blue-500 hover:bg-blue-600 flex-1"
           >
             <Plus className="mr-2 h-4 w-4" />
             New Podcast
           </Button>
           <Button 
             onClick={() => navigate("/publisher/new")}
-            className="w-full xl:w-auto"
+            className="flex-1"
           >
             <Plus className="mr-2 h-4 w-4" />
             New Publisher
