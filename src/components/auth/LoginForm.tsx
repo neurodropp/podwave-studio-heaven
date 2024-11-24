@@ -10,7 +10,6 @@ export const LoginForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isRecovering, setIsRecovering] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -46,37 +45,6 @@ export const LoginForm = () => {
       });
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handlePasswordRecovery = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) {
-      toast({
-        title: "Error",
-        description: "Please enter your email address for password recovery.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsRecovering(true);
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email);
-      if (error) throw error;
-      
-      toast({
-        title: "Password Recovery Email Sent",
-        description: "Please check your email for further instructions.",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to send recovery email. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsRecovering(false);
     }
   };
 
@@ -122,14 +90,10 @@ export const LoginForm = () => {
       <div className="mt-4 text-center">
         <button
           type="button"
-          onClick={handlePasswordRecovery}
+          onClick={() => navigate("/recover-credentials")}
           className="text-sm text-zinc-600 hover:text-zinc-900 transition-colors"
-          disabled={isRecovering}
         >
-          {isRecovering ? (
-            <Loader2 className="inline mr-2 h-4 w-4 animate-spin" />
-          ) : null}
-          Forgot your password?
+          Forgot your credentials?
         </button>
       </div>
     </form>
