@@ -39,14 +39,15 @@ export const checkUsernameAvailability = async (username: string): Promise<boole
   const { data, error } = await supabase
     .from('profiles')
     .select('username')
-    .eq('username', username)
-    .single();
+    .eq('username', username);
 
-  if (error && error.code === 'PGRST116') {
-    return true; // No matching username found
+  if (error) {
+    console.error('Error checking username:', error);
+    return false;
   }
 
-  return false; // Username exists
+  // If no data or empty array, username is available
+  return !data || data.length === 0;
 };
 
 export const checkEmailAvailability = async (email: string): Promise<boolean> => {
@@ -55,12 +56,13 @@ export const checkEmailAvailability = async (email: string): Promise<boolean> =>
   const { data, error } = await supabase
     .from('profiles')
     .select('email')
-    .eq('email', email)
-    .single();
+    .eq('email', email);
 
-  if (error && error.code === 'PGRST116') {
-    return true; // No matching email found
+  if (error) {
+    console.error('Error checking email:', error);
+    return false;
   }
 
-  return false; // Email exists
+  // If no data or empty array, email is available
+  return !data || data.length === 0;
 };
