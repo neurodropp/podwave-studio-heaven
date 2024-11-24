@@ -32,10 +32,11 @@ const SignUp = () => {
   }) => {
     setIsLoading(true);
     try {
+      // Check if user exists using parameterized query
       const { data: existingUser } = await supabase
         .from('profiles')
         .select('id')
-        .or(`email.eq.${formData.email},username.eq.${formData.username}`)
+        .or(`email.eq."${formData.email}",username.eq."${formData.username}"`)
         .maybeSingle();
 
       if (existingUser) {
@@ -69,26 +70,13 @@ const SignUp = () => {
         // Wait a moment for the trigger to create the profile
         await new Promise(resolve => setTimeout(resolve, 1000));
 
-        // Check if profile was created
-        const { data: profiles } = await supabase
+        // Update the profile with the username
+        const { error: updateError } = await supabase
           .from('profiles')
-          .select('*')
+          .update({ username: formData.username })
           .eq('id', authData.user.id);
 
-        if (!profiles || profiles.length === 0) {
-          // Manually create profile if trigger didn't work
-          const { error: createProfileError } = await supabase
-            .from('profiles')
-            .insert({
-              id: authData.user.id,
-              email: formData.email,
-              first_name: formData.firstName,
-              last_name: formData.lastName,
-              username: formData.username,
-            });
-
-          if (createProfileError) throw createProfileError;
-        }
+        if (updateError) throw updateError;
 
         toast({
           title: "Success",

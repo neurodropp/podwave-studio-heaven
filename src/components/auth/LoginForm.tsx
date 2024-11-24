@@ -22,7 +22,7 @@ export const LoginForm = () => {
       const { data: userProfile } = await supabase
         .from('profiles')
         .select('email')
-        .or(`email.eq.${identifier},username.eq.${identifier}`)
+        .or(`email.eq."${identifier}",username.eq."${identifier}"`)
         .maybeSingle();
 
       if (!userProfile) {
