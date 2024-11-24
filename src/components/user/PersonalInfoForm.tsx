@@ -39,19 +39,35 @@ export function PersonalInfoForm({
           return;
         }
 
-        const { data: profile, error } = await supabase
+        // Try to get existing profile
+        let { data: profile, error } = await supabase
           .from('profiles')
           .select()
           .eq('id', user.id)
           .single();
-        
-        if (error) {
-          toast({
-            title: "Error",
-            description: "Failed to fetch profile",
-            variant: "destructive",
-          });
-          return;
+
+        // If no profile exists, create one
+        if (!profile) {
+          const { data: newProfile, error: createError } = await supabase
+            .from('profiles')
+            .insert({
+              id: user.id,
+              email: user.email,
+              first_name: "",
+              last_name: "",
+            })
+            .select()
+            .single();
+
+          if (createError) {
+            toast({
+              title: "Error",
+              description: "Failed to create profile",
+              variant: "destructive",
+            });
+            return;
+          }
+          profile = newProfile;
         }
 
         if (profile) {
