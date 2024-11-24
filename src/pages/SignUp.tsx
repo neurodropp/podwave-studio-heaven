@@ -98,8 +98,8 @@ const SignUp = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4 py-16">
-      <div className="w-full max-w-md space-y-8 animate-fade-up mb-16">
+    <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4 py-8">
+      <div className="w-full max-w-md space-y-8 animate-fade-up mb-8">
         <div className="flex items-center">
           <Button
             variant="ghost"
