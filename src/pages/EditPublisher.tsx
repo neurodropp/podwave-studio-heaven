@@ -13,12 +13,14 @@ import { PublisherFormFields } from "@/components/publisher/PublisherFormFields"
 import { ContactLinksList } from "@/components/publisher/ContactLinksList";
 import { PublisherImageUpload } from "@/components/publisher/PublisherImageUpload";
 import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 
 const EditPublisher = () => {
   const { id } = useParams();
   const { toast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [editingContact, setEditingContact] = useState<string | null>(null);
 
   const { data: publisher, isLoading } = useQuery({
     queryKey: ["publisher", id],
@@ -29,7 +31,14 @@ const EditPublisher = () => {
         .eq('id', id)
         .single();
       
-      if (error) throw error;
+      if (error) {
+        toast({
+          title: "Error",
+          description: "Failed to load publisher details. Please try again.",
+          variant: "destructive",
+        });
+        throw error;
+      }
       return data;
     },
   });
@@ -43,9 +52,9 @@ const EditPublisher = () => {
           description: values.description,
           website: values.website,
           email: values.email,
-          // Only update logo if it's provided
-          ...(values.logo && { logo_url: values.logo }),
-          ...(values.profileImage && { profile_image_url: values.profileImage }),
+          logo_url: values.logo,
+          profile_image_url: values.profileImage,
+          contact_links: values.contactLinks,
         })
         .eq('id', id)
         .select()
@@ -59,7 +68,6 @@ const EditPublisher = () => {
       toast({
         title: "Success",
         description: "Publisher details updated successfully!",
-        duration: 3000,
       });
       navigate(`/publisher/${id}`);
     },
@@ -68,7 +76,6 @@ const EditPublisher = () => {
         title: "Error",
         description: "Failed to update publisher details. Please try again.",
         variant: "destructive",
-        duration: 3000,
       });
       console.error("Update error:", error);
     },
@@ -93,6 +100,17 @@ const EditPublisher = () => {
   const handleAddContact = (contact: Publisher["contactLinks"][number]) => {
     const currentLinks = form.getValues("contactLinks") || [];
     form.setValue("contactLinks", [...currentLinks, contact]);
+  };
+
+  const handleEditContact = (contact: Publisher["contactLinks"][number]) => {
+    setEditingContact(contact.id);
+    const currentLinks = form.getValues("contactLinks") || [];
+    form.setValue(
+      "contactLinks",
+      currentLinks.map((link) =>
+        link.id === contact.id ? { ...contact } : link
+      )
+    );
   };
 
   const handleRemoveContact = (contactId: string) => {
@@ -135,11 +153,16 @@ const EditPublisher = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <FormLabel>Contact Links</FormLabel>
-                  <AddContactDialog onAddContact={handleAddContact} />
+                  <AddContactDialog 
+                    onAddContact={handleAddContact}
+                    editingContact={editingContact ? form.getValues("contactLinks")?.find(c => c.id === editingContact) : undefined}
+                    onClose={() => setEditingContact(null)}
+                  />
                 </div>
                 <ContactLinksList
                   contactLinks={form.watch("contactLinks")}
                   onRemoveContact={handleRemoveContact}
+                  onEditContact={handleEditContact}
                 />
               </div>
             </div>

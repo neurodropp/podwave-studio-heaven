@@ -14,30 +14,46 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Github } from "lucide-react";
 import { ContactLink } from "@/types/podcast";
 
 type AddContactDialogProps = {
   onAddContact: (contact: ContactLink) => void;
+  editingContact?: ContactLink;
+  onClose?: () => void;
 };
 
-export function AddContactDialog({ onAddContact }: AddContactDialogProps) {
+export function AddContactDialog({ onAddContact, editingContact, onClose }: AddContactDialogProps) {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [type, setType] = useState<ContactLink["type"]>("website");
 
+  useEffect(() => {
+    if (editingContact) {
+      setUrl(editingContact.url);
+      setType(editingContact.type);
+      setOpen(true);
+    }
+  }, [editingContact]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onAddContact({
-      id: uuidv4(),
+      id: editingContact?.id || uuidv4(),
       type,
       url,
     });
     setUrl("");
     setType("website");
     setOpen(false);
+    onClose?.();
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+    onClose?.();
   };
 
   const platformOptions: ContactLink["type"][] = [
@@ -66,15 +82,15 @@ export function AddContactDialog({ onAddContact }: AddContactDialogProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleClose}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Add Contact
+          {editingContact ? "Edit Contact" : "Add Contact"}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Contact Link</DialogTitle>
+          <DialogTitle>{editingContact ? "Edit Contact Link" : "Add Contact Link"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -110,7 +126,7 @@ export function AddContactDialog({ onAddContact }: AddContactDialogProps) {
             />
           </div>
           <div className="flex justify-end">
-            <Button type="submit">Add Contact</Button>
+            <Button type="submit">{editingContact ? "Save Changes" : "Add Contact"}</Button>
           </div>
         </form>
       </DialogContent>

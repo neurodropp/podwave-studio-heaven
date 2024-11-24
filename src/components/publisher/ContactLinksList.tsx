@@ -1,14 +1,19 @@
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { Edit2, Trash2 } from "lucide-react";
 import * as Icons from "lucide-react";
 import { ContactLink } from "@/types/podcast";
 
 type ContactLinksListProps = {
   contactLinks?: ContactLink[];
   onRemoveContact: (id: string) => void;
+  onEditContact: (contact: ContactLink) => void;
 };
 
-export function ContactLinksList({ contactLinks, onRemoveContact }: ContactLinksListProps) {
+export function ContactLinksList({ 
+  contactLinks, 
+  onRemoveContact,
+  onEditContact 
+}: ContactLinksListProps) {
   const getIconForPlatform = (platform: string) => {
     const iconMap: Record<string, any> = {
       website: Icons.Globe,
@@ -37,14 +42,24 @@ export function ContactLinksList({ contactLinks, onRemoveContact }: ContactLinks
               <Icon className="h-4 w-4" />
               <span className="text-sm">{link.url}</span>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onRemoveContact(link.id)}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onEditContact(link)}
+              >
+                <Edit2 className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onRemoveContact(link.id)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         );
       })}
