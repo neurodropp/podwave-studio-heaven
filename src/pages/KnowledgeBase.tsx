@@ -1,53 +1,120 @@
+import { useState } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import { ChevronRight } from "lucide-react";
+
 const KnowledgeBase = () => {
+  const [activeSection, setActiveSection] = useState("getting-started");
+
+  const sections = {
+    "getting-started": {
+      title: "Getting Started",
+      content: [
+        {
+          title: "Introduction",
+          text: "Welcome to PodWave Studio Heaven! This guide will help you make the most of our podcast management platform."
+        },
+        {
+          title: "Creating Your First Podcast",
+          steps: [
+            "Navigate to the dashboard and click 'New Podcast'",
+            "Fill in your podcast details including title, description, and category",
+            "Upload your podcast artwork",
+            "Save your podcast settings"
+          ]
+        }
+      ]
+    },
+    "managing-episodes": {
+      title: "Managing Episodes",
+      content: [
+        {
+          title: "Episode Creation",
+          steps: [
+            "Click on your podcast to view episodes",
+            "Use 'New Episode' to create episodes",
+            "Upload audio files and add episode details",
+            "Schedule publication dates"
+          ]
+        }
+      ]
+    },
+    "analytics": {
+      title: "Analytics & Growth",
+      content: [
+        {
+          title: "Understanding Your Audience",
+          text: "Track your podcast's performance through our analytics dashboard. Monitor listener engagement, download statistics, and audience demographics to grow your podcast."
+        }
+      ]
+    },
+    "advanced": {
+      title: "Advanced Features",
+      content: [
+        {
+          title: "Publisher Tools",
+          text: "Create a publisher profile to manage multiple podcasts and collaborate with team members. Access advanced analytics and distribution options."
+        },
+        {
+          title: "Distribution",
+          text: "Automatically distribute your episodes to major podcast platforms. Configure RSS feeds and manage your podcast's presence across different directories."
+        }
+      ]
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">PodWave Studio Heaven Knowledge Base</h1>
-        
-        <div className="space-y-8">
-          <section className="bg-white rounded-lg p-6 shadow-sm">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Getting Started</h2>
-            <div className="prose prose-gray max-w-none">
-              <p className="text-gray-600 mb-4">
-                Welcome to PodWave Studio Heaven! This guide will help you make the most of our podcast management platform.
-              </p>
-              <h3 className="text-xl font-medium text-gray-800 mt-6 mb-3">Creating Your First Podcast</h3>
-              <ol className="list-decimal list-inside space-y-2 text-gray-600">
-                <li>Navigate to the dashboard and click "New Podcast"</li>
-                <li>Fill in your podcast details including title, description, and category</li>
-                <li>Upload your podcast artwork</li>
-                <li>Save your podcast settings</li>
-              </ol>
-              
-              <h3 className="text-xl font-medium text-gray-800 mt-6 mb-3">Managing Episodes</h3>
-              <ul className="list-disc list-inside space-y-2 text-gray-600">
-                <li>Click on your podcast to view episodes</li>
-                <li>Use "New Episode" to create episodes</li>
-                <li>Upload audio files and add episode details</li>
-                <li>Schedule publication dates</li>
-              </ul>
-              
-              <h3 className="text-xl font-medium text-gray-800 mt-6 mb-3">Analytics and Growth</h3>
-              <p className="text-gray-600 mb-4">
-                Track your podcast's performance through our analytics dashboard. Monitor listener engagement, download statistics, and audience demographics to grow your podcast.
-              </p>
+    <div className="min-h-screen bg-gray-50">
+      <div className="flex">
+        {/* Sidebar Navigation */}
+        <div className="w-64 min-h-screen bg-white border-r border-gray-200 p-4">
+          <h2 className="text-lg font-semibold mb-4 text-gray-900">Contents</h2>
+          <ScrollArea className="h-[calc(100vh-8rem)]">
+            <nav className="space-y-2">
+              {Object.entries(sections).map(([key, section]) => (
+                <Button
+                  key={key}
+                  variant={activeSection === key ? "secondary" : "ghost"}
+                  className="w-full justify-start"
+                  onClick={() => setActiveSection(key)}
+                >
+                  <ChevronRight className="mr-2 h-4 w-4" />
+                  {section.title}
+                </Button>
+              ))}
+            </nav>
+          </ScrollArea>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 p-8">
+          <div className="max-w-3xl mx-auto">
+            <h1 className="text-3xl font-bold text-gray-900 mb-8">
+              {sections[activeSection as keyof typeof sections].title}
+            </h1>
+
+            <div className="space-y-8">
+              {sections[activeSection as keyof typeof sections].content.map((item, index) => (
+                <section key={index} className="bg-white rounded-lg p-6 shadow-sm">
+                  <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+                    {item.title}
+                  </h2>
+                  <div className="prose prose-gray max-w-none">
+                    {item.text && (
+                      <p className="text-gray-600 mb-4">{item.text}</p>
+                    )}
+                    {item.steps && (
+                      <ol className="list-decimal list-inside space-y-2 text-gray-600">
+                        {item.steps.map((step, stepIndex) => (
+                          <li key={stepIndex}>{step}</li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
+                </section>
+              ))}
             </div>
-          </section>
-          
-          <section className="bg-white rounded-lg p-6 shadow-sm">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Advanced Features</h2>
-            <div className="prose prose-gray max-w-none">
-              <h3 className="text-xl font-medium text-gray-800 mb-3">Publisher Tools</h3>
-              <p className="text-gray-600 mb-4">
-                Create a publisher profile to manage multiple podcasts and collaborate with team members. Access advanced analytics and distribution options.
-              </p>
-              
-              <h3 className="text-xl font-medium text-gray-800 mt-6 mb-3">Distribution</h3>
-              <p className="text-gray-600 mb-4">
-                Automatically distribute your episodes to major podcast platforms. Configure RSS feeds and manage your podcast's presence across different directories.
-              </p>
-            </div>
-          </section>
+          </div>
         </div>
       </div>
     </div>
