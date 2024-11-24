@@ -82,22 +82,22 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>
+          <TableHead className="hidden xl:table-cell">
             <SortButton field="episodeNumber">Episode #</SortButton>
           </TableHead>
           <TableHead>
             <SortButton field="title">Title</SortButton>
           </TableHead>
-          <TableHead>
+          <TableHead className="hidden xl:table-cell">
             <SortButton field="publishDate">Publish Date</SortButton>
           </TableHead>
-          <TableHead>
+          <TableHead className="hidden xl:table-cell">
             <SortButton field="duration">Duration</SortButton>
           </TableHead>
           <TableHead>
             <SortButton field="listens">Views</SortButton>
           </TableHead>
-          <TableHead>
+          <TableHead className="hidden xl:table-cell">
             <SortButton field="downloads">Downloads</SortButton>
           </TableHead>
           <TableHead>
@@ -112,12 +112,12 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
             className="cursor-pointer hover:bg-gray-100"
             onClick={() => navigate(`/podcast/${podcastId}/episode/${episode.id}`)}
           >
-            <TableCell>#{episode.episodeNumber}</TableCell>
+            <TableCell className="hidden xl:table-cell">#{episode.episodeNumber}</TableCell>
             <TableCell>{episode.title}</TableCell>
-            <TableCell>{new Date(episode.publishDate).toLocaleDateString()}</TableCell>
-            <TableCell>{formatListeningTime(episode.duration)}</TableCell>
+            <TableCell className="hidden xl:table-cell">{new Date(episode.publishDate).toLocaleDateString()}</TableCell>
+            <TableCell className="hidden xl:table-cell">{formatListeningTime(episode.duration)}</TableCell>
             <TableCell>{episode.listens.toLocaleString()}</TableCell>
-            <TableCell>{episode.downloads.toLocaleString()}</TableCell>
+            <TableCell className="hidden xl:table-cell">{episode.downloads.toLocaleString()}</TableCell>
             <TableCell>{formatListeningTime(episode.listeningTime)}</TableCell>
           </TableRow>
         ))}
