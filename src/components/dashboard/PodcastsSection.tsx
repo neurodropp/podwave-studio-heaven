@@ -45,6 +45,12 @@ export const PodcastsSection = () => {
   }
 
   const handlePodcastClick = (podcastId: string) => {
+    // Validate UUID format before navigation
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(podcastId)) {
+      console.error('Invalid podcast ID format:', podcastId);
+      return;
+    }
     navigate(`/podcast/${podcastId}`);
   };
 
