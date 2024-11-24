@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { Footer } from "./components/layout/Footer";
 import { LeftNavBar } from "./components/layout/LeftNavBar";
 import Login from "./pages/Login";
@@ -24,12 +24,14 @@ import KnowledgeBase from "./pages/KnowledgeBase";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
+import { useToast } from "./components/ui/use-toast";
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: false,
+      retry: 1,
       refetchOnWindowFocus: false,
+      staleTime: 5 * 60 * 1000, // 5 minutes
     },
   },
 });
@@ -42,51 +44,48 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const [authChecked, setAuthChecked] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const navigate = useNavigate();
+  const { toast } = useToast();
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const { data: { session }, error } = await supabase.auth.getSession();
-        if (error) {
-          console.error('Error checking auth status:', error);
-          setIsAuthenticated(false);
-          return;
-        }
-        
-        setSession(session);
-        setIsAuthenticated(!!session);
-        
-        // Only redirect to login if not on a public route and not authenticated
-        const currentPath = window.location.pathname;
-        if (!session && !isPublicRoute(currentPath) && currentPath !== '/login') {
-          window.location.href = '/login';
-        }
-      } catch (error) {
-        console.error('Error checking auth status:', error);
-        setIsAuthenticated(false);
-      } finally {
-        setAuthChecked(true);
+    // Initial session check
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (error) {
+        console.error('Error checking session:', error);
+        toast({
+          title: "Authentication Error",
+          description: "There was a problem checking your login status.",
+          variant: "destructive",
+        });
       }
-    };
-
-    checkAuth();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setIsAuthenticated(!!session);
       setAuthChecked(true);
-      
-      // Only redirect to login if not on a public route and not authenticated
+
       const currentPath = window.location.pathname;
-      if (!session && !isPublicRoute(currentPath) && currentPath !== '/login') {
-        window.location.href = '/login';
+      if (!session && !isPublicRoute(currentPath)) {
+        navigate('/login');
       }
     });
 
-    return () => subscription.unsubscribe();
-  }, []);
+    // Set up auth state change listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      setSession(session);
+      setIsAuthenticated(!!session);
+      setAuthChecked(true);
+
+      const currentPath = window.location.pathname;
+      if (!session && !isPublicRoute(currentPath)) {
+        navigate('/login');
+      } else if (session && currentPath === '/login') {
+        navigate('/dashboard');
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [navigate, toast]);
 
   if (!authChecked) {
     return (
@@ -97,17 +96,15 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
   }
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen flex">
-        {isAuthenticated && shouldShowSidebar(window.location.pathname) && <LeftNavBar />}
-        <div className={`flex-1 flex flex-col min-h-screen ${isAuthenticated && shouldShowSidebar(window.location.pathname) ? 'md:ml-16 ml-16' : ''}`}>
-          <div className="flex-1">
-            {children}
-          </div>
-          <Footer />
+    <div className="min-h-screen flex">
+      {isAuthenticated && shouldShowSidebar(window.location.pathname) && <LeftNavBar />}
+      <div className={`flex-1 flex flex-col min-h-screen ${isAuthenticated && shouldShowSidebar(window.location.pathname) ? 'md:ml-16 ml-16' : ''}`}>
+        <div className="flex-1">
+          {children}
         </div>
+        <Footer />
       </div>
-    </BrowserRouter>
+    </div>
   );
 };
 
@@ -137,33 +134,35 @@ const shouldShowSidebar = (path: string): boolean => {
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <AuthWrapper>
-          <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<SignUp />} />
-            <Route path="/recover-credentials" element={<RecoverCredentials />} />
-            <Route path="/about" element={<About />} />
-            
-            {/* Protected Routes */}
-            <Route path="/dashboard" element={<Index />} />
-            <Route path="/knowledge-base" element={<KnowledgeBase />} />
-            <Route path="/new-podcast" element={<NewPodcast />} />
-            <Route path="/edit-podcast/:id" element={<EditPodcast />} />
-            <Route path="/new-episode" element={<NewEpisode />} />
-            <Route path="/podcast/:id" element={<PodcastDetails />} />
-            <Route path="/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
-            <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
-            <Route path="/publisher/new" element={<NewPublisher />} />
-            <Route path="/publisher/:id" element={<PublisherDetails />} />
-            <Route path="/publisher/:id/edit" element={<EditPublisher />} />
-            <Route path="/account" element={<UserAccount />} />
-          </Routes>
-        </AuthWrapper>
-      </TooltipProvider>
+      <BrowserRouter>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <AuthWrapper>
+            <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<SignUp />} />
+              <Route path="/recover-credentials" element={<RecoverCredentials />} />
+              <Route path="/about" element={<About />} />
+              
+              {/* Protected Routes */}
+              <Route path="/dashboard" element={<Index />} />
+              <Route path="/knowledge-base" element={<KnowledgeBase />} />
+              <Route path="/new-podcast" element={<NewPodcast />} />
+              <Route path="/edit-podcast/:id" element={<EditPodcast />} />
+              <Route path="/new-episode" element={<NewEpisode />} />
+              <Route path="/podcast/:id" element={<PodcastDetails />} />
+              <Route path="/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
+              <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
+              <Route path="/publisher/new" element={<NewPublisher />} />
+              <Route path="/publisher/:id" element={<PublisherDetails />} />
+              <Route path="/publisher/:id/edit" element={<EditPublisher />} />
+              <Route path="/account" element={<UserAccount />} />
+            </Routes>
+          </AuthWrapper>
+        </TooltipProvider>
+      </BrowserRouter>
     </QueryClientProvider>
   );
 };
