@@ -16,18 +16,23 @@ const Index = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) return null;
       
-      const { data: profile } = await supabase
+      const { data: profile, error } = await supabase
         .from('profiles')
         .select('first_name')
         .eq('id', session.user.id)
-        .single();
+        .maybeSingle();
       
+      if (error) {
+        console.error('Error fetching profile:', error);
+        return null;
+      }
+
       return profile;
     }
   });
 
   const getFormattedName = () => {
-    if (!profile) return '';
+    if (!profile?.first_name) return '';
     return profile.first_name.charAt(0).toUpperCase() + profile.first_name.slice(1);
   };
 
