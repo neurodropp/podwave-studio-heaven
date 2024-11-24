@@ -1,117 +1,95 @@
 import { supabase } from '@/integrations/supabase/client';
 import { v4 as uuidv4 } from 'uuid';
 
+const generateRandomTitle = (type: string) => {
+  const adjectives = ['Amazing', 'Incredible', 'Fascinating', 'Inspiring', 'Innovative'];
+  const nouns = ['Journey', 'Story', 'Adventure', 'Discovery', 'Experience'];
+  return `${adjectives[Math.floor(Math.random() * adjectives.length)]} ${type} ${nouns[Math.floor(Math.random() * nouns.length)]}`;
+};
+
+const generateRandomDescription = () => {
+  const intros = ['Explore', 'Discover', 'Journey through', 'Learn about', 'Dive into'];
+  const topics = ['fascinating stories', 'incredible insights', 'amazing discoveries', 'inspiring journeys', 'innovative ideas'];
+  const outros = ['in this exciting episode', 'as we explore together', 'in this unique series', 'with our amazing guests', 'through engaging discussions'];
+  
+  return `${intros[Math.floor(Math.random() * intros.length)]} ${topics[Math.floor(Math.random() * topics.length)]} ${outros[Math.floor(Math.random() * outros.length)]}`;
+};
+
 export const seedDatabase = async () => {
   try {
-    // Create test user
-    const { data: user, error: userError } = await supabase
-      .from('users')
-      .insert({
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('No authenticated user found');
+
+    const publishers = [];
+    const podcasts = [];
+    const episodes = [];
+
+    // Create 2 publishers
+    for (let i = 1; i <= 2; i++) {
+      const publisher = {
         id: uuidv4(),
-        email: 'test@example.com',
-        first_name: 'Test',
-        last_name: 'User',
-        password: 'hashedpassword123',
-        timezone: 'UTC',
-        preferred_language: 'en'
-      })
-      .select()
-      .single();
-
-    if (userError) throw userError;
-    if (!user) throw new Error('Failed to create test user');
-
-    // Create first publisher
-    const { data: publisher1, error: pub1Error } = await supabase
-      .from('publishers')
-      .insert({
         user_id: user.id,
-        name: 'Tech Talks',
-        description: 'Latest in technology',
-        website: 'https://techtalks.com'
-      })
-      .select()
-      .single();
+        name: generateRandomTitle('Media'),
+        description: generateRandomDescription(),
+        website: `https://publisher${i}.example.com`
+      };
+      publishers.push(publisher);
+    }
 
-    if (pub1Error) throw pub1Error;
-    if (!publisher1) throw new Error('Failed to create first publisher');
-
-    // Create first podcast
-    const { data: podcast1, error: pod1Error } = await supabase
-      .from('podcasts')
-      .insert({
-        publisher_id: publisher1.id,
-        title: 'Web Development Today',
-        description: 'Modern web development practices',
-        author: 'Tech Talks Team',
-        category: 'Technology',
-        language: 'en'
-      })
-      .select()
-      .single();
-
-    if (pod1Error) throw pod1Error;
-    if (!podcast1) throw new Error('Failed to create first podcast');
-
-    // Create second publisher
-    const { data: publisher2, error: pub2Error } = await supabase
+    // Insert publishers
+    const { error: publishersError } = await supabase
       .from('publishers')
-      .insert({
-        user_id: user.id,
-        name: 'Science Weekly',
-        description: 'Weekly science news and discoveries',
-        website: 'https://scienceweekly.com'
-      })
-      .select()
-      .single();
+      .insert(publishers);
 
-    if (pub2Error) throw pub2Error;
-    if (!publisher2) throw new Error('Failed to create second publisher');
+    if (publishersError) throw publishersError;
 
-    // Create second podcast
-    const { data: podcast2, error: pod2Error } = await supabase
+    // Create 2 podcasts for each publisher
+    for (const publisher of publishers) {
+      for (let i = 1; i <= 2; i++) {
+        const podcast = {
+          id: uuidv4(),
+          publisher_id: publisher.id,
+          title: generateRandomTitle('Podcast'),
+          description: generateRandomDescription(),
+          author: `${publisher.name} Team`,
+          category: ['Technology', 'Business', 'Education', 'Entertainment'][Math.floor(Math.random() * 4)],
+          language: 'en'
+        };
+        podcasts.push(podcast);
+      }
+    }
+
+    // Insert podcasts
+    const { error: podcastsError } = await supabase
       .from('podcasts')
-      .insert({
-        publisher_id: publisher2.id,
-        title: 'Science Discoveries',
-        description: 'Latest scientific breakthroughs',
-        author: 'Science Weekly Team',
-        category: 'Science',
-        language: 'en'
-      })
-      .select()
-      .single();
+      .insert(podcasts);
 
-    if (pod2Error) throw pod2Error;
-    if (!podcast2) throw new Error('Failed to create second podcast');
+    if (podcastsError) throw podcastsError;
 
-    // Create episodes
-    const { error: episodeError } = await supabase
+    // Create 6 episodes for each podcast
+    for (const podcast of podcasts) {
+      for (let i = 1; i <= 6; i++) {
+        const episode = {
+          id: uuidv4(),
+          podcast_id: podcast.id,
+          title: generateRandomTitle('Episode'),
+          description: generateRandomDescription(),
+          audio_url: `https://example.com/audio${i}.mp3`,
+          duration: Math.floor(Math.random() * 3600) + 600, // 10-70 minutes
+          episode_number: i,
+          publish_date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString(), // One day apart
+          type: 'full'
+        };
+        episodes.push(episode);
+      }
+    }
+
+    // Insert episodes
+    const { error: episodesError } = await supabase
       .from('episodes')
-      .insert([
-        {
-          podcast_id: podcast1.id,
-          title: 'Introduction to React',
-          description: 'Learn the basics of React',
-          audio_url: 'https://example.com/audio1.mp3',
-          duration: 1800,
-          episode_number: 1,
-          publish_date: new Date().toISOString(),
-          type: 'full'
-        },
-        {
-          podcast_id: podcast2.id,
-          title: 'Latest Space Discoveries',
-          description: 'Recent findings in astronomy',
-          audio_url: 'https://example.com/audio2.mp3',
-          duration: 2400,
-          episode_number: 1,
-          publish_date: new Date().toISOString(),
-          type: 'full'
-        }
-      ]);
+      .insert(episodes);
 
-    if (episodeError) throw episodeError;
+    if (episodesError) throw episodesError;
 
     return { success: true };
   } catch (error) {

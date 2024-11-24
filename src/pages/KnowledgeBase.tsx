@@ -1,5 +1,3 @@
-import { SeedDatabase } from "@/components/database/SeedDatabase";
-
 const KnowledgeBase = () => {
   return (
     <div className="container mx-auto py-8">
@@ -7,22 +5,10 @@ const KnowledgeBase = () => {
       
       <div className="space-y-6">
         <section>
-          <h2 className="text-2xl font-semibold mb-4">Database Management</h2>
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-xl mb-2">Seed Database</h3>
-              <p className="text-gray-600 mb-4">
-                Click the button below to populate the database with sample data including:
-                <ul className="list-disc ml-6 mt-2">
-                  <li>1 user (neurodrop)</li>
-                  <li>2 publishers</li>
-                  <li>2 podcasts per publisher</li>
-                  <li>6 episodes per podcast</li>
-                </ul>
-              </p>
-              <SeedDatabase />
-            </div>
-          </div>
+          <h2 className="text-2xl font-semibold mb-4">Coming Soon</h2>
+          <p className="text-gray-600">
+            Our knowledge base is currently under construction. Check back soon for helpful resources and documentation.
+          </p>
         </section>
       </div>
     </div>

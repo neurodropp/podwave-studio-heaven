@@ -6,11 +6,13 @@ import { useToast } from "@/components/ui/use-toast";
 import { UserAccountForm } from "@/components/user/UserAccountForm";
 import { ArrowLeft } from "lucide-react";
 import { CleanDatabase } from "@/components/database/CleanDatabase";
+import { seedDatabase } from "@/utils/seedDatabase";
 
 const UserAccount = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
 
   const handleSave = async (data: any) => {
     // TODO: Implement save functionality
@@ -19,6 +21,25 @@ const UserAccount = () => {
       description: "Your account information has been updated.",
     });
     setIsEditing(false);
+  };
+
+  const handleSeedDatabase = async () => {
+    setIsSeeding(true);
+    try {
+      await seedDatabase();
+      toast({
+        title: "Success",
+        description: "Database seeded successfully with random data",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to seed database",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSeeding(false);
+    }
   };
 
   return (
@@ -53,7 +74,26 @@ const UserAccount = () => {
       <Card className="p-6">
         <div className="space-y-4">
           <h2 className="text-xl font-semibold text-red-600">Advanced Settings</h2>
-          <CleanDatabase />
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-medium mb-2">Seed Database</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Generate random test data including:
+                <ul className="list-disc ml-6 mt-2">
+                  <li>2 publishers</li>
+                  <li>2 podcasts per publisher</li>
+                  <li>6 episodes per podcast</li>
+                </ul>
+              </p>
+              <Button 
+                onClick={handleSeedDatabase} 
+                disabled={isSeeding}
+              >
+                {isSeeding ? "Seeding..." : "Seed Database"}
+              </Button>
+            </div>
+            <CleanDatabase />
+          </div>
         </div>
       </Card>
     </div>
