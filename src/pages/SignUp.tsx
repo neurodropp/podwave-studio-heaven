@@ -5,9 +5,20 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SignUpForm } from "@/components/auth/SignUpForm";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const SignUp = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [showExistingEmailDialog, setShowExistingEmailDialog] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -36,12 +47,7 @@ const SignUp = () => {
       if (error) {
         if (error.message.includes("User already registered") || 
             (typeof error.message === 'string' && error.message.includes("user_already_exists"))) {
-          toast({
-            title: "Account Already Exists",
-            description: "An account with this email already exists. Please try logging in instead.",
-            variant: "destructive",
-            duration: 3000,
-          });
+          setShowExistingEmailDialog(true);
           return;
         }
         throw error;
@@ -65,6 +71,11 @@ const SignUp = () => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleRecoverPassword = () => {
+    navigate("/recover-credentials");
+    setShowExistingEmailDialog(false);
   };
 
   return (
@@ -91,6 +102,23 @@ const SignUp = () => {
         </div>
 
         <SignUpForm onSubmit={handleSubmit} isLoading={isLoading} />
+
+        <AlertDialog open={showExistingEmailDialog} onOpenChange={setShowExistingEmailDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Account Already Exists</AlertDialogTitle>
+              <AlertDialogDescription>
+                An account with this email already exists. Would you like to recover your password?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleRecoverPassword}>
+                Recover Password
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );
