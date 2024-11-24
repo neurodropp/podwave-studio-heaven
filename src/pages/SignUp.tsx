@@ -32,18 +32,6 @@ const SignUp = () => {
   }) => {
     setIsLoading(true);
     try {
-      // First check if the user already exists in profiles
-      const { data: existingProfiles } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('email', formData.email);
-
-      if (existingProfiles && existingProfiles.length > 0) {
-        setShowExistingEmailDialog(true);
-        setIsLoading(false);
-        return;
-      }
-
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
