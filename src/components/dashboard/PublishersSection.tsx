@@ -30,7 +30,7 @@ export const PublishersSection = () => {
           <Card
             key={publisher.id}
             className="cursor-pointer hover:shadow-lg transition-shadow"
-            onClick={() => navigate(`/publisher/${publisher.id}`)}
+            onClick={() => navigate(`/public/publisher/${publisher.id}`)}
           >
             <CardContent className="p-4">
               <div className="flex items-start gap-4">
