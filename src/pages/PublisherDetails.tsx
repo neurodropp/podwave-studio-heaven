@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, ArrowLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
@@ -9,6 +9,7 @@ import { useState } from "react";
 import { PublisherContactInfo } from "@/components/publisher/PublisherContactInfo";
 import { PublisherContactLinks } from "@/components/publisher/PublisherContactLinks";
 import { supabase } from "@/integrations/supabase/client";
+import { ContactLink } from "@/types/podcast";
 
 const PublisherDetails = () => {
   const { id } = useParams();
@@ -107,6 +108,15 @@ const PublisherDetails = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-6xl">
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/dashboard")}
+          className="mb-6"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Dashboard
+        </Button>
+
         <div className="mb-8 flex items-start gap-6">
           <img
             src={publisher?.profile_image_url || 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7'}
@@ -152,7 +162,7 @@ const PublisherDetails = () => {
               return iconMap[platform] || 'Link';
             }}
           />
-          <PublisherContactLinks contactLinks={publisher.contact_links} />
+          <PublisherContactLinks contactLinks={publisher.contact_links as ContactLink[]} />
         </div>
 
         <div className="mb-4">
