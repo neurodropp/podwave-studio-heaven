@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const LoginForm = () => {
-  const [identifier, setIdentifier] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isRecovering, setIsRecovering] = useState(false);
@@ -19,47 +19,17 @@ export const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      let email = identifier;
-
-      if (!identifier.includes('@')) {
-        const { data: userData, error: userError } = await supabase
-          .from('users')
-          .select('email')
-          .eq('username', identifier)
-          .single();
-
-        if (userError || !userData) {
-          toast({
-            title: "Error",
-            description: "User not found. Please check your username or email.",
-            variant: "destructive",
-          });
-          setIsLoading(false);
-          return;
-        }
-
-        email = userData.email;
-      }
-
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
-      if (signInError) {
-        if (signInError.message.includes('Invalid login credentials')) {
-          toast({
-            title: "Error",
-            description: "Invalid password. Please try again.",
-            variant: "destructive",
-          });
-        } else {
-          toast({
-            title: "Error",
-            description: signInError.message,
-            variant: "destructive",
-          });
-        }
+      if (error) {
+        toast({
+          title: "Error",
+          description: error.message,
+          variant: "destructive",
+        });
         return;
       }
 
@@ -81,10 +51,10 @@ export const LoginForm = () => {
 
   const handlePasswordRecovery = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier || !identifier.includes('@')) {
+    if (!email) {
       toast({
         title: "Error",
-        description: "Please enter a valid email address for password recovery.",
+        description: "Please enter your email address for password recovery.",
         variant: "destructive",
       });
       return;
@@ -92,7 +62,7 @@ export const LoginForm = () => {
 
     setIsRecovering(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(identifier);
+      const { error } = await supabase.auth.resetPasswordForEmail(email);
       if (error) throw error;
       
       toast({
@@ -113,14 +83,14 @@ export const LoginForm = () => {
   return (
     <form onSubmit={handleLogin} className="space-y-4">
       <div className="space-y-2">
-        <label htmlFor="identifier" className="text-sm font-medium text-zinc-700">
-          Email or Username
+        <label htmlFor="email" className="text-sm font-medium text-zinc-700">
+          Email
         </label>
         <Input
-          id="identifier"
-          type="text"
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
+          id="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           required
           className="w-full"
         />
