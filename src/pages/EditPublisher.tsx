@@ -41,12 +41,10 @@ const EditPublisher = () => {
         throw error;
       }
 
-      // Ensure contact_links is properly typed as ContactLink[]
-      const contactLinks = (data.contact_links as ContactLink[]) || [];
-      
       return {
         ...data,
-        contactLinks
+        profileImage: data.profile_image_url,
+        contactLinks: data.contact_links || []
       };
     },
   });
@@ -60,7 +58,6 @@ const EditPublisher = () => {
           description: values.description,
           website: values.website,
           email: values.email,
-          logo_url: values.logo,
           profile_image_url: values.profileImage,
           contact_links: values.contactLinks || []
         })
