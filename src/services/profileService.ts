@@ -5,6 +5,7 @@ export interface Profile {
   email: string;
   first_name: string;
   last_name: string;
+  username?: string;
 }
 
 export async function getOrCreateProfile(userId: string, userEmail: string): Promise<Profile | null> {
@@ -32,6 +33,7 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
         email: userEmail,
         first_name: '',
         last_name: '',
+        username: '',
       })
       .select()
       .single();

@@ -22,6 +22,7 @@ export function PersonalInfoForm({
     first_name: "",
     last_name: "",
     email: "",
+    username: "",
   });
   const [loading, setLoading] = useState(false);
 
@@ -44,6 +45,7 @@ export function PersonalInfoForm({
             first_name: profile.first_name || "",
             last_name: profile.last_name || "",
             email: profile.email || "",
+            username: profile.username || "",
           });
         }
       } catch (error) {
