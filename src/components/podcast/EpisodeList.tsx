@@ -80,10 +80,7 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
 
   const handleEpisodeClick = (episodeId: string) => {
     if (!podcastId || !episodeId) return;
-    const validPodcastId = podcastId.trim();
-    const validEpisodeId = episodeId.trim();
-    if (!validPodcastId || !validEpisodeId) return;
-    navigate(`/podcast/${validPodcastId}/episode/${validEpisodeId}`);
+    navigate(`/podcast/${podcastId}/episode/${episodeId}`);
   };
 
   return (
