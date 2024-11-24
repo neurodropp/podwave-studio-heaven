@@ -18,9 +18,16 @@ const EditPodcast = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: podcast, isLoading } = useQuery({
+  // Validate that id is a valid UUID
+  const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '');
+  
+  const { data: podcast, isLoading, error: queryError } = useQuery({
     queryKey: ["podcast", id],
     queryFn: async () => {
+      if (!isValidUUID) {
+        throw new Error("Invalid podcast ID format");
+      }
+
       const { data, error } = await supabase
         .from('podcasts')
         .select('*')
@@ -38,10 +45,15 @@ const EditPodcast = () => {
         updatedAt: data.updated_at,
       };
     },
+    enabled: isValidUUID, // Only run query if ID is valid UUID
   });
 
   const updatePodcastMutation = useMutation({
     mutationFn: async (values: PodcastFormValues) => {
+      if (!isValidUUID) {
+        throw new Error("Invalid podcast ID format");
+      }
+
       const { data, error } = await supabase
         .from('podcasts')
         .update({
@@ -89,8 +101,48 @@ const EditPodcast = () => {
     updatePodcastMutation.mutate(values);
   };
 
+  if (!isValidUUID) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="mx-auto max-w-3xl">
+          <div className="rounded-lg border bg-destructive/10 p-6 text-destructive">
+            <h2 className="text-xl font-semibold">Invalid Podcast ID</h2>
+            <p className="mt-2">The provided podcast ID is not in the correct format.</p>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/dashboard')}
+              className="mt-4"
+            >
+              Return to Dashboard
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (isLoading) {
     return <div>Loading...</div>;
+  }
+
+  if (queryError) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="mx-auto max-w-3xl">
+          <div className="rounded-lg border bg-destructive/10 p-6 text-destructive">
+            <h2 className="text-xl font-semibold">Error Loading Podcast</h2>
+            <p className="mt-2">Failed to load podcast details. Please try again.</p>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/dashboard')}
+              className="mt-4"
+            >
+              Return to Dashboard
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
