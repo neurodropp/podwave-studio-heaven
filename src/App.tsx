@@ -99,9 +99,9 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col md:flex-row">
+      <div className="min-h-screen flex">
         {isAuthenticated && shouldShowSidebar(window.location.pathname) && <LeftNavBar />}
-        <div className="flex-1 flex flex-col min-h-screen">
+        <div className={`flex-1 flex flex-col min-h-screen ${isAuthenticated && shouldShowSidebar(window.location.pathname) ? 'md:ml-16 ml-16' : ''}`}>
           <div className="flex-1">
             {children}
           </div>
