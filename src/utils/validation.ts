@@ -1,0 +1,32 @@
+export const validatePassword = (password: string): string[] => {
+  const errors: string[] = [];
+  if (password.length < 6) {
+    errors.push("Password must be at least 6 characters long");
+  }
+  return errors;
+};
+
+export const validateSignupForm = (formData: {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+}): string[] => {
+  const errors: string[] = [];
+  
+  if (!formData.email) errors.push("Email is required");
+  if (!formData.firstName) errors.push("First name is required");
+  if (!formData.lastName) errors.push("Last name is required");
+  if (!formData.username) errors.push("Username is required");
+  
+  const passwordErrors = validatePassword(formData.password);
+  errors.push(...passwordErrors);
+
+  if (formData.password !== formData.confirmPassword) {
+    errors.push("Passwords do not match");
+  }
+
+  return errors;
+};
