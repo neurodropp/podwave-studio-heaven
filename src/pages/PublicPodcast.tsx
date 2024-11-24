@@ -2,7 +2,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
-import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -12,15 +11,9 @@ const PublicPodcast = () => {
   const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('listens');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
-  const { data: podcast, isLoading } = useQuery({
+  const { data: podcast, isLoading, error } = useQuery({
     queryKey: ["public-podcast", id],
     queryFn: async () => {
-      // Validate UUID format
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      if (!id || !uuidRegex.test(id)) {
-        throw new Error('Invalid podcast ID format');
-      }
-
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
@@ -30,7 +23,12 @@ const PublicPodcast = () => {
         .eq('id', id)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        if (error.code === '22P02') {
+          throw new Error('Invalid podcast ID format');
+        }
+        throw error;
+      }
       if (!data) throw new Error('Podcast not found');
 
       return {
@@ -51,7 +49,6 @@ const PublicPodcast = () => {
         })) || [],
       };
     },
-    retry: false,
   });
 
   const handleSort = (field: typeof sortField) => {
@@ -67,12 +64,31 @@ const PublicPodcast = () => {
     return <div className="p-8">Loading...</div>;
   }
 
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Error Loading Podcast</h1>
+          <p className="text-gray-600 mb-6">
+            {error instanceof Error ? error.message : 'An unexpected error occurred'}
+          </p>
+          <button
+            onClick={() => navigate('/')}
+            className="text-blue-600 hover:text-blue-800 font-medium"
+          >
+            Return to Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (!podcast) {
     return (
       <div className="min-h-screen bg-gray-50 p-8">
         <div className="max-w-2xl mx-auto text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">Podcast Not Found</h1>
-          <p className="text-gray-600 mb-6">The podcast you're looking for doesn't exist or the ID format is invalid.</p>
+          <p className="text-gray-600 mb-6">The podcast you're looking for doesn't exist.</p>
           <button
             onClick={() => navigate('/')}
             className="text-blue-600 hover:text-blue-800 font-medium"
