@@ -3,6 +3,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b";
+
 export const PublishersSection = () => {
   const navigate = useNavigate();
 
@@ -36,9 +38,13 @@ export const PublishersSection = () => {
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
                   <img
-                    src={publisher.logo_url || '/placeholder.svg'}
+                    src={publisher.profile_image_url || FALLBACK_IMAGE}
                     alt={publisher.name}
                     className="w-16 h-16 object-cover rounded-lg"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = FALLBACK_IMAGE;
+                    }}
                   />
                 </div>
                 <div className="flex-grow min-w-0">

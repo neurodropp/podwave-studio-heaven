@@ -13,6 +13,8 @@ import { Publisher } from "@/types/podcast";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b";
+
 export const PublisherImageUpload = ({
   form,
 }: {
@@ -63,6 +65,10 @@ export const PublisherImageUpload = ({
                     src={typeof value === "string" ? value : URL.createObjectURL(value)}
                     alt="Profile preview"
                     className="h-full w-full object-cover"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = FALLBACK_IMAGE;
+                    }}
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center">
