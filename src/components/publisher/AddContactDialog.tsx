@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
-import { Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Github } from "lucide-react";
+import { Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Github, Plus } from "lucide-react";
 import { ContactLink } from "@/types/podcast";
 
 type AddContactDialogProps = {
@@ -82,9 +82,10 @@ export function AddContactDialog({ onAddContact, editingContact, onClose }: AddC
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+          <Plus className="h-4 w-4 mr-2" />
           {editingContact ? "Edit Contact" : "Add Contact"}
         </Button>
       </DialogTrigger>
