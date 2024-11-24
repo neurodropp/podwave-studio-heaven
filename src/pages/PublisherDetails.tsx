@@ -118,15 +118,17 @@ const PublisherDetails = () => {
         </Button>
 
         <div className="mb-8 flex items-start gap-6">
-          <img
-            src={publisher?.profile_image_url || 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7'}
-            alt={publisher?.name}
-            className="h-32 w-32 rounded-lg object-cover"
-          />
+          <div className="h-32 w-32 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+            <img
+              src={publisher.logo_url || '/placeholder.svg'}
+              alt={publisher.name}
+              className="h-full w-full object-cover"
+            />
+          </div>
           <div className="flex flex-1 items-start justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">{publisher?.name}</h1>
-              <p className="mt-2 text-gray-600">{publisher?.description}</p>
+              <h1 className="text-3xl font-bold text-gray-900">{publisher.name}</h1>
+              <p className="mt-2 text-gray-600">{publisher.description}</p>
             </div>
             <div className="flex gap-4">
               <Button onClick={() => navigate(`/publisher/${id}/edit`)}>
