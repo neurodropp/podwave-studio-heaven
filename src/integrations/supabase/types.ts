@@ -9,7 +9,213 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      episodes: {
+        Row: {
+          audio_url: string
+          created_at: string | null
+          description: string
+          duration: number
+          episode_number: number
+          explicit: boolean | null
+          id: string
+          podcast_id: string
+          publish_date: string
+          season_number: number | null
+          title: string
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          audio_url: string
+          created_at?: string | null
+          description: string
+          duration: number
+          episode_number: number
+          explicit?: boolean | null
+          id?: string
+          podcast_id: string
+          publish_date: string
+          season_number?: number | null
+          title: string
+          type: string
+          updated_at?: string | null
+        }
+        Update: {
+          audio_url?: string
+          created_at?: string | null
+          description?: string
+          duration?: number
+          episode_number?: number
+          explicit?: boolean | null
+          id?: string
+          podcast_id?: string
+          publish_date?: string
+          season_number?: number | null
+          title?: string
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "episodes_podcast_id_fkey"
+            columns: ["podcast_id"]
+            isOneToOne: false
+            referencedRelation: "podcasts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      podcasts: {
+        Row: {
+          author: string
+          category: string
+          copyright: string | null
+          cover_image_url: string | null
+          created_at: string | null
+          description: string
+          explicit: boolean | null
+          id: string
+          language: string
+          publisher_id: string
+          title: string
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          author: string
+          category: string
+          copyright?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          description: string
+          explicit?: boolean | null
+          id?: string
+          language: string
+          publisher_id: string
+          title: string
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          author?: string
+          category?: string
+          copyright?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          description?: string
+          explicit?: boolean | null
+          id?: string
+          language?: string
+          publisher_id?: string
+          title?: string
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "podcasts_publisher_id_fkey"
+            columns: ["publisher_id"]
+            isOneToOne: false
+            referencedRelation: "publishers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      publishers: {
+        Row: {
+          created_at: string | null
+          description: string
+          email: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          updated_at: string | null
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description: string
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          updated_at?: string | null
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          updated_at?: string | null
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publishers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      users: {
+        Row: {
+          active_status: boolean | null
+          created_at: string | null
+          email: string
+          email_verified: boolean | null
+          first_name: string
+          id: string
+          last_login_at: string | null
+          last_name: string
+          password: string
+          preferred_language: string
+          profile_picture_url: string | null
+          timezone: string
+          updated_at: string | null
+          username: string | null
+        }
+        Insert: {
+          active_status?: boolean | null
+          created_at?: string | null
+          email: string
+          email_verified?: boolean | null
+          first_name: string
+          id?: string
+          last_login_at?: string | null
+          last_name: string
+          password: string
+          preferred_language?: string
+          profile_picture_url?: string | null
+          timezone?: string
+          updated_at?: string | null
+          username?: string | null
+        }
+        Update: {
+          active_status?: boolean | null
+          created_at?: string | null
+          email?: string
+          email_verified?: boolean | null
+          first_name?: string
+          id?: string
+          last_login_at?: string | null
+          last_name?: string
+          password?: string
+          preferred_language?: string
+          profile_picture_url?: string | null
+          timezone?: string
+          updated_at?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
