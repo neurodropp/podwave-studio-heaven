@@ -29,7 +29,7 @@ const EditEpisode = () => {
       
       if (error) throw error;
       
-      // Transform the data to match form values
+      // Transform the data to match form values and ensure type is correctly cast
       return {
         ...data,
         explicit: data.explicit ? 'true' : 'false',
@@ -37,6 +37,7 @@ const EditEpisode = () => {
         episodeNumber: data.episode_number,
         season: data.season_number,
         audioFile: data.audio_url,
+        type: data.type as 'full' | 'trailer' | 'bonus',
         createdAt: data.created_at,
         updatedAt: data.updated_at,
         publishDate: data.publish_date,
@@ -53,7 +54,7 @@ const EditEpisode = () => {
           description: values.description,
           episode_number: values.episodeNumber,
           season_number: values.season,
-          type: values.type as 'full' | 'trailer' | 'bonus',
+          type: values.type,
           explicit: values.explicit === 'true',
           audio_url: values.audioFile,
           publish_date: values.publishDate || new Date().toISOString(),
@@ -121,20 +122,10 @@ const EditEpisode = () => {
               <div className="mb-6">
                 <h2 className="text-xl font-semibold">Basic Information</h2>
                 <p className="text-sm text-gray-500">
-                  These details will be visible to your listeners
+                  Enter the main details of your episode
                 </p>
               </div>
               <EpisodeBasicInfo form={form} />
-            </div>
-
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Additional Information</h2>
-                <p className="text-sm text-gray-500">
-                  Add metadata to help listeners find your episode
-                </p>
-              </div>
-              <EpisodeMetadata form={form} />
             </div>
 
             <div className="rounded-lg border bg-card p-6">
@@ -145,6 +136,16 @@ const EditEpisode = () => {
                 </p>
               </div>
               <EpisodeMediaUpload form={form} />
+            </div>
+
+            <div className="rounded-lg border bg-card p-6">
+              <div className="mb-6">
+                <h2 className="text-xl font-semibold">Additional Information</h2>
+                <p className="text-sm text-gray-500">
+                  Add metadata to help listeners find your episode
+                </p>
+              </div>
+              <EpisodeMetadata form={form} />
             </div>
 
             <div className="flex justify-end gap-4">
