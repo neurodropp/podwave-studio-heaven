@@ -88,8 +88,8 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
           <TableHead>
             <SortButton field="title">Title</SortButton>
           </TableHead>
-          <TableHead className="hidden xl:table-cell">
-            <SortButton field="publishDate">Publish Date</SortButton>
+          <TableHead>
+            <SortButton field="publishDate">Release Date</SortButton>
           </TableHead>
           <TableHead className="hidden xl:table-cell">
             <SortButton field="duration">Duration</SortButton>
@@ -114,7 +114,7 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
           >
             <TableCell className="hidden xl:table-cell">#{episode.episodeNumber}</TableCell>
             <TableCell>{episode.title}</TableCell>
-            <TableCell className="hidden xl:table-cell">{new Date(episode.publishDate).toLocaleDateString()}</TableCell>
+            <TableCell>{new Date(episode.publishDate).toLocaleDateString()}</TableCell>
             <TableCell className="hidden xl:table-cell">{formatListeningTime(episode.duration)}</TableCell>
             <TableCell>{episode.listens.toLocaleString()}</TableCell>
             <TableCell className="hidden xl:table-cell">{episode.downloads.toLocaleString()}</TableCell>

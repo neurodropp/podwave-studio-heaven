@@ -4,29 +4,58 @@ import { useNavigate } from "react-router-dom";
 import { PublishersSection } from "@/components/dashboard/PublishersSection";
 import { PodcastsSection } from "@/components/dashboard/PodcastsSection";
 import { EpisodesSection } from "@/components/dashboard/EpisodesSection";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const Index = () => {
   const navigate = useNavigate();
+  
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return null;
+      
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('first_name')
+        .eq('id', session.user.id)
+        .single();
+      
+      return profile;
+    }
+  });
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mb-8 flex flex-col gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Dashboard</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+            Hello {profile?.first_name || 'there'}! Welcome to your PodWave dashboard
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
             Manage your content
           </p>
         </div>
         <div className="flex flex-col xl:flex-row gap-4">
-          <Button onClick={() => navigate("/new-episode")} className="bg-green-500 hover:bg-green-600">
+          <Button 
+            onClick={() => navigate("/new-episode")} 
+            className="bg-green-500 hover:bg-green-600 max-w-[200px]"
+          >
             <Plus className="mr-2 h-4 w-4" />
             New Episode
           </Button>
-          <Button onClick={() => navigate("/new-podcast")} className="bg-blue-500 hover:bg-blue-600">
+          <Button 
+            onClick={() => navigate("/new-podcast")} 
+            className="bg-blue-500 hover:bg-blue-600 max-w-[200px]"
+          >
             <Plus className="mr-2 h-4 w-4" />
             New Podcast
           </Button>
-          <Button onClick={() => navigate("/publisher/new")}>
+          <Button 
+            onClick={() => navigate("/publisher/new")}
+            className="max-w-[200px]"
+          >
             <Plus className="mr-2 h-4 w-4" />
             New Publisher
           </Button>
