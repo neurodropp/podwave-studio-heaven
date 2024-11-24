@@ -9,7 +9,7 @@ export const createPublisher = async (publisherData: Omit<Tables['publishers']['
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('User not authenticated');
 
-  // Ensure profile exists
+  // Ensure profile exists before creating publisher
   await getOrCreateProfile(user.id, user.email || '');
 
   // Now create the publisher
