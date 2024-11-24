@@ -1,4 +1,5 @@
 import { SeedDatabase } from "@/components/database/SeedDatabase";
+import { CleanDatabase } from "@/components/database/CleanDatabase";
 
 const KnowledgeBase = () => {
   return (
@@ -8,7 +9,7 @@ const KnowledgeBase = () => {
       <div className="space-y-6">
         <section>
           <h2 className="text-2xl font-semibold mb-4">Database Management</h2>
-          <div className="space-y-4">
+          <div className="space-y-8">
             <div>
               <h3 className="text-xl mb-2">Seed Database</h3>
               <p className="text-gray-600 mb-4">
@@ -21,6 +22,10 @@ const KnowledgeBase = () => {
                 </ul>
               </p>
               <SeedDatabase />
+            </div>
+
+            <div className="pt-4 border-t">
+              <CleanDatabase />
             </div>
           </div>
         </section>
