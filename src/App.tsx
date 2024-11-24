@@ -51,19 +51,20 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
         if (error) {
           console.error('Error checking auth status:', error);
           setIsAuthenticated(false);
-          window.location.href = '/login';
           return;
         }
         
         setSession(session);
         setIsAuthenticated(!!session);
-        if (!session) {
+        
+        // Only redirect to login if not on a public route and not authenticated
+        const currentPath = window.location.pathname;
+        if (!session && !isPublicRoute(currentPath) && currentPath !== '/login') {
           window.location.href = '/login';
         }
       } catch (error) {
         console.error('Error checking auth status:', error);
         setIsAuthenticated(false);
-        window.location.href = '/login';
       } finally {
         setAuthChecked(true);
       }
@@ -78,7 +79,9 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
       setIsAuthenticated(!!session);
       setAuthChecked(true);
       
-      if (!session) {
+      // Only redirect to login if not on a public route and not authenticated
+      const currentPath = window.location.pathname;
+      if (!session && !isPublicRoute(currentPath) && currentPath !== '/login') {
         window.location.href = '/login';
       }
     });
@@ -109,7 +112,18 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
   );
 };
 
-const shouldShowSidebar = (path: string) => {
+const isPublicRoute = (path: string): boolean => {
+  const publicPaths = [
+    '/public',
+    '/login',
+    '/signup',
+    '/recover-credentials',
+    '/about'
+  ];
+  return publicPaths.some(p => path.startsWith(p));
+};
+
+const shouldShowSidebar = (path: string): boolean => {
   const noSidebarPaths = [
     '/login',
     '/signup',
