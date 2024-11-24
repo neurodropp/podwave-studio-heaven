@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Publisher, publisherSchema } from "@/types/podcast";
 import { PublisherFormFields } from "@/components/publisher/PublisherFormFields";
+import { PublisherImageUpload } from "@/components/publisher/PublisherImageUpload";
 import { supabase } from "@/integrations/supabase/client";
 
 const NewPublisher = () => {
@@ -38,6 +39,8 @@ const NewPublisher = () => {
           website: values.website,
           email: values.email,
           user_id: user.id,
+          logo_url: values.logo,
+          profile_image_url: values.profileImage,
         })
         .select()
         .single();
@@ -88,6 +91,7 @@ const NewPublisher = () => {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="rounded-lg border bg-card p-6 space-y-6">
+              <PublisherImageUpload form={form} />
               <PublisherFormFields form={form} />
             </div>
 

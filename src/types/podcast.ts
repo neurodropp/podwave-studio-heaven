@@ -62,6 +62,7 @@ export const publisherSchema = z.object({
   website: z.string().url("Must be a valid URL"),
   email: z.string().email("Invalid email address"),
   logo: z.any().optional(),
+  profileImage: z.any().optional(),
   contactLinks: z.array(contactLinkSchema).optional(),
 });
 

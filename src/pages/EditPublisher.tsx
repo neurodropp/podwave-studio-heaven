@@ -11,6 +11,7 @@ import { Publisher, publisherSchema } from "@/types/podcast";
 import { AddContactDialog } from "@/components/publisher/AddContactDialog";
 import { PublisherFormFields } from "@/components/publisher/PublisherFormFields";
 import { ContactLinksList } from "@/components/publisher/ContactLinksList";
+import { PublisherImageUpload } from "@/components/publisher/PublisherImageUpload";
 import { supabase } from "@/integrations/supabase/client";
 
 const EditPublisher = () => {
@@ -44,6 +45,7 @@ const EditPublisher = () => {
           email: values.email,
           // Only update logo if it's provided
           ...(values.logo && { logo_url: values.logo }),
+          ...(values.profileImage && { profile_image_url: values.profileImage }),
         })
         .eq('id', id)
         .select()
@@ -80,6 +82,7 @@ const EditPublisher = () => {
       website: "",
       email: "",
       contactLinks: [],
+      profileImage: null,
     },
   });
 
@@ -126,6 +129,7 @@ const EditPublisher = () => {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="rounded-lg border bg-card p-6 space-y-6">
+              <PublisherImageUpload form={form} />
               <PublisherFormFields form={form} />
 
               <div className="space-y-4">
