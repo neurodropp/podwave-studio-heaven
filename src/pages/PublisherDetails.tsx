@@ -139,10 +139,6 @@ const PublisherDetails = () => {
           </div>
         </div>
 
-        {publisher?.analytics && (
-          <PublisherAnalyticsChart data={publisher.analytics} />
-        )}
-
         <div className="mb-8 grid gap-6 md:grid-cols-2">
           <PublisherContactInfo
             email={publisher?.email}
@@ -162,6 +158,13 @@ const PublisherDetails = () => {
             onPodcastClick={(id) => navigate(`/podcast/${id}`)}
           />
         )}
+
+        <div className="mt-8">
+          <h2 className="mb-4 text-2xl font-bold text-gray-900">Analytics Overview</h2>
+          {publisher?.analytics && (
+            <PublisherAnalyticsChart data={publisher.analytics} />
+          )}
+        </div>
 
         <DeleteConfirmationDialog
           isOpen={isDeleteDialogOpen}
