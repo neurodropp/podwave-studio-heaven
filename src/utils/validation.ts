@@ -36,33 +36,37 @@ export const validateSignupForm = (formData: {
 export const checkUsernameAvailability = async (username: string): Promise<boolean> => {
   if (!username) return false;
   
-  const { data, error } = await supabase
+  // Check in profiles table
+  const { data: profileData, error: profileError } = await supabase
     .from('profiles')
     .select('username')
-    .eq('username', username);
+    .eq('username', username)
+    .maybeSingle();
 
-  if (error) {
-    console.error('Error checking username:', error);
+  if (profileError) {
+    console.error('Error checking username in profiles:', profileError);
     return false;
   }
 
-  // If no data or empty array, username is available
-  return !data || data.length === 0;
+  // If username exists in profiles, it's taken
+  return !profileData;
 };
 
 export const checkEmailAvailability = async (email: string): Promise<boolean> => {
   if (!email) return false;
   
-  const { data, error } = await supabase
+  // Check in profiles table
+  const { data: profileData, error: profileError } = await supabase
     .from('profiles')
     .select('email')
-    .eq('email', email);
+    .eq('email', email)
+    .maybeSingle();
 
-  if (error) {
-    console.error('Error checking email:', error);
+  if (profileError) {
+    console.error('Error checking email in profiles:', profileError);
     return false;
   }
 
-  // If no data or empty array, email is available
-  return !data || data.length === 0;
+  // If email exists in profiles, it's taken
+  return !profileData;
 };
