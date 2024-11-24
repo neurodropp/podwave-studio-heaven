@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const LoginForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showArrow, setShowArrow] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -33,10 +34,15 @@ export const LoginForm = () => {
               <p>No account found with this email.</p>
               <Button 
                 variant="outline"
-                className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 hover:text-red-500"
+                className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 group relative"
                 onClick={() => navigate("/signup")}
+                onMouseEnter={() => setShowArrow(true)}
+                onMouseLeave={() => setShowArrow(false)}
               >
-                Sign up
+                <span>Sign up</span>
+                {showArrow && (
+                  <ArrowRight className="w-4 h-4 ml-2 inline-block transition-transform duration-200 ease-in-out" />
+                )}
               </Button>
             </div>
           ),
