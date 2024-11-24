@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -9,6 +10,9 @@ import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastStats } from "@/components/podcast/PodcastStats";
 import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
 
+// UUID validation regex
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const PodcastDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -17,9 +21,16 @@ const PodcastDetails = () => {
   const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('publishDate');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
+  // Validate UUID format
+  const isValidUUID = id && UUID_REGEX.test(id);
+
   const { data: podcast, isLoading, error } = useQuery({
     queryKey: ["podcast", id],
     queryFn: async () => {
+      if (!isValidUUID) {
+        throw new Error('Invalid podcast ID format');
+      }
+
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
@@ -29,13 +40,7 @@ const PodcastDetails = () => {
         .eq('id', id)
         .single();
 
-      if (error) {
-        if (error.code === '22P02') {
-          throw new Error('Invalid podcast ID format');
-        }
-        throw error;
-      }
-
+      if (error) throw error;
       if (!data) throw new Error('Podcast not found');
 
       const episodes = data.episodes?.map((episode: any) => ({
@@ -78,11 +83,12 @@ const PodcastDetails = () => {
         },
       };
     },
+    enabled: !!id, // Only run query if ID exists
   });
 
   const handleDelete = async () => {
     try {
-      if (!id) return;
+      if (!id || !isValidUUID) return;
       
       const { error } = await supabase
         .from('podcasts')
@@ -104,6 +110,23 @@ const PodcastDetails = () => {
       });
     }
   };
+
+  if (!isValidUUID) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Invalid Podcast ID</h1>
+          <p className="text-gray-600 mb-6">The podcast ID format is invalid.</p>
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="text-blue-600 hover:text-blue-800 font-medium"
+          >
+            Return to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -149,7 +172,7 @@ const PodcastDetails = () => {
     <div className="min-h-screen bg-gray-50 p-8">
       <PodcastHeader
         title={podcast.title}
-        id={id || ''}
+        id={id}
         onDelete={() => setIsDeleteDialogOpen(true)}
       />
 
@@ -174,7 +197,7 @@ const PodcastDetails = () => {
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
         <EpisodeList
           episodes={podcast.episodes}
-          podcastId={id || ''}
+          podcastId={id}
           sortField={sortField}
           sortDirection={sortDirection}
           onSort={(field) => {
