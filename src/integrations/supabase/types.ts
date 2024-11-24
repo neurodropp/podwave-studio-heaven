@@ -195,57 +195,6 @@ export type Database = {
           },
         ]
       }
-      users: {
-        Row: {
-          active_status: boolean | null
-          created_at: string | null
-          email: string
-          email_verified: boolean | null
-          first_name: string
-          id: string
-          last_login_at: string | null
-          last_name: string
-          password: string
-          preferred_language: string
-          profile_picture_url: string | null
-          timezone: string
-          updated_at: string | null
-          username: string | null
-        }
-        Insert: {
-          active_status?: boolean | null
-          created_at?: string | null
-          email: string
-          email_verified?: boolean | null
-          first_name: string
-          id?: string
-          last_login_at?: string | null
-          last_name: string
-          password: string
-          preferred_language?: string
-          profile_picture_url?: string | null
-          timezone?: string
-          updated_at?: string | null
-          username?: string | null
-        }
-        Update: {
-          active_status?: boolean | null
-          created_at?: string | null
-          email?: string
-          email_verified?: boolean | null
-          first_name?: string
-          id?: string
-          last_login_at?: string | null
-          last_name?: string
-          password?: string
-          preferred_language?: string
-          profile_picture_url?: string | null
-          timezone?: string
-          updated_at?: string | null
-          username?: string | null
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never

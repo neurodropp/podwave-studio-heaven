@@ -24,11 +24,19 @@ export const LoginForm = () => {
       });
 
       if (error) {
-        toast({
-          title: "Error",
-          description: "Invalid email or password. Please try again.",
-          variant: "destructive",
-        });
+        if (error.message === "Invalid login credentials") {
+          toast({
+            title: "Login Failed",
+            description: "Incorrect email or password. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Error",
+            description: "An unexpected error occurred. Please try again.",
+            variant: "destructive",
+          });
+        }
         return;
       }
 
