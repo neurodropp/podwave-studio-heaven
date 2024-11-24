@@ -1,6 +1,8 @@
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Publisher {
   id: string;
@@ -9,14 +11,30 @@ interface Publisher {
   website: string;
 }
 
-export const PublishersSection = ({ publishers }: { publishers: Publisher[] }) => {
+export const PublishersSection = () => {
   const navigate = useNavigate();
   const [publisherSearch, setPublisherSearch] = useState("");
+
+  const { data: publishers = [], isLoading } = useQuery({
+    queryKey: ['publishers'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('publishers')
+        .select('*');
+      
+      if (error) throw error;
+      return data || [];
+    }
+  });
 
   const filteredPublishers = publishers.filter(publisher =>
     publisher.name.toLowerCase().includes(publisherSearch.toLowerCase()) ||
     publisher.description.toLowerCase().includes(publisherSearch.toLowerCase())
   );
+
+  if (isLoading) {
+    return <div>Loading publishers...</div>;
+  }
 
   return (
     <section>
@@ -40,15 +58,17 @@ export const PublishersSection = ({ publishers }: { publishers: Publisher[] }) =
           >
             <h3 className="text-xl font-semibold mb-2">{publisher.name}</h3>
             <p className="text-gray-500 mb-4">{publisher.description}</p>
-            <a 
-              href={publisher.website}
-              className="text-blue-500 hover:underline"
-              onClick={(e) => e.stopPropagation()}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {publisher.website}
-            </a>
+            {publisher.website && (
+              <a 
+                href={publisher.website}
+                className="text-blue-500 hover:underline"
+                onClick={(e) => e.stopPropagation()}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {publisher.website}
+              </a>
+            )}
           </div>
         ))}
       </div>
