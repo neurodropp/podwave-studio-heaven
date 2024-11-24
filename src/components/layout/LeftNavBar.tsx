@@ -33,7 +33,14 @@ export const LeftNavBar = () => {
 
   return (
     <div 
-      className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 border-r border-zinc-200 flex flex-col transition-all duration-300 fixed sm:relative h-screen z-50 group`}
+      className={`
+        ${isCollapsed ? 'w-16' : 'w-64'} 
+        bg-zinc-50 border-r border-zinc-200 
+        flex flex-col transition-all duration-300 
+        fixed h-screen z-50 
+        ${isPinned ? 'relative' : 'absolute'} 
+        group
+      `}
       onMouseEnter={() => !isPinned && setIsCollapsed(false)}
       onMouseLeave={() => !isPinned && setIsCollapsed(true)}
     >
