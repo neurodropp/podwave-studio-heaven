@@ -34,15 +34,23 @@ const SignUp = () => {
       });
 
       if (error) {
-        if (error.message.includes("User already registered")) {
-          toast({
-            title: "Account Already Exists",
-            description: "An account with this email already exists. Please try logging in instead.",
-            variant: "destructive",
-          });
-          return;
+        // Parse the error response if it's a JSON string
+        let errorMessage = error.message;
+        try {
+          if (error.message.includes("User already registered") || 
+              (typeof error.message === 'string' && error.message.includes("user_already_exists"))) {
+            toast({
+              title: "Account Already Exists",
+              description: "An account with this email already exists. Please try logging in instead.",
+              variant: "destructive",
+            });
+            return;
+          }
+        } catch (parseError) {
+          console.error("Error parsing error message:", parseError);
         }
-        throw error;
+        
+        throw new Error(errorMessage);
       }
 
       if (data.user) {
