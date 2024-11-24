@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/form";
 import { UseFormReturn } from "react-hook-form";
 import { Publisher } from "@/types/podcast";
+import { AddContactDialog } from "./AddContactDialog";
+import { ContactLinksList } from "./ContactLinksList";
 
 type PublisherFormFieldsProps = {
   form: UseFormReturn<Publisher>;
@@ -80,6 +82,28 @@ export function PublisherFormFields({ form }: PublisherFormFieldsProps) {
           </FormItem>
         )}
       />
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <FormLabel>Contact Links</FormLabel>
+          <AddContactDialog
+            onAddContact={(contact) => {
+              const currentLinks = form.getValues("contactLinks") || [];
+              form.setValue("contactLinks", [...currentLinks, contact]);
+            }}
+          />
+        </div>
+        <ContactLinksList
+          contactLinks={form.watch("contactLinks")}
+          onRemoveContact={(id) => {
+            const currentLinks = form.getValues("contactLinks") || [];
+            form.setValue(
+              "contactLinks",
+              currentLinks.filter((link) => link.id !== id)
+            );
+          }}
+        />
+      </div>
     </>
   );
 }
