@@ -5,25 +5,38 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UseFormReturn } from "react-hook-form";
 import { EpisodeFormValues } from "@/pages/NewEpisode";
 import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
 
 interface EpisodeBasicInfoProps {
   form: UseFormReturn<EpisodeFormValues>;
 }
 
-// Mock function to fetch podcasts - replace with actual API call
-const fetchPodcasts = async () => {
-  // This should be replaced with your actual API call
-  return [
-    { id: "1", title: "My First Podcast" },
-    { id: "2", title: "Tech Talk" },
-    { id: "3", title: "Daily News" },
-  ];
-};
-
 export function EpisodeBasicInfo({ form }: EpisodeBasicInfoProps) {
-  const { data: podcasts } = useQuery({
-    queryKey: ['podcasts'],
-    queryFn: fetchPodcasts,
+  const navigate = useNavigate();
+
+  const { data: podcasts, isLoading } = useQuery({
+    queryKey: ['user-podcasts'],
+    queryFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return [];
+
+      const { data: userPublishers } = await supabase
+        .from('publishers')
+        .select('id')
+        .eq('user_id', session.user.id);
+
+      if (!userPublishers?.length) return [];
+
+      const publisherIds = userPublishers.map(pub => pub.id);
+
+      const { data: podcasts } = await supabase
+        .from('podcasts')
+        .select('id, title')
+        .in('publisher_id', publisherIds);
+
+      return podcasts || [];
+    }
   });
 
   return (
@@ -41,11 +54,23 @@ export function EpisodeBasicInfo({ form }: EpisodeBasicInfoProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                {podcasts?.map((podcast) => (
-                  <SelectItem key={podcast.id} value={podcast.id}>
-                    {podcast.title}
+                {isLoading ? (
+                  <SelectItem value="loading" disabled>Loading podcasts...</SelectItem>
+                ) : podcasts && podcasts.length > 0 ? (
+                  podcasts.map((podcast) => (
+                    <SelectItem key={podcast.id} value={podcast.id}>
+                      {podcast.title}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem 
+                    value="create-new" 
+                    className="text-blue-600 font-medium cursor-pointer hover:text-blue-800"
+                    onClick={() => navigate('/new-podcast')}
+                  >
+                    Create your first podcast
                   </SelectItem>
-                ))}
+                )}
               </SelectContent>
             </Select>
             <FormMessage />
