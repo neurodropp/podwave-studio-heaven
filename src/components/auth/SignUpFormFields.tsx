@@ -13,6 +13,8 @@ interface SignUpFormFieldsProps {
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isCheckingUsername: boolean;
   isUsernameAvailable: boolean | null;
+  isCheckingEmail: boolean;
+  isEmailAvailable: boolean | null;
 }
 
 export const SignUpFormFields = ({
@@ -20,6 +22,8 @@ export const SignUpFormFields = ({
   handleChange,
   isCheckingUsername,
   isUsernameAvailable,
+  isCheckingEmail,
+  isEmailAvailable,
 }: SignUpFormFieldsProps) => {
   const passwordsMatch = formData.password && formData.confirmPassword && 
     formData.password === formData.confirmPassword;
@@ -89,14 +93,28 @@ export const SignUpFormFields = ({
         <label htmlFor="email" className="text-sm font-medium text-zinc-700">
           Email
         </label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          required
-          value={formData.email}
-          onChange={handleChange}
-        />
+        <div className="relative">
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            required
+            value={formData.email}
+            onChange={handleChange}
+            className="pr-10"
+          />
+          {formData.email.includes('@') && (
+            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+              {isCheckingEmail ? (
+                <Loader2 className="h-4 w-4 animate-spin text-zinc-500" />
+              ) : isEmailAvailable ? (
+                <CircleCheck className="h-4 w-4 text-green-500" />
+              ) : (
+                <CircleX className="h-4 w-4 text-red-500" />
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="space-y-2">

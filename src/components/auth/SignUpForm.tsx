@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
-import { validateSignupForm, checkUsernameAvailability } from "@/utils/validation";
+import { validateSignupForm, checkUsernameAvailability, checkEmailAvailability } from "@/utils/validation";
 import { useToast } from "@/hooks/use-toast";
 import { SignUpFormFields } from "./SignUpFormFields";
 
@@ -30,6 +30,8 @@ export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
   });
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
   const [isUsernameAvailable, setIsUsernameAvailable] = useState<boolean | null>(null);
+  const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  const [isEmailAvailable, setIsEmailAvailable] = useState<boolean | null>(null);
 
   useEffect(() => {
     const checkUsername = async () => {
@@ -54,6 +56,29 @@ export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
     return () => clearTimeout(debounceTimer);
   }, [formData.username]);
 
+  useEffect(() => {
+    const checkEmail = async () => {
+      if (!formData.email || !formData.email.includes('@')) {
+        setIsEmailAvailable(null);
+        return;
+      }
+
+      setIsCheckingEmail(true);
+      try {
+        const isAvailable = await checkEmailAvailability(formData.email);
+        setIsEmailAvailable(isAvailable);
+      } catch (error) {
+        console.error('Error checking email:', error);
+        setIsEmailAvailable(null);
+      } finally {
+        setIsCheckingEmail(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(checkEmail, 500);
+    return () => clearTimeout(debounceTimer);
+  }, [formData.email]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -65,7 +90,7 @@ export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
       const errors = validateSignupForm(formData);
       if (errors.length > 0) {
         toast({
-          title: "Error",
+          title: "Validation Error",
           description: errors.join("\n"),
           variant: "destructive",
         });
@@ -73,8 +98,16 @@ export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
       }
       if (!isUsernameAvailable) {
         toast({
-          title: "Error",
-          description: "Please choose a different username",
+          title: "Username Error",
+          description: "This username is already taken. Please choose a different one.",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (!isEmailAvailable) {
+        toast({
+          title: "Email Error",
+          description: "This email is already registered. Please use a different one or try logging in.",
           variant: "destructive",
         });
         return;
@@ -83,7 +116,7 @@ export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error.message || "An error occurred during sign up",
+        description: error.message || "An unexpected error occurred. Please try again.",
         variant: "destructive",
       });
     }
@@ -97,12 +130,14 @@ export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
           handleChange={handleChange}
           isCheckingUsername={isCheckingUsername}
           isUsernameAvailable={isUsernameAvailable}
+          isCheckingEmail={isCheckingEmail}
+          isEmailAvailable={isEmailAvailable}
         />
 
         <Button
           type="submit"
           className="w-full bg-zinc-900 hover:bg-zinc-800 text-white"
-          disabled={isLoading || !isUsernameAvailable}
+          disabled={isLoading || !isUsernameAvailable || !isEmailAvailable}
         >
           {isLoading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
