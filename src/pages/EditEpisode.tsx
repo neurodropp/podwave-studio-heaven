@@ -1,39 +1,74 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { useToast } from "@/components/ui/use-toast";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { useNavigate, useParams } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { EpisodeBasicInfo } from "@/components/episode/EpisodeBasicInfo";
-import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
-import { useQuery } from "@tanstack/react-query";
+import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { episodeSchema, type EpisodeFormValues } from "@/types/podcast";
+import { supabase } from "@/integrations/supabase/client";
 
 const EditEpisode = () => {
-  const { id, episodeId } = useParams();
+  const { id } = useParams();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const { data: episode, isLoading } = useQuery({
-    queryKey: ["episode", episodeId],
+    queryKey: ["episode", id],
     queryFn: async () => {
-      // Here you would typically fetch the episode data
-      // This is a mock implementation
-      return {
-        podcastId: id,
-        title: "Understanding React Hooks",
-        description: "Deep dive into React Hooks",
-        episodeNumber: 1,
-        season: 1,
-        type: "full" as const,
-        explicit: "false",
-        keywords: "react, hooks, javascript",
-        duration: 1800,
-        fileSize: 15000000,
-        audioFile: null,
-      } as EpisodeFormValues;
+      const { data, error } = await supabase
+        .from('episodes')
+        .select('*')
+        .eq('id', id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const updateEpisodeMutation = useMutation({
+    mutationFn: async (values: EpisodeFormValues) => {
+      const { data, error } = await supabase
+        .from('episodes')
+        .update({
+          title: values.title,
+          description: values.description,
+          episode_number: values.episodeNumber,
+          season_number: values.season,
+          type: values.type,
+          explicit: values.explicit === 'true',
+          // Only update audio file if it's provided
+          ...(values.audioFile && { audio_url: values.audioFile }),
+          publish_date: values.publishDate || new Date().toISOString(),
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["episode", id] });
+      toast({
+        title: "Success",
+        description: "Episode has been updated successfully!",
+      });
+      navigate(`/episode/${id}`);
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update episode. Please try again.",
+        variant: "destructive",
+      });
+      console.error("Update error:", error);
     },
   });
 
@@ -43,21 +78,7 @@ const EditEpisode = () => {
   });
 
   const onSubmit = async (values: EpisodeFormValues) => {
-    try {
-      // Here you would typically make an API call to update the episode
-      console.log(values);
-      toast({
-        title: "Success",
-        description: "Your episode has been updated successfully!",
-      });
-      navigate(`/podcast/${id}/episode/${episodeId}`);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update episode. Please try again.",
-        variant: "destructive",
-      });
-    }
+    updateEpisodeMutation.mutate(values);
   };
 
   if (isLoading) {
@@ -69,7 +90,7 @@ const EditEpisode = () => {
       <div className="mx-auto max-w-3xl">
         <Button
           variant="ghost"
-          onClick={() => navigate(`/podcast/${id}/episode/${episodeId}`)}
+          onClick={() => navigate(`/episode/${id}`)}
           className="mb-6"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -89,20 +110,10 @@ const EditEpisode = () => {
               <div className="mb-6">
                 <h2 className="text-xl font-semibold">Basic Information</h2>
                 <p className="text-sm text-gray-500">
-                  Enter the main details of your episode
+                  These details will be visible to your listeners
                 </p>
               </div>
               <EpisodeBasicInfo form={form} />
-            </div>
-
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Media</h2>
-                <p className="text-sm text-gray-500">
-                  Upload your episode audio file
-                </p>
-              </div>
-              <EpisodeMediaUpload form={form} />
             </div>
 
             <div className="rounded-lg border bg-card p-6">
@@ -115,15 +126,30 @@ const EditEpisode = () => {
               <EpisodeMetadata form={form} />
             </div>
 
+            <div className="rounded-lg border bg-card p-6">
+              <div className="mb-6">
+                <h2 className="text-xl font-semibold">Media</h2>
+                <p className="text-sm text-gray-500">
+                  Upload your episode audio file
+                </p>
+              </div>
+              <EpisodeMediaUpload form={form} />
+            </div>
+
             <div className="flex justify-end gap-4">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => navigate(`/podcast/${id}/episode/${episodeId}`)}
+                onClick={() => navigate(`/episode/${id}`)}
               >
                 Cancel
               </Button>
-              <Button type="submit">Save Changes</Button>
+              <Button 
+                type="submit"
+                disabled={updateEpisodeMutation.isPending}
+              >
+                {updateEpisodeMutation.isPending ? "Saving..." : "Save Changes"}
+              </Button>
             </div>
           </form>
         </Form>

@@ -5,58 +5,86 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormLabel } from "@/components/ui/form";
 import { Publisher, publisherSchema } from "@/types/podcast";
 import { AddContactDialog } from "@/components/publisher/AddContactDialog";
 import { PublisherFormFields } from "@/components/publisher/PublisherFormFields";
 import { ContactLinksList } from "@/components/publisher/ContactLinksList";
+import { supabase } from "@/integrations/supabase/client";
 
 const EditPublisher = () => {
   const { id } = useParams();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const { data: publisher, isLoading } = useQuery({
     queryKey: ["publisher", id],
     queryFn: async () => {
-      // Mock data - replace with actual API call
-      return {
-        name: "Tech Media Group",
-        description: "Leading tech podcast publisher",
-        website: "https://techmedia.com",
-        email: "contact@techmedia.com",
-        logo: "/placeholder.svg",
-        contactLinks: [
-          { id: "1", type: "twitter" as const, url: "https://twitter.com/techmedia" },
-          { id: "2", type: "linkedin" as const, url: "https://linkedin.com/company/techmedia" },
-        ],
-      } as Publisher;
+      const { data, error } = await supabase
+        .from('publishers')
+        .select('*')
+        .eq('id', id)
+        .single();
+      
+      if (error) throw error;
+      return data;
     },
   });
 
-  const form = useForm<Publisher>({
-    resolver: zodResolver(publisherSchema),
-    defaultValues: publisher,
-  });
+  const updatePublisherMutation = useMutation({
+    mutationFn: async (values: Publisher) => {
+      const { data, error } = await supabase
+        .from('publishers')
+        .update({
+          name: values.name,
+          description: values.description,
+          website: values.website,
+          email: values.email,
+          // Only update logo if it's provided
+          ...(values.logo && { logo_url: values.logo }),
+        })
+        .eq('id', id)
+        .select()
+        .single();
 
-  const onSubmit = async (values: Publisher) => {
-    try {
-      console.log(values);
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["publisher", id] });
       toast({
         title: "Success",
         description: "Publisher details updated successfully!",
         duration: 3000,
       });
       navigate(`/publisher/${id}`);
-    } catch (error) {
+    },
+    onError: (error) => {
       toast({
         title: "Error",
         description: "Failed to update publisher details. Please try again.",
         variant: "destructive",
         duration: 3000,
       });
-    }
+      console.error("Update error:", error);
+    },
+  });
+
+  const form = useForm<Publisher>({
+    resolver: zodResolver(publisherSchema),
+    defaultValues: publisher || {
+      name: "",
+      description: "",
+      website: "",
+      email: "",
+      contactLinks: [],
+    },
+  });
+
+  const onSubmit = async (values: Publisher) => {
+    updatePublisherMutation.mutate(values);
   };
 
   const handleAddContact = (contact: Publisher["contactLinks"][number]) => {
@@ -120,7 +148,12 @@ const EditPublisher = () => {
               >
                 Cancel
               </Button>
-              <Button type="submit">Save Changes</Button>
+              <Button 
+                type="submit"
+                disabled={updatePublisherMutation.isPending}
+              >
+                {updatePublisherMutation.isPending ? "Saving..." : "Save Changes"}
+              </Button>
             </div>
           </form>
         </Form>

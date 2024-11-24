@@ -5,34 +5,71 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PodcastBasicInfo } from "@/components/podcast/PodcastBasicInfo";
 import { PodcastMetadata } from "@/components/podcast/PodcastMetadata";
 import { PodcastCoverArt } from "@/components/podcast/PodcastCoverArt";
 import { podcastSchema, type PodcastFormValues } from "@/types/podcast";
-import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const EditPodcast = () => {
   const { id } = useParams();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const { data: podcast, isLoading } = useQuery({
     queryKey: ["podcast", id],
     queryFn: async () => {
-      // Here you would typically fetch the podcast data
-      // This is a mock implementation
-      return {
-        title: "Example Podcast",
-        description: "This is an example podcast",
-        author: "John Doe",
-        email: "john@example.com",
-        category: "technology",
-        language: "en",
-        explicit: "false",
-        copyright: "© 2024 Example Podcast",
-        website: "https://example.com",
-        coverImage: "",
-      };
+      const { data, error } = await supabase
+        .from('podcasts')
+        .select('*')
+        .eq('id', id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const updatePodcastMutation = useMutation({
+    mutationFn: async (values: PodcastFormValues) => {
+      const { data, error } = await supabase
+        .from('podcasts')
+        .update({
+          title: values.title,
+          description: values.description,
+          author: values.author,
+          category: values.category,
+          language: values.language,
+          explicit: values.explicit === 'true',
+          copyright: values.copyright,
+          website: values.website,
+          // Only update cover image if it's provided
+          ...(values.coverImage && { cover_image_url: values.coverImage }),
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["podcast", id] });
+      toast({
+        title: "Success",
+        description: "Your podcast has been updated successfully!",
+      });
+      navigate(`/podcast/${id}`);
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update podcast. Please try again.",
+        variant: "destructive",
+      });
+      console.error("Update error:", error);
     },
   });
 
@@ -42,21 +79,7 @@ const EditPodcast = () => {
   });
 
   const onSubmit = async (values: PodcastFormValues) => {
-    try {
-      // Here you would typically make an API call to update the podcast
-      console.log(values);
-      toast({
-        title: "Success",
-        description: "Your podcast has been updated successfully!",
-      });
-      navigate(`/podcast/${id}`);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update podcast. Please try again.",
-        variant: "destructive",
-      });
-    }
+    updatePodcastMutation.mutate(values);
   };
 
   if (isLoading) {
@@ -122,7 +145,12 @@ const EditPodcast = () => {
               >
                 Cancel
               </Button>
-              <Button type="submit">Save Changes</Button>
+              <Button 
+                type="submit"
+                disabled={updatePodcastMutation.isPending}
+              >
+                {updatePodcastMutation.isPending ? "Saving..." : "Save Changes"}
+              </Button>
             </div>
           </form>
         </Form>
