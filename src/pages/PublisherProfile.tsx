@@ -1,58 +1,53 @@
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { PodcastGrid } from "@/components/podcast/PodcastGrid";
+import { supabase } from "@/integrations/supabase/client";
 
 const PublisherProfile = () => {
   const { publisherId } = useParams();
-  const navigate = useNavigate();
 
-  const { data: podcasts, isLoading } = useQuery({
-    queryKey: ["publisher-podcasts", publisherId],
+  const { data: publisher, isLoading } = useQuery({
+    queryKey: ["publisher", publisherId],
     queryFn: async () => {
-      // Mock data - replace with actual API call
-      return [
-        {
-          id: "1",
-          title: "Tech Talk Weekly",
-          description: "Latest in technology and development",
-          coverImage: "/placeholder.svg",
-          episodeCount: 12,
-          totalListens: 1500,
-          totalDownloads: 800,
-          totalListeningTime: 3600,
-        },
-        {
-          id: "2",
-          title: "Creative Corner",
-          description: "Exploring creativity and design",
-          coverImage: "/placeholder.svg",
-          episodeCount: 8,
-          totalListens: 800,
-          totalDownloads: 400,
-          totalListeningTime: 2400,
-        },
-      ];
+      if (!publisherId) throw new Error("Publisher ID is required");
+      
+      const { data, error } = await supabase
+        .from('publishers')
+        .select('*')
+        .eq('id', publisherId)
+        .single();
+      
+      if (error) throw error;
+      return data;
     },
+    enabled: !!publisherId,
   });
 
   if (isLoading) {
-    return <div className="p-8">Loading...</div>;
+    return <div>Loading...</div>;
+  }
+
+  if (!publisher) {
+    return <div>Publisher not found</div>;
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Publisher's Podcasts</h1>
-        <p className="mt-2 text-gray-600">Discover amazing content from this creator</p>
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-3xl font-bold mb-6">{publisher.name}</h1>
+        <div className="bg-white rounded-lg shadow p-6">
+          <p className="text-gray-600 mb-4">{publisher.description}</p>
+          {publisher.website && (
+            <a 
+              href={publisher.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              Visit Website
+            </a>
+          )}
+        </div>
       </div>
-      
-      {podcasts && (
-        <PodcastGrid 
-          podcasts={podcasts} 
-          onPodcastClick={(id) => navigate(`/public/podcast/${id}`)} 
-        />
-      )}
     </div>
   );
 };
