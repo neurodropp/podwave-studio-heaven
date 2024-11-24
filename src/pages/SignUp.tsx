@@ -54,10 +54,10 @@ const SignUp = () => {
       }
 
       if (authData.user) {
-        // Ensure profile exists
+        // Create profile
         const { error: profileError } = await supabase
           .from('profiles')
-          .upsert({
+          .insert({
             id: authData.user.id,
             email: formData.email,
             first_name: formData.firstName,
