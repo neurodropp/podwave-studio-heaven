@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const LoginForm = () => {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -18,19 +18,19 @@ export const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      // First, check if the user exists
-      const { data: userExists } = await supabase
+      // First, check if the identifier is an email or username
+      const { data: userProfile } = await supabase
         .from('profiles')
-        .select('id')
-        .eq('email', email)
+        .select('email')
+        .or(`email.eq.${identifier},username.eq.${identifier}`)
         .maybeSingle();
 
-      if (!userExists) {
+      if (!userProfile) {
         toast({
           title: "Account Not Found",
           description: (
             <div className="space-y-2">
-              <p>No account found with this email.</p>
+              <p>No account found with this email or username.</p>
               <Button 
                 variant="outline"
                 className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900"
@@ -47,9 +47,9 @@ export const LoginForm = () => {
         return;
       }
 
-      // If user exists, try to sign in
+      // Use the email from the profile to sign in
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: userProfile.email,
         password,
       });
 
@@ -59,7 +59,7 @@ export const LoginForm = () => {
             title: "Login Failed",
             description: (
               <div className="space-y-2">
-                <p>Incorrect email or password.</p>
+                <p>Incorrect password.</p>
                 <Button 
                   variant="outline"
                   className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900"
@@ -106,14 +106,14 @@ export const LoginForm = () => {
   return (
     <form onSubmit={handleLogin} className="space-y-4">
       <div className="space-y-2">
-        <label htmlFor="email" className="text-sm font-medium text-zinc-700">
-          Email
+        <label htmlFor="identifier" className="text-sm font-medium text-zinc-700">
+          Email or Username
         </label>
         <Input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          id="identifier"
+          type="text"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
           required
           className="w-full"
         />
