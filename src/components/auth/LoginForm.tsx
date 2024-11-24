@@ -32,8 +32,8 @@ export const LoginForm = () => {
             <div className="space-y-2">
               <p>No account found with this email.</p>
               <Button 
-                variant="link" 
-                className="p-0 h-auto font-normal text-blue-500 hover:text-blue-700"
+                variant="outline"
+                className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50"
                 onClick={() => navigate("/signup")}
               >
                 Sign up instead?
@@ -41,6 +41,7 @@ export const LoginForm = () => {
             </div>
           ),
           variant: "destructive",
+          duration: Infinity,
         });
         setIsLoading(false);
         return;
@@ -60,8 +61,8 @@ export const LoginForm = () => {
               <div className="space-y-2">
                 <p>Incorrect email or password.</p>
                 <Button 
-                  variant="link" 
-                  className="p-0 h-auto font-normal text-blue-500 hover:text-blue-700"
+                  variant="outline"
+                  className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50"
                   onClick={() => navigate("/recover-credentials")}
                 >
                   Recover your credentials?
@@ -69,12 +70,14 @@ export const LoginForm = () => {
               </div>
             ),
             variant: "destructive",
+            duration: Infinity,
           });
         } else {
           toast({
             title: "Error",
             description: "An unexpected error occurred. Please try again.",
             variant: "destructive",
+            duration: Infinity,
           });
         }
         return;
@@ -84,6 +87,7 @@ export const LoginForm = () => {
         toast({
           title: "Welcome back!",
           description: "Successfully logged in to Studio Heaven.",
+          duration: Infinity,
         });
         navigate("/dashboard");
       }
@@ -92,6 +96,7 @@ export const LoginForm = () => {
         title: "Error",
         description: "An unexpected error occurred. Please try again.",
         variant: "destructive",
+        duration: Infinity,
       });
     } finally {
       setIsLoading(false);
