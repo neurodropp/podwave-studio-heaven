@@ -26,8 +26,8 @@ export const LeftNavBar = () => {
   const buttonClasses = `w-full flex ${isCollapsed ? 'justify-center px-4' : 'justify-start px-4'} items-center gap-2 py-2`;
 
   return (
-    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 border-r border-zinc-200 flex flex-col animate-fade-in transition-all duration-300 fixed sm:relative h-screen z-50`}>
-      <div className="p-4 flex flex-col h-full">
+    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 border-r border-zinc-200 flex flex-col animate-fade-in transition-all duration-300 fixed top-0 left-0 h-screen z-50`}>
+      <div className="p-4 flex flex-col h-full overflow-y-auto">
         <Button
           variant="ghost"
           className={buttonClasses}
