@@ -7,14 +7,13 @@ import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormLabel } from "@/components/ui/form";
-import { Publisher, publisherSchema } from "@/types/podcast";
+import { Publisher, publisherSchema, ContactLink } from "@/types/podcast";
 import { AddContactDialog } from "@/components/publisher/AddContactDialog";
 import { PublisherFormFields } from "@/components/publisher/PublisherFormFields";
 import { ContactLinksList } from "@/components/publisher/ContactLinksList";
 import { PublisherImageUpload } from "@/components/publisher/PublisherImageUpload";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
-import { ContactLink } from "@/types/podcast";
 
 const EditPublisher = () => {
   const { id } = useParams();
@@ -41,10 +40,15 @@ const EditPublisher = () => {
         throw error;
       }
 
+      // Ensure contact_links is properly typed as ContactLink[]
+      const contactLinks = Array.isArray(data.contact_links) 
+        ? (data.contact_links as ContactLink[])
+        : [];
+
       return {
         ...data,
         profileImage: data.profile_image_url,
-        contactLinks: data.contact_links || []
+        contactLinks
       };
     },
   });
