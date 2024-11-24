@@ -1,18 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Edit } from "lucide-react";
+import { Edit, ArrowLeft, Trash2 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
 import { DateRange } from "react-day-picker";
-import { Trash2 } from "lucide-react";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useToast } from "@/components/ui/use-toast";
 
 const EpisodeDetails = () => {
-  const { id, episodeId } = useParams();
+  const { id: podcastId, episodeId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -87,13 +86,12 @@ const EpisodeDetails = () => {
 
   const handleDelete = async () => {
     try {
-      // Here you would typically make an API call to delete the episode
       console.log("Deleting episode:", episodeId);
       toast({
         title: "Success",
         description: "Episode has been deleted successfully!",
       });
-      navigate(`/podcast/${id}`);
+      navigate(`/podcast/${podcastId}`);
     } catch (error) {
       toast({
         title: "Error",
@@ -107,9 +105,21 @@ const EpisodeDetails = () => {
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate(`/podcast/${podcastId}`)}
+              className="p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
+          </div>
           <div className="flex gap-4">
-            <Button onClick={() => navigate(`/edit-episode/${id}/${episodeId}`)}>
+            <Button onClick={() => {
+              if (!podcastId || !episodeId) return;
+              navigate(`/edit-episode/${podcastId}/${episodeId}`);
+            }}>
               <Edit className="mr-2 h-4 w-4" />
               Edit Episode
             </Button>

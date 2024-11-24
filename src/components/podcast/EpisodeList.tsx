@@ -79,9 +79,11 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
   );
 
   const handleEpisodeClick = (episodeId: string) => {
-    // Ensure podcastId is valid and construct URL properly
-    const validPodcastId = podcastId?.trim() || '';
-    navigate(`/podcast/${validPodcastId}/episode/${episodeId}`);
+    if (!podcastId || !episodeId) return;
+    const validPodcastId = podcastId.trim();
+    const validEpisodeId = episodeId.trim();
+    if (!validPodcastId || !validEpisodeId) return;
+    navigate(`/podcast/${validPodcastId}/episode/${validEpisodeId}`);
   };
 
   return (
