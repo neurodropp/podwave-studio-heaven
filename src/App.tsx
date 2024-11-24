@@ -24,6 +24,7 @@ import UserAccount from "./pages/UserAccount";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Session } from "@supabase/supabase-js";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,17 +42,24 @@ interface AuthWrapperProps {
 const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const [authChecked, setAuthChecked] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
 
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error) {
+          console.error('Error checking auth status:', error);
           setIsAuthenticated(false);
           window.location.href = '/login';
           return;
         }
-        setIsAuthenticated(true);
+        
+        setSession(session);
+        setIsAuthenticated(!!session);
+        if (!session) {
+          window.location.href = '/login';
+        }
       } catch (error) {
         console.error('Error checking auth status:', error);
         setIsAuthenticated(false);
@@ -66,13 +74,13 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        setIsAuthenticated(false);
-        window.location.href = '/login';
-        return;
-      }
-      setIsAuthenticated(true);
+      setSession(session);
+      setIsAuthenticated(!!session);
       setAuthChecked(true);
+      
+      if (!session) {
+        window.location.href = '/login';
+      }
     });
 
     return () => subscription.unsubscribe();
