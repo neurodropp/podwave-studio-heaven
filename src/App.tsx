@@ -19,8 +19,38 @@ import PublisherDetails from "./pages/PublisherDetails";
 import EditPublisher from "./pages/EditPublisher";
 import UserAccount from "./pages/UserAccount";
 import KnowledgeBase from "./pages/KnowledgeBase";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const queryClient = new QueryClient();
+
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsAuthenticated(!!session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(!!session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (isAuthenticated === null) {
+    return <div>Loading...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -31,20 +61,22 @@ const App = () => (
         <div className="min-h-screen flex flex-col">
           <div className="flex-1">
             <Routes>
-              <Route path="/" element={<Navigate to="/login" replace />} />
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/dashboard" element={<Index />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/knowledge-base" element={<KnowledgeBase />} />
-              <Route path="/new-podcast" element={<NewPodcast />} />
-              <Route path="/edit-podcast/:id" element={<EditPodcast />} />
-              <Route path="/new-episode" element={<NewEpisode />} />
-              <Route path="/podcast/:id" element={<PodcastDetails />} />
-              <Route path="/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
-              <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
-              <Route path="/publisher/:id" element={<PublisherDetails />} />
-              <Route path="/publisher/:id/edit" element={<EditPublisher />} />
-              <Route path="/account" element={<UserAccount />} />
+              
+              {/* Protected Routes */}
+              <Route path="/dashboard" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+              <Route path="/about" element={<ProtectedRoute><About /></ProtectedRoute>} />
+              <Route path="/knowledge-base" element={<ProtectedRoute><KnowledgeBase /></ProtectedRoute>} />
+              <Route path="/new-podcast" element={<ProtectedRoute><NewPodcast /></ProtectedRoute>} />
+              <Route path="/edit-podcast/:id" element={<ProtectedRoute><EditPodcast /></ProtectedRoute>} />
+              <Route path="/new-episode" element={<ProtectedRoute><NewEpisode /></ProtectedRoute>} />
+              <Route path="/podcast/:id" element={<ProtectedRoute><PodcastDetails /></ProtectedRoute>} />
+              <Route path="/podcast/:id/episode/:episodeId" element={<ProtectedRoute><EpisodeDetails /></ProtectedRoute>} />
+              <Route path="/edit-episode/:id/:episodeId" element={<ProtectedRoute><EditEpisode /></ProtectedRoute>} />
+              <Route path="/publisher/:id" element={<ProtectedRoute><PublisherDetails /></ProtectedRoute>} />
+              <Route path="/publisher/:id/edit" element={<ProtectedRoute><EditPublisher /></ProtectedRoute>} />
+              <Route path="/account" element={<ProtectedRoute><UserAccount /></ProtectedRoute>} />
               
               {/* Public Routes */}
               <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />

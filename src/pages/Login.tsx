@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
 import { Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState(""); // Can be email or username
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isRecovering, setIsRecovering] = useState(false);
@@ -18,37 +19,104 @@ const Login = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    // TODO: Implement actual authentication
-    setTimeout(() => {
-      setIsLoading(false);
-      navigate("/dashboard");
+    try {
+      // First try to find user by username if identifier is not an email
+      if (!identifier.includes('@')) {
+        const { data: userData, error: userError } = await supabase
+          .from('users')
+          .select('email')
+          .eq('username', identifier)
+          .single();
+
+        if (userError || !userData) {
+          toast({
+            title: "Error",
+            description: "Invalid username or password",
+            variant: "destructive",
+          });
+          setIsLoading(false);
+          return;
+        }
+
+        // Use the email from the users table for authentication
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: userData.email,
+          password: password,
+        });
+
+        if (signInError) {
+          toast({
+            title: "Error",
+            description: "Invalid username or password",
+            variant: "destructive",
+          });
+          setIsLoading(false);
+          return;
+        }
+      } else {
+        // Direct email login
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: identifier,
+          password: password,
+        });
+
+        if (signInError) {
+          toast({
+            title: "Error",
+            description: "Invalid email or password",
+            variant: "destructive",
+          });
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      // If we get here, login was successful
       toast({
         title: "Welcome back!",
         description: "Successfully logged in to Studio Heaven.",
       });
-    }, 1500);
+      navigate("/dashboard");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handlePasswordRecovery = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) {
+    if (!identifier || !identifier.includes('@')) {
       toast({
         title: "Error",
-        description: "Please enter your email address.",
+        description: "Please enter a valid email address.",
         variant: "destructive",
       });
       return;
     }
 
     setIsRecovering(true);
-    // TODO: Implement actual password recovery
-    setTimeout(() => {
-      setIsRecovering(false);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(identifier);
+      if (error) throw error;
+      
       toast({
         title: "Password Recovery Email Sent",
         description: "Please check your email for further instructions.",
       });
-    }, 1500);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to send recovery email. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRecovering(false);
+    }
   };
 
   return (
@@ -70,17 +138,17 @@ const Login = () => {
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
               <label
-                htmlFor="email"
+                htmlFor="identifier"
                 className="text-sm font-medium text-zinc-700"
               >
-                Email
+                Email or Username
               </label>
               <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="identifier"
+                type="text"
+                placeholder="you@example.com or username"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
                 required
                 className="w-full"
               />
