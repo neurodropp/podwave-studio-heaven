@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { SignUpForm } from "@/components/auth/SignUpForm";
 import {
   AlertDialog,
@@ -15,6 +14,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ArrowLeft } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const SignUp = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -80,10 +81,12 @@ const SignUp = () => {
 
         toast({
           title: "Success",
-          description: "Account created successfully! Please check your email to verify your account.",
+          description: "Account created successfully! Welcome to Studio Heaven.",
           duration: 5000,
         });
-        navigate("/login");
+        
+        // Redirect to dashboard after successful signup
+        navigate("/dashboard");
       }
     } catch (error: any) {
       toast({
@@ -103,8 +106,8 @@ const SignUp = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4 py-8">
-      <div className="w-full max-w-md space-y-8 animate-fade-up mb-8">
+    <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4">
+      <div className="w-full max-w-md space-y-8 animate-fade-up">
         <div className="text-center">
           <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
             Create Account
