@@ -15,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { AuthError } from "@supabase/supabase-js";
 
 const SignUp = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -47,11 +48,10 @@ const SignUp = () => {
       if (error) {
         // Check for user already exists error in different possible formats
         const errorMessage = error.message?.toLowerCase() || '';
-        const errorBody = typeof error.body === 'string' ? JSON.parse(error.body) : error.body;
         const isUserExistsError = 
           errorMessage.includes('user already registered') ||
           errorMessage.includes('user_already_exists') ||
-          errorBody?.code === 'user_already_exists';
+          (error as any).status === 422;
 
         if (isUserExistsError) {
           setShowExistingEmailDialog(true);
