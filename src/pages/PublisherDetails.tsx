@@ -1,14 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { Edit, Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Github, Link } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
-import { Trash2 } from "lucide-react";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useState } from "react";
 import { PublisherAnalyticsChart } from "@/components/publisher/PublisherAnalyticsChart";
 import { PublisherContactInfo } from "@/components/publisher/PublisherContactInfo";
+import { supabase } from "@/integrations/supabase/client";
 
 const PublisherDetails = () => {
   const { id } = useParams();
@@ -19,85 +19,55 @@ const PublisherDetails = () => {
   const { data: publisher, isLoading: isLoadingPublisher } = useQuery({
     queryKey: ["publisher", id],
     queryFn: async () => {
-      // Mock data - replace with actual API call
-      return {
-        id,
-        name: "Tech Media Group",
-        description: "Leading tech podcast publisher",
-        website: "https://techmedia.com",
-        email: "contact@techmedia.com",
-        logo: "/placeholder.svg",
-        contactLinks: [
-          { id: "1", type: "twitter", url: "https://twitter.com/techmedia" },
-          { id: "2", type: "linkedin", url: "https://linkedin.com/company/techmedia" },
-        ],
-        analytics: {
-          views: [
-            { date: "2024-01", value: 1500 },
-            { date: "2024-02", value: 2500 },
-            { date: "2024-03", value: 3500 },
-          ],
-          downloads: [
-            { date: "2024-01", value: 800 },
-            { date: "2024-02", value: 1200 },
-            { date: "2024-03", value: 1800 },
-          ],
-          listeningTime: [
-            { date: "2024-01", value: 25000 },
-            { date: "2024-02", value: 35000 },
-            { date: "2024-03", value: 45000 },
-          ],
-        },
-      };
+      const { data, error } = await supabase
+        .from('publishers')
+        .select('*')
+        .eq('id', id)
+        .single();
+      
+      if (error) throw error;
+      return data;
     },
   });
 
   const { data: podcasts, isLoading: isLoadingPodcasts } = useQuery({
     queryKey: ["publisher-podcasts", id],
     queryFn: async () => {
-      return [
-        {
-          id: "1",
-          title: "Tech Talk Weekly",
-          description: "Latest in technology",
-          coverImage: "/placeholder.svg",
-          episodeCount: 12,
-          totalListens: 1500,
-          totalDownloads: 800,
-          totalListeningTime: 3600,
-        },
-        {
-          id: "2",
-          title: "Dev Discussions",
-          description: "Developer focused podcast",
-          coverImage: "/placeholder.svg",
-          episodeCount: 8,
-          totalListens: 1200,
-          totalDownloads: 600,
-          totalListeningTime: 2400,
-        },
-      ];
+      const { data, error } = await supabase
+        .from('podcasts')
+        .select(`
+          id,
+          title,
+          description,
+          cover_image_url,
+          episodes (count)
+        `)
+        .eq('publisher_id', id);
+      
+      if (error) throw error;
+      
+      return data.map((podcast: any) => ({
+        id: podcast.id,
+        title: podcast.title,
+        description: podcast.description,
+        coverImage: podcast.cover_image_url || '/placeholder.svg',
+        episodeCount: podcast.episodes?.[0]?.count || 0,
+        totalListens: 0, // These would come from analytics
+        totalDownloads: 0,
+        totalListeningTime: 0,
+      }));
     },
   });
 
-  const getIconForPlatform = (platform: string) => {
-    const iconMap: Record<string, typeof Link> = {
-      website: Globe,
-      email: Mail,
-      facebook: Facebook,
-      twitter: Twitter,
-      instagram: Instagram,
-      linkedin: Linkedin,
-      youtube: Youtube,
-      github: Github,
-    };
-    return iconMap[platform] || Link;
-  };
-
   const handleDelete = async () => {
     try {
-      // Here you would typically make an API call to delete the publisher
-      console.log("Deleting publisher:", id);
+      const { error } = await supabase
+        .from('publishers')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
       toast({
         title: "Success",
         description: "Publisher has been deleted successfully!",
@@ -113,7 +83,25 @@ const PublisherDetails = () => {
   };
 
   if (isLoadingPublisher || isLoadingPodcasts) {
-    return <div className="p-8">Loading...</div>;
+    return (
+      <div className="min-h-screen bg-gray-50 p-8 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-zinc-900"></div>
+      </div>
+    );
+  }
+
+  if (!publisher) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Publisher Not Found</h1>
+          <p className="text-gray-600 mb-6">The publisher you're looking for doesn't exist.</p>
+          <Button onClick={() => navigate('/dashboard')}>
+            Return to Dashboard
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -121,8 +109,8 @@ const PublisherDetails = () => {
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex items-start justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">{publisher?.name}</h1>
-            <p className="mt-2 text-gray-600">{publisher?.description}</p>
+            <h1 className="text-3xl font-bold text-gray-900">{publisher.name}</h1>
+            <p className="mt-2 text-gray-600">{publisher.description}</p>
           </div>
           <div className="flex gap-4">
             <Button onClick={() => navigate(`/publisher/${id}/edit`)}>
@@ -141,10 +129,22 @@ const PublisherDetails = () => {
 
         <div className="mb-8 grid gap-6 md:grid-cols-2">
           <PublisherContactInfo
-            email={publisher?.email}
-            website={publisher?.website}
-            contactLinks={publisher?.contactLinks}
-            getIconForPlatform={getIconForPlatform}
+            email={publisher.email}
+            website={publisher.website}
+            contactLinks={publisher.contact_links}
+            getIconForPlatform={(platform) => {
+              const iconMap: Record<string, any> = {
+                website: 'Globe',
+                email: 'Mail',
+                facebook: 'Facebook',
+                twitter: 'Twitter',
+                instagram: 'Instagram',
+                linkedin: 'Linkedin',
+                youtube: 'Youtube',
+                github: 'Github',
+              };
+              return iconMap[platform] || 'Link';
+            }}
           />
         </div>
 
@@ -152,19 +152,16 @@ const PublisherDetails = () => {
           <h2 className="text-2xl font-bold text-gray-900">Published Podcasts</h2>
         </div>
 
-        {podcasts && (
+        {podcasts && podcasts.length > 0 ? (
           <PodcastGrid
             podcasts={podcasts}
             onPodcastClick={(id) => navigate(`/podcast/${id}`)}
           />
+        ) : (
+          <div className="text-center py-8 bg-white rounded-lg border">
+            <p className="text-gray-600">No podcasts published yet.</p>
+          </div>
         )}
-
-        <div className="mt-8">
-          <h2 className="mb-4 text-2xl font-bold text-gray-900">Analytics Overview</h2>
-          {publisher?.analytics && (
-            <PublisherAnalyticsChart data={publisher.analytics} />
-          )}
-        </div>
 
         <DeleteConfirmationDialog
           isOpen={isDeleteDialogOpen}
