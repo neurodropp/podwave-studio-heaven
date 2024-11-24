@@ -23,12 +23,14 @@ export const LeftNavBar = () => {
     }
   };
 
+  const buttonClasses = `w-full flex ${isCollapsed ? 'justify-center px-0' : 'justify-start px-4'} items-center gap-2`;
+
   return (
     <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 min-h-screen p-4 border-r border-zinc-200 flex flex-col animate-fade-in transition-all duration-300`}>
       <Button
         variant="ghost"
         size="icon"
-        className="mb-4 self-start"
+        className="mb-4 self-start h-10 w-10 flex items-center justify-center"
         onClick={() => setIsCollapsed(!isCollapsed)}
       >
         <Menu className="h-4 w-4" />
@@ -37,43 +39,43 @@ export const LeftNavBar = () => {
       <nav className="space-y-2 flex-1">
         <Button
           variant="ghost"
-          className={`w-full justify-start gap-2 ${isCollapsed ? 'px-2' : ''}`}
+          className={buttonClasses}
           onClick={() => navigate("/dashboard")}
         >
-          <Home className="h-4 w-4" />
+          <Home className="h-4 w-4 min-w-4" />
           {!isCollapsed && "Dashboard"}
         </Button>
         <Button
           variant="ghost"
-          className={`w-full justify-start gap-2 ${isCollapsed ? 'px-2' : ''}`}
+          className={buttonClasses}
           onClick={() => navigate("/about")}
         >
-          <Info className="h-4 w-4" />
+          <Info className="h-4 w-4 min-w-4" />
           {!isCollapsed && "About"}
         </Button>
         <Button
           variant="ghost"
-          className={`w-full justify-start gap-2 ${isCollapsed ? 'px-2' : ''}`}
+          className={buttonClasses}
           onClick={() => navigate("/knowledge-base")}
         >
-          <BookOpen className="h-4 w-4" />
+          <BookOpen className="h-4 w-4 min-w-4" />
           {!isCollapsed && "Knowledge Base"}
         </Button>
         <Button
           variant="ghost"
-          className={`w-full justify-start gap-2 ${isCollapsed ? 'px-2' : ''}`}
+          className={buttonClasses}
           onClick={() => navigate("/account")}
         >
-          <Radio className="h-4 w-4" />
+          <Radio className="h-4 w-4 min-w-4" />
           {!isCollapsed && "My Account"}
         </Button>
       </nav>
       <Button
         variant="ghost"
-        className={`w-full justify-start gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 ${isCollapsed ? 'px-2' : ''}`}
+        className={`${buttonClasses} text-red-600 hover:text-red-700 hover:bg-red-50`}
         onClick={handleLogout}
       >
-        <LogOut className="h-4 w-4" />
+        <LogOut className="h-4 w-4 min-w-4" />
         {!isCollapsed && "Log Out"}
       </Button>
     </div>
