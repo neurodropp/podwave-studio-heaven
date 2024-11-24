@@ -33,7 +33,7 @@ export const LoginForm = () => {
               <p>No account found with this email.</p>
               <Button 
                 variant="outline"
-                className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50"
+                className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900"
                 onClick={() => navigate("/signup")}
               >
                 Sign up
@@ -62,7 +62,7 @@ export const LoginForm = () => {
                 <p>Incorrect email or password.</p>
                 <Button 
                   variant="outline"
-                  className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50"
+                  className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900"
                   onClick={() => navigate("/recover-credentials")}
                 >
                   Recover your credentials?
