@@ -11,8 +11,15 @@ export function Footer() {
             </Link>
             <span>•</span>
             <Link to="/knowledge-base" className="hover:text-gray-900 transition-colors">
-              Knowledge Base
+              Learn
             </Link>
+            <span>•</span>
+            <a 
+              href="mailto:support@podwave-studio.com" 
+              className="hover:text-gray-900 transition-colors"
+            >
+              Support
+            </a>
           </div>
           <div className="text-sm text-gray-600 space-x-2">
             <span>© 2024 PodWave Studio Haven</span>
