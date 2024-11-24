@@ -16,8 +16,6 @@ import NewEpisode from "./pages/NewEpisode";
 import PodcastDetails from "./pages/PodcastDetails";
 import EpisodeDetails from "./pages/EpisodeDetails";
 import EditEpisode from "./pages/EditEpisode";
-import PublisherProfile from "./pages/PublisherProfile";
-import PublicPodcast from "./pages/PublicPodcast";
 import PublisherDetails from "./pages/PublisherDetails";
 import EditPublisher from "./pages/EditPublisher";
 import NewPublisher from "./pages/NewPublisher";
@@ -115,7 +113,6 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
 
 const isPublicRoute = (path: string): boolean => {
   const publicPaths = [
-    '/public',
     '/login',
     '/signup',
     '/recover-credentials',
@@ -132,8 +129,7 @@ const shouldShowSidebar = (path: string): boolean => {
     '/edit-podcast',
     '/edit-episode',
     '/edit-publisher',
-    '/new-publisher',
-    '/public'
+    '/new-publisher'
   ];
   return !noSidebarPaths.some(p => path.startsWith(p));
 };
@@ -165,10 +161,6 @@ const App = () => {
             <Route path="/publisher/:id" element={<PublisherDetails />} />
             <Route path="/publisher/:id/edit" element={<EditPublisher />} />
             <Route path="/account" element={<UserAccount />} />
-            
-            {/* Public Routes */}
-            <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />
-            <Route path="/public/podcast/:id" element={<PublicPodcast />} />
           </Routes>
         </AuthWrapper>
       </TooltipProvider>
