@@ -40,6 +40,9 @@ export const PublisherImageUpload = ({
         .from('publisher-images')
         .getPublicUrl(fileName);
 
+      // Update the form with the new profile_image_url
+      form.setValue('profile_image_url', publicUrl);
+      
       return publicUrl;
     } catch (error) {
       toast({
@@ -55,7 +58,7 @@ export const PublisherImageUpload = ({
   return (
     <FormField
       control={form.control}
-      name="profileImage"
+      name="profile_image_url"
       render={({ field: { value, onChange } }) => (
         <FormItem>
           <FormLabel>Profile Image</FormLabel>
@@ -64,7 +67,7 @@ export const PublisherImageUpload = ({
               <div className="h-32 w-32 overflow-hidden rounded-lg border bg-gray-100">
                 {value ? (
                   <img
-                    src={typeof value === "string" ? value : URL.createObjectURL(value)}
+                    src={value}
                     alt="Profile preview"
                     className="h-full w-full object-cover"
                     onError={(e) => {

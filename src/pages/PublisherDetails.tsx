@@ -11,6 +11,8 @@ import { PublisherContactLinks } from "@/components/publisher/PublisherContactLi
 import { supabase } from "@/integrations/supabase/client";
 import { ContactLink } from "@/types/podcast";
 
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b";
+
 const PublisherDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -120,9 +122,13 @@ const PublisherDetails = () => {
         <div className="mb-8 flex items-start gap-6">
           <div className="h-32 w-32 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
             <img
-              src={publisher.logo_url || '/placeholder.svg'}
+              src={publisher.profile_image_url || FALLBACK_IMAGE}
               alt={publisher.name}
               className="h-full w-full object-cover"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src = FALLBACK_IMAGE;
+              }}
             />
           </div>
           <div className="flex flex-1 items-start justify-between">
