@@ -108,11 +108,6 @@ const PublisherDetails = () => {
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex items-start justify-between">
           <div className="flex gap-6">
-            <img
-              src={publisher?.profile_image_url || 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7'}
-              alt={publisher?.name}
-              className="h-32 w-32 rounded-lg object-cover"
-            />
             <div>
               <h1 className="text-3xl font-bold text-gray-900">{publisher?.name}</h1>
               <p className="mt-2 text-gray-600">{publisher?.description}</p>
@@ -134,23 +129,30 @@ const PublisherDetails = () => {
         </div>
 
         <div className="mb-8 grid gap-6 md:grid-cols-2">
-          <PublisherContactInfo
-            email={publisher.email}
-            website={publisher.website}
-            getIconForPlatform={(platform) => {
-              const iconMap: Record<string, any> = {
-                website: 'Globe',
-                email: 'Mail',
-                facebook: 'Facebook',
-                twitter: 'Twitter',
-                instagram: 'Instagram',
-                linkedin: 'Linkedin',
-                youtube: 'Youtube',
-                github: 'Github',
-              };
-              return iconMap[platform] || 'Link';
-            }}
-          />
+          <div className="flex gap-6">
+            <img
+              src={publisher?.profile_image_url || 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7'}
+              alt={publisher?.name}
+              className="h-32 w-32 rounded-lg object-cover"
+            />
+            <PublisherContactInfo
+              email={publisher.email}
+              website={publisher.website}
+              getIconForPlatform={(platform) => {
+                const iconMap: Record<string, any> = {
+                  website: 'Globe',
+                  email: 'Mail',
+                  facebook: 'Facebook',
+                  twitter: 'Twitter',
+                  instagram: 'Instagram',
+                  linkedin: 'Linkedin',
+                  youtube: 'Youtube',
+                  github: 'Github',
+                };
+                return iconMap[platform] || 'Link';
+              }}
+            />
+          </div>
         </div>
 
         <div className="mb-4">
