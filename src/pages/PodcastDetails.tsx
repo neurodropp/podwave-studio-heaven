@@ -11,6 +11,7 @@ import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChar
 import { DateRange } from "react-day-picker";
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
+import { EpisodeList } from "@/components/podcast/EpisodeList";
 
 const PodcastDetails = () => {
   const { id } = useParams();
@@ -20,6 +21,8 @@ const PodcastDetails = () => {
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
   const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('publishDate');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   const { data: podcast, isLoading } = useQuery({
     queryKey: ["podcast", id],
@@ -37,6 +40,17 @@ const PodcastDetails = () => {
 
       if (!data) throw new Error('Podcast not found');
 
+      const episodes = data.episodes?.map((episode: any) => ({
+        id: episode.id,
+        title: episode.title,
+        episodeNumber: episode.episode_number,
+        duration: episode.duration,
+        listens: 0,
+        downloads: 0,
+        listeningTime: episode.duration,
+        publishDate: episode.publish_date
+      })) || [];
+
       return {
         id: data.id,
         title: data.title,
@@ -46,6 +60,7 @@ const PodcastDetails = () => {
         totalDownloads: 0,
         totalListeningTime: data.episodes?.reduce((acc: number, episode: any) => 
           acc + (episode.duration || 0), 0) || 0,
+        episodes,
         analytics: {
           views: [
             { date: "2024-01", value: 0 },
@@ -218,6 +233,24 @@ const PodcastDetails = () => {
             dateRange={dateRange}
             setDateRange={setDateRange}
             data={getFilteredData()}
+          />
+        </div>
+
+        <div className="mt-8">
+          <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
+          <EpisodeList
+            episodes={podcast.episodes}
+            podcastId={id || ''}
+            sortField={sortField}
+            sortDirection={sortDirection}
+            onSort={(field) => {
+              if (field === sortField) {
+                setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+              } else {
+                setSortField(field);
+                setSortDirection('desc');
+              }
+            }}
           />
         </div>
 
