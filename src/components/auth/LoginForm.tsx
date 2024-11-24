@@ -19,6 +19,24 @@ export const LoginForm = () => {
     setIsLoading(true);
 
     try {
+      // First check if the user exists
+      const { data: userExists } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('email', email)
+        .single();
+
+      if (!userExists) {
+        toast({
+          title: "Error",
+          description: "No account found with this email. Please sign up first.",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      // Attempt to sign in
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -27,7 +45,7 @@ export const LoginForm = () => {
       if (error) {
         toast({
           title: "Error",
-          description: error.message,
+          description: "Invalid email or password. Please try again.",
           variant: "destructive",
         });
         return;
