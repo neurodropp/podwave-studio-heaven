@@ -63,7 +63,7 @@ const EditPublisher = () => {
           website: values.website,
           email: values.email,
           profile_image_url: values.profileImage,
-          contact_links: values.contactLinks || []
+          contact_links: values.contactLinks // Save contact links to the database
         })
         .eq('id', id)
         .select()
