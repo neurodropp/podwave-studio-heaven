@@ -1,36 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PublishersSection } from "@/components/dashboard/PublishersSection";
 import { PodcastsSection } from "@/components/dashboard/PodcastsSection";
 import { EpisodesSection } from "@/components/dashboard/EpisodesSection";
 
-interface Publisher {
-  id: string;
-  name: string;
-  description: string;
-  website: string;
-}
-
 const Index = () => {
   const navigate = useNavigate();
-  
-  // Temporary mock data - replace with actual data fetching
-  const [publishers] = useState<Publisher[]>([
-    {
-      id: "1",
-      name: "Tech Publisher",
-      description: "Technology focused content",
-      website: "https://tech-publisher.com",
-    },
-    {
-      id: "2",
-      name: "Creative Media",
-      description: "Creative content and stories",
-      website: "https://creative-media.com",
-    },
-  ]);
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
@@ -58,7 +34,7 @@ const Index = () => {
       </div>
 
       <div className="space-y-12">
-        <PublishersSection publishers={publishers} />
+        <PublishersSection />
         <PodcastsSection />
         <EpisodesSection />
       </div>
