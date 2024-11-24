@@ -1,18 +1,30 @@
 import { supabase } from '@/integrations/supabase/client';
-import { v4 as uuidv4 } from 'uuid';
+
+const animals = [
+  'Lion', 'Elephant', 'Giraffe', 'Penguin', 'Dolphin', 
+  'Koala', 'Panda', 'Tiger', 'Zebra', 'Kangaroo'
+];
+
+const fruits = [
+  'Apple', 'Banana', 'Orange', 'Mango', 'Pineapple', 
+  'Strawberry', 'Grape', 'Kiwi', 'Peach', 'Watermelon'
+];
 
 const generateRandomTitle = (type: string) => {
+  const namesList = Math.random() > 0.5 ? animals : fruits;
   const adjectives = ['Amazing', 'Incredible', 'Fascinating', 'Inspiring', 'Innovative'];
-  const nouns = ['Journey', 'Story', 'Adventure', 'Discovery', 'Experience'];
-  return `${adjectives[Math.floor(Math.random() * adjectives.length)]} ${type} ${nouns[Math.floor(Math.random() * nouns.length)]}`;
+  const name = namesList[Math.floor(Math.random() * namesList.length)];
+  const adjective = adjectives[Math.floor(Math.random() * adjectives.length)];
+  return `${adjective} ${name} ${type}`;
 };
 
 const generateRandomDescription = () => {
   const intros = ['Explore', 'Discover', 'Journey through', 'Learn about', 'Dive into'];
-  const topics = ['fascinating stories', 'incredible insights', 'amazing discoveries', 'inspiring journeys', 'innovative ideas'];
+  const subjects = Math.random() > 0.5 ? animals : fruits;
+  const subject = subjects[Math.floor(Math.random() * subjects.length)];
   const outros = ['in this exciting episode', 'as we explore together', 'in this unique series', 'with our amazing guests', 'through engaging discussions'];
   
-  return `${intros[Math.floor(Math.random() * intros.length)]} ${topics[Math.floor(Math.random() * topics.length)]} ${outros[Math.floor(Math.random() * outros.length)]}`;
+  return `${intros[Math.floor(Math.random() * intros.length)]} the world of ${subject} ${outros[Math.floor(Math.random() * outros.length)]}`;
 };
 
 const categories = ['Technology', 'Business', 'Education', 'Entertainment', 'Science', 'Arts'];
@@ -66,10 +78,10 @@ export const seedDatabase = async () => {
       }
     }
 
-    // Step 3: Create 6 episodes for each podcast
+    // Step 3: Create 2 episodes for each podcast (changed from 6)
     for (const podcast of podcasts) {
       const episodesToCreate = [];
-      for (let i = 1; i <= 6; i++) {
+      for (let i = 1; i <= 2; i++) {
         episodesToCreate.push({
           podcast_id: podcast.id,
           title: generateRandomTitle('Episode'),
@@ -77,7 +89,7 @@ export const seedDatabase = async () => {
           audio_url: `https://example.com/audio/${podcast.id}/episode${i}.mp3`,
           duration: Math.floor(Math.random() * 3600) + 600, // 10-70 minutes
           episode_number: i,
-          season_number: Math.ceil(i / 3), // Episodes 1-3 in season 1, 4-6 in season 2
+          season_number: 1, // All episodes in season 1 since we only have 2
           publish_date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString(), // One day apart
           type: 'full',
           explicit: Math.random() > 0.5
