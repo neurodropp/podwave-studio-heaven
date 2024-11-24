@@ -114,6 +114,65 @@ const KnowledgeBase = () => {
           text: "Track your podcast's performance through our analytics dashboard. Monitor listener engagement, download statistics, and audience demographics to grow your podcast."
         }
       ]
+    },
+    "database-setup": {
+      title: "Database Setup with Supabase",
+      content: [
+        {
+          title: "Initial Configuration",
+          steps: [
+            "Ensure your Supabase project is connected in Lovable",
+            "Check src/lib/supabase.ts for client configuration",
+            "Review database types in src/types/database.ts",
+            "Examine existing migrations in supabase/migrations/"
+          ]
+        },
+        {
+          title: "Working with Database",
+          steps: [
+            "Use supabase.from('table_name') to query tables",
+            "Implement Row Level Security (RLS) policies for data protection",
+            "Set up real-time subscriptions for live updates",
+            "Handle file uploads using Supabase Storage"
+          ]
+        },
+        {
+          title: "Authentication",
+          steps: [
+            "Enable authentication providers in Supabase dashboard",
+            "Use supabase.auth.signUp() for user registration",
+            "Implement supabase.auth.signIn() for login",
+            "Handle session management with supabase.auth.session()"
+          ]
+        },
+        {
+          title: "Database Operations",
+          text: "Common operations with Supabase client:",
+          code: `
+// Select data
+const { data, error } = await supabase
+  .from('table')
+  .select('*')
+
+// Insert data
+const { data, error } = await supabase
+  .from('table')
+  .insert({ column: 'value' })
+
+// Update data
+const { data, error } = await supabase
+  .from('table')
+  .update({ column: 'new_value' })
+  .match({ id: 123 })
+
+// Delete data
+const { data, error } = await supabase
+  .from('table')
+  .delete()
+  .match({ id: 123 })
+          `
+        }
+      ]
     }
   };
 
@@ -163,6 +222,11 @@ const KnowledgeBase = () => {
                           <li key={stepIndex}>{step}</li>
                         ))}
                       </ol>
+                    )}
+                    {item.code && (
+                      <pre className="bg-gray-50 p-4 rounded-lg overflow-x-auto">
+                        <code className="text-sm">{item.code}</code>
+                      </pre>
                     )}
                   </div>
                 </section>
