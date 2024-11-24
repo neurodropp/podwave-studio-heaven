@@ -18,6 +18,35 @@ export const LoginForm = () => {
     setIsLoading(true);
 
     try {
+      // First, check if the user exists
+      const { data: userExists } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('email', email)
+        .maybeSingle();
+
+      if (!userExists) {
+        toast({
+          title: "Account Not Found",
+          description: (
+            <div className="space-y-2">
+              <p>No account found with this email.</p>
+              <Button 
+                variant="link" 
+                className="p-0 h-auto font-normal text-blue-500 hover:text-blue-700"
+                onClick={() => navigate("/signup")}
+              >
+                Sign up instead?
+              </Button>
+            </div>
+          ),
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      // If user exists, try to sign in
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -27,7 +56,18 @@ export const LoginForm = () => {
         if (error.message === "Invalid login credentials") {
           toast({
             title: "Login Failed",
-            description: "Incorrect email or password. Please try again.",
+            description: (
+              <div className="space-y-2">
+                <p>Incorrect email or password.</p>
+                <Button 
+                  variant="link" 
+                  className="p-0 h-auto font-normal text-blue-500 hover:text-blue-700"
+                  onClick={() => navigate("/recover-credentials")}
+                >
+                  Recover your credentials?
+                </Button>
+              </div>
+            ),
             variant: "destructive",
           });
         } else {
@@ -41,27 +81,6 @@ export const LoginForm = () => {
       }
 
       if (data.user) {
-        // Check if profile exists
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', data.user.id)
-          .single();
-
-        if (profileError && !profileData) {
-          // Create profile if it doesn't exist
-          const { error: createProfileError } = await supabase
-            .from('profiles')
-            .insert({
-              id: data.user.id,
-              email: data.user.email,
-              first_name: data.user.user_metadata.first_name || '',
-              last_name: data.user.user_metadata.last_name || '',
-            });
-
-          if (createProfileError) throw createProfileError;
-        }
-
         toast({
           title: "Welcome back!",
           description: "Successfully logged in to Studio Heaven.",
