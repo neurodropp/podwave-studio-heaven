@@ -18,7 +18,7 @@ export const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
@@ -32,12 +32,35 @@ export const LoginForm = () => {
         return;
       }
 
-      toast({
-        title: "Welcome back!",
-        description: "Successfully logged in to Studio Heaven.",
-      });
-      navigate("/dashboard");
-    } catch (error) {
+      if (data.user) {
+        // Check if profile exists
+        const { data: profileData, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', data.user.id)
+          .single();
+
+        if (profileError && !profileData) {
+          // Create profile if it doesn't exist
+          const { error: createProfileError } = await supabase
+            .from('profiles')
+            .insert({
+              id: data.user.id,
+              email: data.user.email,
+              first_name: data.user.user_metadata.first_name || '',
+              last_name: data.user.user_metadata.last_name || '',
+            });
+
+          if (createProfileError) throw createProfileError;
+        }
+
+        toast({
+          title: "Welcome back!",
+          description: "Successfully logged in to Studio Heaven.",
+        });
+        navigate("/dashboard");
+      }
+    } catch (error: any) {
       toast({
         title: "Error",
         description: "An unexpected error occurred. Please try again.",

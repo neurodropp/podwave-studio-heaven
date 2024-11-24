@@ -15,7 +15,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { AuthError } from "@supabase/supabase-js";
 
 const SignUp = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -33,7 +32,8 @@ const SignUp = () => {
   }) => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.auth.signUp({
+      // First, sign up the user
+      const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
         options: {
@@ -45,32 +45,31 @@ const SignUp = () => {
         },
       });
 
-      if (error) {
-        let parsedError;
-        try {
-          // Try to parse the error body if it's a string
-          parsedError = JSON.parse((error as any).body);
-        } catch {
-          parsedError = null;
-        }
-
-        const isUserExistsError = 
-          error.message?.toLowerCase().includes('user already registered') ||
-          parsedError?.code === 'user_already_exists' ||
-          error.status === 422;
-
-        if (isUserExistsError) {
+      if (signUpError) {
+        if (signUpError.message?.toLowerCase().includes('user already registered')) {
           setShowExistingEmailDialog(true);
           return;
         }
-        throw error;
+        throw signUpError;
       }
 
-      if (data.user) {
+      if (authData.user) {
+        // Ensure profile exists
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .upsert({
+            id: authData.user.id,
+            email: formData.email,
+            first_name: formData.firstName,
+            last_name: formData.lastName,
+          });
+
+        if (profileError) throw profileError;
+
         toast({
           title: "Success",
           description: "Account created successfully! Please check your email to verify your account.",
-          duration: 3000,
+          duration: 5000,
         });
         navigate("/login");
       }
@@ -79,7 +78,7 @@ const SignUp = () => {
         title: "Error",
         description: error.message || "Failed to create account",
         variant: "destructive",
-        duration: 3000,
+        duration: 5000,
       });
     } finally {
       setIsLoading(false);
