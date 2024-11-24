@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
-import { toast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
 import { DateRange } from "react-day-picker";
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
