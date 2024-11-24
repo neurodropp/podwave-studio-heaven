@@ -117,8 +117,9 @@ const shouldShowSidebar = (path: string) => {
     '/edit-podcast',
     '/edit-episode',
     '/edit-publisher',
+    '/public'
   ];
-  return !noSidebarPaths.some(p => path.includes(p));
+  return !noSidebarPaths.some(p => path.startsWith(p));
 };
 
 const App = () => {
