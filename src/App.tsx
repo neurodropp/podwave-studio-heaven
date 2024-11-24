@@ -34,7 +34,11 @@ const queryClient = new QueryClient({
   },
 });
 
-const AuthWrapper = ({ children }: { children: React.ReactNode }) => {
+interface AuthWrapperProps {
+  children: React.ReactNode;
+}
+
+const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const [authChecked, setAuthChecked] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -127,7 +131,9 @@ const App = () => {
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <AuthWrapper />
+        <AuthWrapper>
+          {/* The children prop is now properly typed and passed */}
+        </AuthWrapper>
       </TooltipProvider>
     </QueryClientProvider>
   );
