@@ -32,14 +32,13 @@ const SignUp = () => {
   }) => {
     setIsLoading(true);
     try {
-      // First check if the user already exists
-      const { data: existingUser } = await supabase
+      // First check if the user already exists in profiles
+      const { data: existingProfiles } = await supabase
         .from('profiles')
         .select('id')
-        .eq('email', formData.email)
-        .single();
+        .eq('email', formData.email);
 
-      if (existingUser) {
+      if (existingProfiles && existingProfiles.length > 0) {
         setShowExistingEmailDialog(true);
         setIsLoading(false);
         return;
@@ -67,14 +66,16 @@ const SignUp = () => {
       }
 
       if (authData.user) {
+        // Wait a moment for the trigger to create the profile
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
         // Check if profile was created
-        const { data: profile, error: profileError } = await supabase
+        const { data: profiles } = await supabase
           .from('profiles')
           .select('*')
-          .eq('id', authData.user.id)
-          .single();
+          .eq('id', authData.user.id);
 
-        if (profileError || !profile) {
+        if (!profiles || profiles.length === 0) {
           // Manually create profile if trigger didn't work
           const { error: createProfileError } = await supabase
             .from('profiles')
