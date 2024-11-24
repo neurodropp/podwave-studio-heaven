@@ -1,4 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
+
+type Tables = Database['public']['Tables'];
 
 export const createUserProfile = async (userData: {
   id: string;
@@ -8,7 +11,12 @@ export const createUserProfile = async (userData: {
 }) => {
   const { data, error } = await supabase
     .from('profiles')
-    .insert(userData)
+    .insert({
+      id: userData.id,
+      email: userData.email,
+      first_name: userData.first_name,
+      last_name: userData.last_name
+    })
     .select()
     .single();
   
@@ -27,27 +35,14 @@ export const getUserProfile = async (id: string) => {
   return data;
 };
 
-export const ensureUserProfile = async () => {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('User not authenticated');
-
-  const { data: profile, error } = await supabase
+export const updateProfile = async (id: string, userData: Partial<Tables['profiles']['Update']>) => {
+  const { data, error } = await supabase
     .from('profiles')
-    .select('*')
-    .eq('id', user.id)
+    .update(userData)
+    .eq('id', id)
+    .select()
     .single();
-
-  if (error && error.code === 'PGRST116') {
-    // Profile doesn't exist, create it
-    return createUserProfile({
-      id: user.id,
-      email: user.email || '',
-      first_name: user.user_metadata?.first_name || '',
-      last_name: user.user_metadata?.last_name || ''
-    });
-  } else if (error) {
-    throw error;
-  }
-
-  return profile;
+  
+  if (error) throw error;
+  return data;
 };
