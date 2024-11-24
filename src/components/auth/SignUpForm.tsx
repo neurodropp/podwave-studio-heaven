@@ -114,6 +114,16 @@ export const SignUpForm = ({ onSubmit, isLoading }: SignUpFormProps) => {
       }
       await onSubmit(formData);
     } catch (error: any) {
+      if (error.message?.includes("User already registered") || 
+          error.message?.includes("user_already_exists")) {
+        toast({
+          title: "Account Already Exists",
+          description: "An account with this email already exists. Please log in instead.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
       toast({
         title: "Error",
         description: error.message || "An unexpected error occurred. Please try again.",
