@@ -4,9 +4,11 @@ import { PodcastGrid } from "@/components/podcast/PodcastGrid";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
 
 export const PodcastsSection = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [podcastSearch, setPodcastSearch] = useState("");
 
   const { data: podcasts = [], isLoading } = useQuery({
@@ -48,7 +50,11 @@ export const PodcastsSection = () => {
     // Validate UUID format before navigation
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (!uuidRegex.test(podcastId)) {
-      console.error('Invalid podcast ID format:', podcastId);
+      toast({
+        title: "Error",
+        description: "Invalid podcast ID format. Please try again or contact support.",
+        variant: "destructive",
+      });
       return;
     }
     navigate(`/podcast/${podcastId}`);
