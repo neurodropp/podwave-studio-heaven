@@ -25,6 +25,73 @@ const KnowledgeBase = () => {
         }
       ]
     },
+    "local-setup": {
+      title: "Local Development Setup",
+      content: [
+        {
+          title: "Prerequisites",
+          steps: [
+            "Install Node.js (LTS version recommended)",
+            "Install Docker Desktop",
+            "Install Git",
+            "Install Supabase CLI: npm install -g supabase"
+          ]
+        },
+        {
+          title: "Database Setup",
+          steps: [
+            "Clone the repository: git clone <repository-url>",
+            "Navigate to project directory: cd <project-name>",
+            "Initialize Supabase: supabase init",
+            "Start local Supabase: supabase start",
+            "The local database will be available at http://localhost:54321",
+            "Database credentials will be shown in the terminal"
+          ]
+        },
+        {
+          title: "Application Setup",
+          steps: [
+            "Install dependencies: npm install",
+            "Copy .env.example to .env",
+            "Update .env with local Supabase credentials",
+            "Start development server: npm run dev",
+            "Access the application at http://localhost:5173"
+          ]
+        }
+      ]
+    },
+    "staging-deployment": {
+      title: "Staging Deployment",
+      content: [
+        {
+          title: "Cloud Infrastructure Setup",
+          steps: [
+            "Create a Supabase cloud project at supabase.com",
+            "Note down the project URL and anon key",
+            "Create a hosting account (e.g., Netlify, Vercel)",
+            "Connect your Git repository to the hosting platform"
+          ]
+        },
+        {
+          title: "Environment Configuration",
+          steps: [
+            "Set VITE_SUPABASE_URL in hosting platform",
+            "Set VITE_SUPABASE_ANON_KEY in hosting platform",
+            "Configure build command: npm run build",
+            "Set output directory: dist"
+          ]
+        },
+        {
+          title: "Database Migration",
+          steps: [
+            "Install Supabase CLI locally",
+            "Link to your Supabase project: supabase link --project-ref <ref>",
+            "Generate migration: supabase db diff -f <migration-name>",
+            "Apply migration: supabase db push"
+          ]
+        }
+      ]
+    },
     "managing-episodes": {
       title: "Managing Episodes",
       content: [
@@ -45,19 +112,6 @@ const KnowledgeBase = () => {
         {
           title: "Understanding Your Audience",
           text: "Track your podcast's performance through our analytics dashboard. Monitor listener engagement, download statistics, and audience demographics to grow your podcast."
-        }
-      ]
-    },
-    "advanced": {
-      title: "Advanced Features",
-      content: [
-        {
-          title: "Publisher Tools",
-          text: "Create a publisher profile to manage multiple podcasts and collaborate with team members. Access advanced analytics and distribution options."
-        },
-        {
-          title: "Distribution",
-          text: "Automatically distribute your episodes to major podcast platforms. Configure RSS feeds and manage your podcast's presence across different directories."
         }
       ]
     }
