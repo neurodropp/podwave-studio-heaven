@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Home, Info, BookOpen, Radio, Menu } from "lucide-react";
+import { LogOut, Home, Info, Plus, Radio, Menu, BookOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
@@ -28,16 +28,16 @@ export const LeftNavBar = () => {
   return (
     <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-zinc-50 border-r border-zinc-200 flex flex-col animate-fade-in transition-all duration-300 fixed top-0 left-0 h-screen z-50`}>
       <div className="p-4 flex flex-col h-full overflow-y-auto">
-        <Button
-          variant="ghost"
-          className={buttonClasses}
-          onClick={() => setIsCollapsed(!isCollapsed)}
-        >
-          <Menu className="h-4 w-4 min-w-4" />
-          {!isCollapsed && "Menu"}
-        </Button>
-        
         <nav className="space-y-2 flex-1">
+          <Button
+            variant="ghost"
+            className={buttonClasses}
+            onClick={() => setIsCollapsed(!isCollapsed)}
+          >
+            <Menu className="h-4 w-4 min-w-4" />
+            {!isCollapsed && "Menu"}
+          </Button>
+
           <Button
             variant="ghost"
             className={buttonClasses}
@@ -46,22 +46,16 @@ export const LeftNavBar = () => {
             <Home className="h-4 w-4 min-w-4" />
             {!isCollapsed && "Dashboard"}
           </Button>
+
           <Button
             variant="ghost"
             className={buttonClasses}
-            onClick={() => navigate("/about")}
+            onClick={() => navigate("/wizard")}
           >
-            <Info className="h-4 w-4 min-w-4" />
-            {!isCollapsed && "About"}
+            <Plus className="h-4 w-4 min-w-4" />
+            {!isCollapsed && "Wizard"}
           </Button>
-          <Button
-            variant="ghost"
-            className={buttonClasses}
-            onClick={() => navigate("/knowledge-base")}
-          >
-            <BookOpen className="h-4 w-4 min-w-4" />
-            {!isCollapsed && "Knowledge Base"}
-          </Button>
+
           <Button
             variant="ghost"
             className={buttonClasses}
@@ -70,7 +64,26 @@ export const LeftNavBar = () => {
             <Radio className="h-4 w-4 min-w-4" />
             {!isCollapsed && "My Account"}
           </Button>
+
+          <Button
+            variant="ghost"
+            className={buttonClasses}
+            onClick={() => navigate("/knowledge-base")}
+          >
+            <BookOpen className="h-4 w-4 min-w-4" />
+            {!isCollapsed && "Learn"}
+          </Button>
+
+          <Button
+            variant="ghost"
+            className={buttonClasses}
+            onClick={() => navigate("/about")}
+          >
+            <Info className="h-4 w-4 min-w-4" />
+            {!isCollapsed && "About"}
+          </Button>
         </nav>
+
         <Button
           variant="ghost"
           className={`${buttonClasses} text-red-600 hover:text-red-700 hover:bg-red-50`}
