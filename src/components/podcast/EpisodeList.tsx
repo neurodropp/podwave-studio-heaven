@@ -78,6 +78,10 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
     </Button>
   );
 
+  const handleEpisodeClick = (episodeId: string) => {
+    navigate(`/podcast/${podcastId}/episode/${episodeId}`);
+  };
+
   return (
     <Table>
       <TableHeader>
@@ -110,7 +114,7 @@ export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onS
           <TableRow 
             key={episode.id}
             className="cursor-pointer hover:bg-gray-100"
-            onClick={() => navigate(`/podcast/${podcastId}/episode/${episode.id}`)}
+            onClick={() => handleEpisodeClick(episode.id)}
           >
             <TableCell className="hidden xl:table-cell">#{episode.episodeNumber}</TableCell>
             <TableCell>{episode.title}</TableCell>
