@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useState } from "react";
-import { PublisherAnalyticsChart } from "@/components/publisher/PublisherAnalyticsChart";
 import { PublisherContactInfo } from "@/components/publisher/PublisherContactInfo";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -52,7 +51,7 @@ const PublisherDetails = () => {
         description: podcast.description,
         coverImage: podcast.cover_image_url || '/placeholder.svg',
         episodeCount: podcast.episodes?.[0]?.count || 0,
-        totalListens: 0, // These would come from analytics
+        totalListens: 0,
         totalDownloads: 0,
         totalListeningTime: 0,
       }));
@@ -131,7 +130,6 @@ const PublisherDetails = () => {
           <PublisherContactInfo
             email={publisher.email}
             website={publisher.website}
-            contactLinks={publisher.contact_links}
             getIconForPlatform={(platform) => {
               const iconMap: Record<string, any> = {
                 website: 'Globe',
