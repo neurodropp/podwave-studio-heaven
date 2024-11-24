@@ -8,6 +8,15 @@ export interface Profile {
   username: string | null;
 }
 
+interface DbProfile {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export async function getOrCreateProfile(userId: string, userEmail: string): Promise<Profile> {
   try {
     // Try to get existing profile
@@ -23,9 +32,12 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
 
     if (profile) {
       return {
-        ...profile,
-        username: profile.username || null
-      } as Profile;
+        id: profile.id,
+        email: profile.email,
+        first_name: profile.first_name,
+        last_name: profile.last_name,
+        username: null
+      };
     }
 
     // Create new profile if none exists
@@ -36,7 +48,6 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
         email: userEmail,
         first_name: '',
         last_name: '',
-        username: null
       })
       .select()
       .single();
@@ -46,9 +57,12 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
     }
 
     return {
-      ...newProfile,
-      username: newProfile.username || null
-    } as Profile;
+      id: newProfile.id,
+      email: newProfile.email,
+      first_name: newProfile.first_name,
+      last_name: newProfile.last_name,
+      username: null
+    };
   } catch (error) {
     console.error('Error in getOrCreateProfile:', error);
     throw error;
