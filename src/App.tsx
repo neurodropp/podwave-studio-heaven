@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Footer } from "./components/layout/Footer";
+import { LeftNavBar } from "./components/layout/LeftNavBar";
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 import RecoverCredentials from "./pages/RecoverCredentials";
@@ -54,44 +55,65 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <div className="min-h-screen flex flex-col">
-          <div className="flex-1">
-            <Routes>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<SignUp />} />
-              <Route path="/recover-credentials" element={<RecoverCredentials />} />
-              
-              {/* Protected Routes */}
-              <Route path="/dashboard" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-              <Route path="/about" element={<ProtectedRoute><About /></ProtectedRoute>} />
-              <Route path="/knowledge-base" element={<ProtectedRoute><KnowledgeBase /></ProtectedRoute>} />
-              <Route path="/new-podcast" element={<ProtectedRoute><NewPodcast /></ProtectedRoute>} />
-              <Route path="/edit-podcast/:id" element={<ProtectedRoute><EditPodcast /></ProtectedRoute>} />
-              <Route path="/new-episode" element={<ProtectedRoute><NewEpisode /></ProtectedRoute>} />
-              <Route path="/podcast/:id" element={<ProtectedRoute><PodcastDetails /></ProtectedRoute>} />
-              <Route path="/podcast/:id/episode/:episodeId" element={<ProtectedRoute><EpisodeDetails /></ProtectedRoute>} />
-              <Route path="/edit-episode/:id/:episodeId" element={<ProtectedRoute><EditEpisode /></ProtectedRoute>} />
-              <Route path="/publisher/:id" element={<ProtectedRoute><PublisherDetails /></ProtectedRoute>} />
-              <Route path="/publisher/:id/edit" element={<ProtectedRoute><EditPublisher /></ProtectedRoute>} />
-              <Route path="/account" element={<ProtectedRoute><UserAccount /></ProtectedRoute>} />
-              
-              {/* Public Routes */}
-              <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />
-              <Route path="/public/podcast/:id" element={<PublicPodcast />} />
-            </Routes>
+const App = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsAuthenticated(!!session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(!!session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <div className="min-h-screen flex">
+            {isAuthenticated && <LeftNavBar />}
+            <div className="flex-1 flex flex-col">
+              <div className="flex-1">
+                <Routes>
+                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/signup" element={<SignUp />} />
+                  <Route path="/recover-credentials" element={<RecoverCredentials />} />
+                  
+                  {/* Protected Routes */}
+                  <Route path="/dashboard" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+                  <Route path="/about" element={<ProtectedRoute><About /></ProtectedRoute>} />
+                  <Route path="/knowledge-base" element={<ProtectedRoute><KnowledgeBase /></ProtectedRoute>} />
+                  <Route path="/new-podcast" element={<ProtectedRoute><NewPodcast /></ProtectedRoute>} />
+                  <Route path="/edit-podcast/:id" element={<ProtectedRoute><EditPodcast /></ProtectedRoute>} />
+                  <Route path="/new-episode" element={<ProtectedRoute><NewEpisode /></ProtectedRoute>} />
+                  <Route path="/podcast/:id" element={<ProtectedRoute><PodcastDetails /></ProtectedRoute>} />
+                  <Route path="/podcast/:id/episode/:episodeId" element={<ProtectedRoute><EpisodeDetails /></ProtectedRoute>} />
+                  <Route path="/edit-episode/:id/:episodeId" element={<ProtectedRoute><EditEpisode /></ProtectedRoute>} />
+                  <Route path="/publisher/:id" element={<ProtectedRoute><PublisherDetails /></ProtectedRoute>} />
+                  <Route path="/publisher/:id/edit" element={<ProtectedRoute><EditPublisher /></ProtectedRoute>} />
+                  <Route path="/account" element={<ProtectedRoute><UserAccount /></ProtectedRoute>} />
+                  
+                  {/* Public Routes */}
+                  <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />
+                  <Route path="/public/podcast/:id" element={<PublicPodcast />} />
+                </Routes>
+              </div>
+              <Footer />
+            </div>
           </div>
-          <Footer />
-        </div>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;
