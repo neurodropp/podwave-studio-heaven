@@ -45,10 +45,12 @@ const SignUp = () => {
       });
 
       if (signUpError) {
-        if (signUpError.message === "User already registered" || 
-            (typeof signUpError === 'object' && 
-             'code' in signUpError && 
-             signUpError.code === 'user_already_exists')) {
+        const errorBody = typeof signUpError.message === 'string' 
+          ? JSON.parse(signUpError.message)
+          : signUpError;
+
+        if (errorBody.code === "user_already_exists" || 
+            signUpError.message === "User already registered") {
           toast({
             title: "Account Already Exists",
             description: (
