@@ -119,7 +119,6 @@ export const LoginForm = () => {
         <Input
           id="identifier"
           type="text"
-          placeholder="you@example.com or username"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
           required
