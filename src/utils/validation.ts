@@ -42,5 +42,10 @@ export const checkUsernameAvailability = async (username: string): Promise<boole
     .eq('username', username)
     .single();
 
-  return !data && !error;
+  if (error && error.code === 'PGRST116') {
+    // PGRST116 means no rows returned, which means username is available
+    return true;
+  }
+
+  return !data;
 };
