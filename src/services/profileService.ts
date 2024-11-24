@@ -8,35 +8,25 @@ export interface Profile {
   username: string | null;
 }
 
-interface DbProfile {
-  id: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  created_at: string;
-  updated_at: string;
-}
-
 export async function getOrCreateProfile(userId: string, userEmail: string): Promise<Profile> {
   try {
     // Try to get existing profile
-    const { data: profile, error } = await supabase
+    const { data: existingProfile, error: fetchError } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single();
+      .maybeSingle(); // Use maybeSingle() instead of single()
 
-    if (error && error.code !== 'PGRST116') {
-      throw error;
-    }
+    if (fetchError) throw fetchError;
 
-    if (profile) {
+    // If profile exists, return it
+    if (existingProfile) {
       return {
-        id: profile.id,
-        email: profile.email,
-        first_name: profile.first_name,
-        last_name: profile.last_name,
-        username: null
+        id: existingProfile.id,
+        email: existingProfile.email,
+        first_name: existingProfile.first_name,
+        last_name: existingProfile.last_name,
+        username: existingProfile.username
       };
     }
 
@@ -52,16 +42,14 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
       .select()
       .single();
 
-    if (createError) {
-      throw createError;
-    }
+    if (createError) throw createError;
 
     return {
       id: newProfile.id,
       email: newProfile.email,
       first_name: newProfile.first_name,
       last_name: newProfile.last_name,
-      username: null
+      username: newProfile.username
     };
   } catch (error) {
     console.error('Error in getOrCreateProfile:', error);
@@ -78,7 +66,5 @@ export async function updateProfile(userId: string, data: Partial<Profile>) {
     })
     .eq('id', userId);
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 }

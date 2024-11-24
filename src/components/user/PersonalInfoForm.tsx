@@ -39,16 +39,17 @@ export function PersonalInfoForm({
           return;
         }
 
+        // Try to get the profile, if it doesn't exist it will be created
         const profile = await getOrCreateProfile(user.id, user.email || '');
-        if (profile) {
-          setFormData({
-            first_name: profile.first_name || "",
-            last_name: profile.last_name || "",
-            email: profile.email || "",
-            username: profile.username || "",
-          });
-        }
+        
+        setFormData({
+          first_name: profile.first_name || "",
+          last_name: profile.last_name || "",
+          email: profile.email || "",
+          username: profile.username || "",
+        });
       } catch (error) {
+        console.error('Error fetching user data:', error);
         toast({
           title: "Error",
           description: "Failed to fetch user data",
@@ -76,6 +77,7 @@ export function PersonalInfoForm({
       });
       onCancel();
     } catch (error) {
+      console.error('Error updating profile:', error);
       toast({
         title: "Error",
         description: "Failed to update profile",
