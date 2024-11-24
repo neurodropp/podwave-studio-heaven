@@ -21,6 +21,9 @@ export const SignUpFormFields = ({
   isCheckingUsername,
   isUsernameAvailable,
 }: SignUpFormFieldsProps) => {
+  const passwordsMatch = formData.password && formData.confirmPassword && 
+    formData.password === formData.confirmPassword;
+
   return (
     <>
       <div className="grid grid-cols-2 gap-4">
@@ -115,14 +118,26 @@ export const SignUpFormFields = ({
         <label htmlFor="confirmPassword" className="text-sm font-medium text-zinc-700">
           Confirm Password
         </label>
-        <Input
-          id="confirmPassword"
-          name="confirmPassword"
-          type="password"
-          required
-          value={formData.confirmPassword}
-          onChange={handleChange}
-        />
+        <div className="relative">
+          <Input
+            id="confirmPassword"
+            name="confirmPassword"
+            type="password"
+            required
+            value={formData.confirmPassword}
+            onChange={handleChange}
+            className="pr-10"
+          />
+          {formData.confirmPassword && (
+            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+              {passwordsMatch ? (
+                <CircleCheck className="h-4 w-4 text-green-500" />
+              ) : (
+                <CircleX className="h-4 w-4 text-red-500" />
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </>
   );
