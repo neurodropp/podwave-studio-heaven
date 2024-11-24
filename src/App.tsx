@@ -92,30 +92,7 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
         {isAuthenticated && shouldShowSidebar(window.location.pathname) && <LeftNavBar />}
         <div className="flex-1 flex flex-col min-h-screen">
           <div className="flex-1">
-            <Routes>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />} />
-              <Route path="/signup" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <SignUp />} />
-              <Route path="/recover-credentials" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <RecoverCredentials />} />
-              <Route path="/about" element={<About />} />
-              
-              {/* Protected Routes */}
-              <Route path="/dashboard" element={!isAuthenticated ? <Navigate to="/login" replace /> : <Index />} />
-              <Route path="/knowledge-base" element={!isAuthenticated ? <Navigate to="/login" replace /> : <KnowledgeBase />} />
-              <Route path="/new-podcast" element={!isAuthenticated ? <Navigate to="/login" replace /> : <NewPodcast />} />
-              <Route path="/edit-podcast/:id" element={!isAuthenticated ? <Navigate to="/login" replace /> : <EditPodcast />} />
-              <Route path="/new-episode" element={!isAuthenticated ? <Navigate to="/login" replace /> : <NewEpisode />} />
-              <Route path="/podcast/:id" element={!isAuthenticated ? <Navigate to="/login" replace /> : <PodcastDetails />} />
-              <Route path="/podcast/:id/episode/:episodeId" element={!isAuthenticated ? <Navigate to="/login" replace /> : <EpisodeDetails />} />
-              <Route path="/edit-episode/:id/:episodeId" element={!isAuthenticated ? <Navigate to="/login" replace /> : <EditEpisode />} />
-              <Route path="/publisher/:id" element={!isAuthenticated ? <Navigate to="/login" replace /> : <PublisherDetails />} />
-              <Route path="/publisher/:id/edit" element={!isAuthenticated ? <Navigate to="/login" replace /> : <EditPublisher />} />
-              <Route path="/account" element={!isAuthenticated ? <Navigate to="/login" replace /> : <UserAccount />} />
-              
-              {/* Public Routes */}
-              <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />
-              <Route path="/public/podcast/:id" element={<PublicPodcast />} />
-            </Routes>
+            {children}
           </div>
           <Footer />
         </div>
@@ -143,7 +120,30 @@ const App = () => {
         <Toaster />
         <Sonner />
         <AuthWrapper>
-          {/* This is intentionally empty as the routes are rendered inside AuthWrapper */}
+          <Routes>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/recover-credentials" element={<RecoverCredentials />} />
+            <Route path="/about" element={<About />} />
+            
+            {/* Protected Routes */}
+            <Route path="/dashboard" element={<Index />} />
+            <Route path="/knowledge-base" element={<KnowledgeBase />} />
+            <Route path="/new-podcast" element={<NewPodcast />} />
+            <Route path="/edit-podcast/:id" element={<EditPodcast />} />
+            <Route path="/new-episode" element={<NewEpisode />} />
+            <Route path="/podcast/:id" element={<PodcastDetails />} />
+            <Route path="/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
+            <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
+            <Route path="/publisher/:id" element={<PublisherDetails />} />
+            <Route path="/publisher/:id/edit" element={<EditPublisher />} />
+            <Route path="/account" element={<UserAccount />} />
+            
+            {/* Public Routes */}
+            <Route path="/public/publisher/:publisherId" element={<PublisherProfile />} />
+            <Route path="/public/podcast/:id" element={<PublicPodcast />} />
+          </Routes>
         </AuthWrapper>
       </TooltipProvider>
     </QueryClientProvider>
