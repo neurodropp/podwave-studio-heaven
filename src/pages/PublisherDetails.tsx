@@ -106,38 +106,37 @@ const PublisherDetails = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-8 flex items-start justify-between">
-          <div className="flex gap-6">
+        <div className="mb-8 flex items-start gap-6">
+          <img
+            src={publisher?.profile_image_url || 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7'}
+            alt={publisher?.name}
+            className="h-32 w-32 rounded-lg object-cover"
+          />
+          <div className="flex flex-1 items-start justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">{publisher?.name}</h1>
               <p className="mt-2 text-gray-600">{publisher?.description}</p>
             </div>
-          </div>
-          <div className="flex gap-4">
-            <Button onClick={() => navigate(`/publisher/${id}/edit`)}>
-              <Edit className="mr-2 h-4 w-4" />
-              Edit Publisher
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => setIsDeleteDialogOpen(true)}
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete Publisher
-            </Button>
+            <div className="flex gap-4">
+              <Button onClick={() => navigate(`/publisher/${id}/edit`)}>
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Publisher
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => setIsDeleteDialogOpen(true)}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete Publisher
+              </Button>
+            </div>
           </div>
         </div>
 
-        <div className="mb-8 grid gap-6 md:grid-cols-2">
-          <div className="flex gap-6">
-            <img
-              src={publisher?.profile_image_url || 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7'}
-              alt={publisher?.name}
-              className="h-32 w-32 rounded-lg object-cover"
-            />
-            <PublisherContactInfo
-              email={publisher.email}
-              website={publisher.website}
+        <div className="mb-8">
+          <PublisherContactInfo
+            email={publisher.email}
+            website={publisher.website}
               getIconForPlatform={(platform) => {
                 const iconMap: Record<string, any> = {
                   website: 'Globe',
@@ -151,8 +150,7 @@ const PublisherDetails = () => {
                 };
                 return iconMap[platform] || 'Link';
               }}
-            />
-          </div>
+          />
         </div>
 
         <div className="mb-4">
