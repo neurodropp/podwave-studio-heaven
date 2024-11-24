@@ -46,7 +46,8 @@ const SignUp = () => {
       });
 
       if (signUpError) {
-        if (signUpError.message?.toLowerCase().includes('user already registered')) {
+        // Check if the error is due to existing user
+        if (signUpError.message?.includes('User already registered')) {
           setShowExistingEmailDialog(true);
           return;
         }
