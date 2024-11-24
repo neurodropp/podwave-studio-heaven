@@ -32,7 +32,6 @@ const SignUp = () => {
   }) => {
     setIsLoading(true);
     try {
-      // First, sign up the user
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -46,8 +45,11 @@ const SignUp = () => {
       });
 
       if (signUpError) {
-        // Check if the error is due to existing user
-        if (signUpError.message?.includes('User already registered')) {
+        // Check specifically for the user_already_exists error code
+        if (signUpError.message === "User already registered" || 
+            (typeof signUpError === 'object' && 
+             'code' in signUpError && 
+             signUpError.code === 'user_already_exists')) {
           setShowExistingEmailDialog(true);
           return;
         }
