@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Home, Info, Plus, Radio, Menu, BookOpen } from "lucide-react";
+import { LogOut, Home, Info, PlusCircle, Radio, Menu, BookOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
@@ -52,7 +52,7 @@ export const LeftNavBar = () => {
             className={buttonClasses}
             onClick={() => navigate("/wizard")}
           >
-            <Plus className="h-4 w-4 min-w-4" />
+            <PlusCircle className="h-4 w-4 min-w-4" />
             {!isCollapsed && "Wizard"}
           </Button>
 
