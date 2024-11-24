@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Pencil, Save, X } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { PersonalInfoFields } from "./PersonalInfoFields";
+import { getOrCreateProfile, updateProfile } from "@/services/profileService";
 
 interface PersonalInfoFormProps {
   isEditing: boolean;
@@ -25,7 +25,6 @@ export function PersonalInfoForm({
   });
   const [loading, setLoading] = useState(false);
 
-  // Fetch user data on component mount
   useEffect(() => {
     const fetchUserData = async () => {
       try {
@@ -39,37 +38,7 @@ export function PersonalInfoForm({
           return;
         }
 
-        // Try to get existing profile
-        let { data: profile, error } = await supabase
-          .from('profiles')
-          .select()
-          .eq('id', user.id)
-          .single();
-
-        // If no profile exists, create one
-        if (!profile) {
-          const { data: newProfile, error: createError } = await supabase
-            .from('profiles')
-            .insert({
-              id: user.id,
-              email: user.email,
-              first_name: "",
-              last_name: "",
-            })
-            .select()
-            .single();
-
-          if (createError) {
-            toast({
-              title: "Error",
-              description: "Failed to create profile",
-              variant: "destructive",
-            });
-            return;
-          }
-          profile = newProfile;
-        }
-
+        const profile = await getOrCreateProfile(user.id, user.email || '');
         if (profile) {
           setFormData({
             first_name: profile.first_name || "",
@@ -97,17 +66,7 @@ export function PersonalInfoForm({
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('No user found');
 
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          first_name: formData.first_name,
-          last_name: formData.last_name,
-          email: formData.email,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', user.id);
-
-      if (error) throw error;
+      await updateProfile(user.id, formData);
 
       toast({
         title: "Success",
@@ -166,41 +125,11 @@ export function PersonalInfoForm({
         )}
       </div>
 
-      <div className="grid gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="first_name">First Name</Label>
-          <Input
-            id="first_name"
-            name="first_name"
-            value={formData.first_name}
-            onChange={handleChange}
-            disabled={!isEditing || loading}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="last_name">Last Name</Label>
-          <Input
-            id="last_name"
-            name="last_name"
-            value={formData.last_name}
-            onChange={handleChange}
-            disabled={!isEditing || loading}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            disabled={!isEditing || loading}
-          />
-        </div>
-      </div>
+      <PersonalInfoFields
+        formData={formData}
+        onChange={handleChange}
+        disabled={!isEditing || loading}
+      />
     </form>
   );
 }
