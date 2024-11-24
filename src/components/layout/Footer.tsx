@@ -7,7 +7,7 @@ export function Footer() {
         <div className="flex flex-col items-center space-y-2">
           <div className="flex items-center space-x-4 text-sm text-gray-600">
             <Link to="/about" className="hover:text-gray-900 transition-colors">
-              About PodWave Studio Haven
+              About
             </Link>
             <span>•</span>
             <Link to="/knowledge-base" className="hover:text-gray-900 transition-colors">
