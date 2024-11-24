@@ -7,6 +7,7 @@ import { PodcastGrid } from "@/components/podcast/PodcastGrid";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useState } from "react";
 import { PublisherContactInfo } from "@/components/publisher/PublisherContactInfo";
+import { PublisherContactLinks } from "@/components/publisher/PublisherContactLinks";
 import { supabase } from "@/integrations/supabase/client";
 
 const PublisherDetails = () => {
@@ -133,24 +134,25 @@ const PublisherDetails = () => {
           </div>
         </div>
 
-        <div className="mb-8">
+        <div className="mb-8 space-y-6">
           <PublisherContactInfo
             email={publisher.email}
             website={publisher.website}
-              getIconForPlatform={(platform) => {
-                const iconMap: Record<string, any> = {
-                  website: 'Globe',
-                  email: 'Mail',
-                  facebook: 'Facebook',
-                  twitter: 'Twitter',
-                  instagram: 'Instagram',
-                  linkedin: 'Linkedin',
-                  youtube: 'Youtube',
-                  github: 'Github',
-                };
-                return iconMap[platform] || 'Link';
-              }}
+            getIconForPlatform={(platform) => {
+              const iconMap: Record<string, any> = {
+                website: 'Globe',
+                email: 'Mail',
+                facebook: 'Facebook',
+                twitter: 'Twitter',
+                instagram: 'Instagram',
+                linkedin: 'Linkedin',
+                youtube: 'Youtube',
+                github: 'Github',
+              };
+              return iconMap[platform] || 'Link';
+            }}
           />
+          <PublisherContactLinks contactLinks={publisher.contact_links} />
         </div>
 
         <div className="mb-4">
