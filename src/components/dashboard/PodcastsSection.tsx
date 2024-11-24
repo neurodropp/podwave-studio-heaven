@@ -12,26 +12,26 @@ export const PodcastsSection = () => {
   const { data: podcasts = [], isLoading } = useQuery({
     queryKey: ['podcasts'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // First, fetch podcasts with their episodes
+      const { data: podcastsData, error: podcastsError } = await supabase
         .from('podcasts')
         .select(`
           *,
-          episodes (count),
-          episodes (
-            duration,
-            type
-          )
+          episodes (*)
         `);
       
-      if (error) throw error;
+      if (podcastsError) throw podcastsError;
 
-      return data?.map(podcast => ({
-        ...podcast,
-        episodeCount: podcast.episodes.length,
-        totalListens: 0, // These would come from analytics table
-        totalDownloads: 0, // These would come from analytics table
-        totalListeningTime: podcast.episodes.reduce((acc: number, episode: any) => 
-          acc + (episode.duration || 0), 0)
+      return podcastsData?.map(podcast => ({
+        id: podcast.id,
+        title: podcast.title,
+        description: podcast.description,
+        coverImage: podcast.cover_image_url || '/placeholder.svg',
+        episodeCount: podcast.episodes?.length || 0,
+        totalListens: 0,
+        totalDownloads: 0,
+        totalListeningTime: podcast.episodes?.reduce((acc: number, episode: any) => 
+          acc + (episode.duration || 0), 0) || 0
       })) || [];
     }
   });

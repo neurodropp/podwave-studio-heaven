@@ -26,19 +26,22 @@ export const EpisodesSection = () => {
       if (error) throw error;
 
       return data?.map(episode => ({
-        ...episode,
+        id: episode.id,
+        title: episode.title,
+        episodeNumber: episode.episode_number,
+        duration: episode.duration,
+        listens: 0,
+        downloads: 0,
+        listeningTime: episode.duration,
+        publishDate: episode.publish_date,
         podcastTitle: episode.podcasts.title,
-        coverImage: episode.podcasts.cover_image_url,
-        listens: 0, // These would come from analytics table
-        downloads: 0, // These would come from analytics table
-        listeningTime: episode.duration || 0
+        coverImage: episode.podcasts.cover_image_url
       })) || [];
     }
   });
 
   const filteredEpisodes = episodes.filter(episode =>
-    episode.title.toLowerCase().includes(episodeSearch.toLowerCase()) ||
-    episode.description.toLowerCase().includes(episodeSearch.toLowerCase())
+    episode.title.toLowerCase().includes(episodeSearch.toLowerCase())
   );
 
   if (isLoading) {

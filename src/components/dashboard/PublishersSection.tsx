@@ -1,19 +1,10 @@
-import { Input } from "@/components/ui/input";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-interface Publisher {
-  id: string;
-  name: string;
-  description: string;
-  website: string;
-}
-
 export const PublishersSection = () => {
   const navigate = useNavigate();
-  const [publisherSearch, setPublisherSearch] = useState("");
 
   const { data: publishers = [], isLoading } = useQuery({
     queryKey: ['publishers'],
@@ -27,49 +18,36 @@ export const PublishersSection = () => {
     }
   });
 
-  const filteredPublishers = publishers.filter(publisher =>
-    publisher.name.toLowerCase().includes(publisherSearch.toLowerCase()) ||
-    publisher.description.toLowerCase().includes(publisherSearch.toLowerCase())
-  );
-
   if (isLoading) {
     return <div>Loading publishers...</div>;
   }
 
   return (
-    <section>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-semibold">Publishers</h2>
-      </div>
-      <div className="mb-4">
-        <Input
-          placeholder="Search publishers..."
-          value={publisherSearch}
-          onChange={(e) => setPublisherSearch(e.target.value)}
-          className="max-w-sm"
-        />
-      </div>
+    <section className="mb-8">
+      <h2 className="text-2xl font-semibold mb-4">Publishers</h2>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredPublishers.map((publisher) => (
-          <div
+        {publishers.map((publisher) => (
+          <Card
             key={publisher.id}
-            className="p-6 border rounded-lg cursor-pointer hover:shadow-lg transition-all"
+            className="cursor-pointer hover:shadow-lg transition-shadow"
             onClick={() => navigate(`/publisher/${publisher.id}`)}
           >
-            <h3 className="text-xl font-semibold mb-2">{publisher.name}</h3>
-            <p className="text-gray-500 mb-4">{publisher.description}</p>
-            {publisher.website && (
-              <a 
-                href={publisher.website}
-                className="text-blue-500 hover:underline"
-                onClick={(e) => e.stopPropagation()}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {publisher.website}
-              </a>
-            )}
-          </div>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                {publisher.logo_url && (
+                  <img
+                    src={publisher.logo_url}
+                    alt={publisher.name}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                )}
+                <div>
+                  <h3 className="font-semibold">{publisher.name}</h3>
+                  <p className="text-sm text-gray-500">{publisher.description}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
     </section>
