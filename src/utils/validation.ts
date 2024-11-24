@@ -36,37 +36,45 @@ export const validateSignupForm = (formData: {
 export const checkUsernameAvailability = async (username: string): Promise<boolean> => {
   if (!username) return false;
   
-  // Check in profiles table
-  const { data: profileData, error: profileError } = await supabase
-    .from('profiles')
-    .select('username')
-    .eq('username', username)
-    .maybeSingle();
+  try {
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select('username')
+      .eq('username', username)
+      .maybeSingle();
 
-  if (profileError) {
-    console.error('Error checking username in profiles:', profileError);
+    if (profileError) {
+      console.error('Error checking username in profiles:', profileError);
+      return false;
+    }
+
+    // If username exists in profiles, it's taken
+    return !profileData;
+  } catch (error) {
+    console.error('Error checking username availability:', error);
     return false;
   }
-
-  // If username exists in profiles, it's taken
-  return !profileData;
 };
 
 export const checkEmailAvailability = async (email: string): Promise<boolean> => {
   if (!email) return false;
   
-  // Check in profiles table
-  const { data: profileData, error: profileError } = await supabase
-    .from('profiles')
-    .select('email')
-    .eq('email', email)
-    .maybeSingle();
+  try {
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select('email')
+      .eq('email', email)
+      .maybeSingle();
 
-  if (profileError) {
-    console.error('Error checking email in profiles:', profileError);
+    if (profileError) {
+      console.error('Error checking email in profiles:', profileError);
+      return false;
+    }
+
+    // If email exists in profiles, it's taken
+    return !profileData;
+  } catch (error) {
+    console.error('Error checking email availability:', error);
     return false;
   }
-
-  // If email exists in profiles, it's taken
-  return !profileData;
 };
