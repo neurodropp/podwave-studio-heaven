@@ -12,7 +12,6 @@ export const PodcastsSection = () => {
   const { data: podcasts = [], isLoading } = useQuery({
     queryKey: ['podcasts'],
     queryFn: async () => {
-      // First, fetch podcasts with their episodes
       const { data: podcastsData, error: podcastsError } = await supabase
         .from('podcasts')
         .select(`
@@ -28,8 +27,8 @@ export const PodcastsSection = () => {
         description: podcast.description,
         coverImage: podcast.cover_image_url || '/placeholder.svg',
         episodeCount: podcast.episodes?.length || 0,
-        totalListens: 0,
-        totalDownloads: 0,
+        totalListens: 0, // Initialize with default value
+        totalDownloads: 0, // Initialize with default value
         totalListeningTime: podcast.episodes?.reduce((acc: number, episode: any) => 
           acc + (episode.duration || 0), 0) || 0
       })) || [];

@@ -38,11 +38,11 @@ export const PodcastGrid = ({ podcasts, onPodcastClick }: PodcastGridProps) => {
             <p className="mb-4 text-sm text-gray-500">{podcast.description}</p>
             <div className="grid grid-cols-2 gap-4 text-sm text-gray-600">
               <div className="flex flex-col">
-                <span className="font-semibold">{podcast.totalListens.toLocaleString()}</span>
+                <span className="font-semibold">{(podcast.totalListens || 0).toLocaleString()}</span>
                 <span className="text-xs text-gray-500">Views</span>
               </div>
               <div className="flex flex-col">
-                <span className="font-semibold">{podcast.totalDownloads.toLocaleString()}</span>
+                <span className="font-semibold">{(podcast.totalDownloads || 0).toLocaleString()}</span>
                 <span className="text-xs text-gray-500">Downloads</span>
               </div>
               <div className="flex flex-col">
@@ -50,7 +50,7 @@ export const PodcastGrid = ({ podcasts, onPodcastClick }: PodcastGridProps) => {
                 <span className="text-xs text-gray-500">Episodes</span>
               </div>
               <div className="flex flex-col">
-                <span className="font-semibold">{formatListeningTime(podcast.totalListeningTime)}</span>
+                <span className="font-semibold">{formatListeningTime(podcast.totalListeningTime || 0)}</span>
                 <span className="text-xs text-gray-500">Listening Time</span>
               </div>
             </div>
