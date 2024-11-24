@@ -1,22 +1,14 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Edit, Trash2 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useToast } from "@/hooks/use-toast";
-import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
-import { DateRange } from "react-day-picker";
-import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastStats } from "@/components/podcast/PodcastStats";
 import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
 
-// Split into smaller components to reduce file size
 const PodcastDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -208,38 +200,3 @@ const PodcastDetails = () => {
 };
 
 export default PodcastDetails;
-
-// New component files:
-<lov-write file_path="src/components/podcast/PodcastHeader.tsx">
-import { Button } from "@/components/ui/button";
-import { Edit, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-
-interface PodcastHeaderProps {
-  title: string;
-  id: string;
-  onDelete: () => void;
-}
-
-export const PodcastHeader = ({ title, id, onDelete }: PodcastHeaderProps) => {
-  const navigate = useNavigate();
-
-  return (
-    <div className="flex justify-between items-center mb-6">
-      <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
-      <div className="flex gap-4">
-        <Button onClick={() => navigate(`/edit-podcast/${id}`)}>
-          <Edit className="mr-2 h-4 w-4" />
-          Edit Podcast
-        </Button>
-        <Button
-          variant="destructive"
-          onClick={onDelete}
-        >
-          <Trash2 className="mr-2 h-4 w-4" />
-          Delete Podcast
-        </Button>
-      </div>
-    </div>
-  );
-};
