@@ -12,8 +12,10 @@ export const PodcastHeader = ({ title, id, onDelete }: PodcastHeaderProps) => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col gap-2 mb-6">
-      <span className="text-sm font-medium text-gray-500">Podcast</span>
+    <div className="flex flex-col gap-1 mb-6">
+      <div className="flex items-center">
+        <span className="text-sm font-medium text-gray-500">Podcast</span>
+      </div>
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-2">
           <Button
