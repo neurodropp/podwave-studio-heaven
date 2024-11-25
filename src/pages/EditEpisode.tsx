@@ -22,7 +22,7 @@ const formSchema = z.object({
   explicit: z.enum(["true", "false"]).default("false"),
   audioUrl: z.string().min(1, "Audio file is required"),
   imageUrl: z.string().optional(),
-  publishDate: z.date(),
+  publishDate: z.string(), // Changed from z.date() to z.string()
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -68,7 +68,7 @@ const EditEpisode = () => {
       explicit: "false",
       audioUrl: "",
       imageUrl: "",
-      publishDate: new Date(),
+      publishDate: new Date().toISOString(), // Changed to string format
     },
   });
 
