@@ -18,6 +18,7 @@ export type Database = {
           episode_number: number
           explicit: boolean | null
           id: string
+          image_url: string | null
           podcast_id: string
           publish_date: string
           season_number: number | null
@@ -33,6 +34,7 @@ export type Database = {
           episode_number: number
           explicit?: boolean | null
           id?: string
+          image_url?: string | null
           podcast_id: string
           publish_date: string
           season_number?: number | null
@@ -48,6 +50,7 @@ export type Database = {
           episode_number?: number
           explicit?: boolean | null
           id?: string
+          image_url?: string | null
           podcast_id?: string
           publish_date?: string
           season_number?: number | null
