@@ -28,7 +28,7 @@ export const episodeSchema = z.object({
   season: z.coerce.number().min(1, "Season number must be at least 1"),
   type: z.enum(["full", "trailer", "bonus"]),
   explicit: z.string(),
-  keywords: z.string(),
+  keywords: z.string().optional(),
   audioFile: z.any(),
   duration: z.number().optional(),
   fileSize: z.number().optional(),

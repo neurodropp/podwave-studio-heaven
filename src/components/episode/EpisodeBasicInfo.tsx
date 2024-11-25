@@ -110,33 +110,47 @@ export function EpisodeBasicInfo({ form }: EpisodeBasicInfoProps) {
         )}
       />
 
-      <FormField
-        control={form.control}
-        name="episodeNumber"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Episode Number</FormLabel>
-            <FormControl>
-              <Input type="number" min="1" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <div className="grid grid-cols-2 gap-4">
+        <FormField
+          control={form.control}
+          name="episodeNumber"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Episode Number</FormLabel>
+              <FormControl>
+                <Input 
+                  type="number" 
+                  min="1" 
+                  step="1"
+                  onChange={e => field.onChange(parseInt(e.target.value))}
+                  value={field.value}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-      <FormField
-        control={form.control}
-        name="season"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Season Number</FormLabel>
-            <FormControl>
-              <Input type="number" min="1" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+        <FormField
+          control={form.control}
+          name="season"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Season Number</FormLabel>
+              <FormControl>
+                <Input 
+                  type="number" 
+                  min="1" 
+                  step="1"
+                  onChange={e => field.onChange(parseInt(e.target.value))}
+                  value={field.value}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
     </div>
   );
 }

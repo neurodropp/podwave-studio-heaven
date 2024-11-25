@@ -82,34 +82,6 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
           </FormItem>
         )}
       />
-
-      <FormField
-        control={form.control}
-        name="duration"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Duration (in seconds)</FormLabel>
-            <FormControl>
-              <Input type="number" readOnly {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={form.control}
-        name="fileSize"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>File Size (in bytes)</FormLabel>
-            <FormControl>
-              <Input type="number" readOnly {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
     </div>
   );
 }
