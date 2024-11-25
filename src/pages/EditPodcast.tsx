@@ -1,16 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
 import { useToast } from "@/components/ui/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { PodcastBasicInfo } from "@/components/podcast/PodcastBasicInfo";
-import { PodcastMetadata } from "@/components/podcast/PodcastMetadata";
-import { PodcastCoverArt } from "@/components/podcast/PodcastCoverArt";
 import { podcastSchema, type PodcastFormValues } from "@/types/podcast";
 import { supabase } from "@/integrations/supabase/client";
+import { EditPodcastForm } from "@/components/podcast/EditPodcastForm";
 
 const EditPodcast = () => {
   const { id } = useParams();
@@ -40,12 +37,12 @@ const EditPodcast = () => {
       return {
         ...data,
         explicit: data.explicit ? 'true' : 'false',
-        coverImage: data.cover_image_url,
+        coverImageUrl: data.cover_image_url,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
       };
     },
-    enabled: isValidUUID, // Only run query if ID is valid UUID
+    enabled: isValidUUID,
   });
 
   const updatePodcastMutation = useMutation({
@@ -65,7 +62,7 @@ const EditPodcast = () => {
           explicit: values.explicit === 'true',
           copyright: values.copyright,
           website: values.website,
-          cover_image_url: values.coverImage,
+          cover_image_url: values.coverImageUrl,
         })
         .eq('id', id)
         .select()
@@ -164,55 +161,12 @@ const EditPodcast = () => {
           </p>
         </div>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Basic Information</h2>
-                <p className="text-sm text-gray-500">
-                  These details will be visible to your listeners
-                </p>
-              </div>
-              <PodcastBasicInfo form={form} />
-            </div>
-
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Additional Information</h2>
-                <p className="text-sm text-gray-500">
-                  Add metadata to help listeners find your podcast
-                </p>
-              </div>
-              <PodcastMetadata form={form} />
-            </div>
-
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Cover Art</h2>
-                <p className="text-sm text-gray-500">
-                  Upload artwork for your podcast
-                </p>
-              </div>
-              <PodcastCoverArt form={form} />
-            </div>
-
-            <div className="flex justify-end gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate(`/podcast/${id}`)}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit"
-                disabled={updatePodcastMutation.isPending}
-              >
-                {updatePodcastMutation.isPending ? "Saving..." : "Save Changes"}
-              </Button>
-            </div>
-          </form>
-        </Form>
+        <EditPodcastForm
+          form={form}
+          onSubmit={onSubmit}
+          isSubmitting={updatePodcastMutation.isPending}
+          podcastId={id || ''}
+        />
       </div>
     </div>
   );

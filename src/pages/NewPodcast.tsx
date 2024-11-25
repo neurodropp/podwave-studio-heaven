@@ -54,7 +54,7 @@ const NewPodcast = () => {
           explicit: values.explicit === 'true',
           copyright: values.copyright,
           website: values.website,
-          cover_image_url: values.coverImage,
+          cover_image_url: values.coverImageUrl, // Updated field name
         })
         .select()
         .single();

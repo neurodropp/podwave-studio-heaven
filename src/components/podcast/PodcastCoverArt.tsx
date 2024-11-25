@@ -32,7 +32,7 @@ export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
         .from('podcast-covers')
         .getPublicUrl(fileName);
 
-      form.setValue('coverImageUrl', publicUrl);
+      form.setValue('coverImageUrl', publicUrl); // Updated field name
       
       return publicUrl;
     } catch (error) {
