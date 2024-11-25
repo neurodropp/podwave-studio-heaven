@@ -18,7 +18,6 @@ import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { Globe, Mail, Facebook, Twitter, Instagram, Linkedin, Youtube, Github, Plus } from "lucide-react";
 import { ContactLink } from "@/types/podcast";
-import { useNavigate, useParams } from "react-router-dom";
 
 type AddContactDialogProps = {
   onAddContact: (contact: ContactLink) => void;
@@ -30,8 +29,6 @@ export function AddContactDialog({ onAddContact, editingContact, onClose }: AddC
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [type, setType] = useState<ContactLink["type"]>("website");
-  const { id } = useParams();
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (editingContact) {
@@ -52,11 +49,6 @@ export function AddContactDialog({ onAddContact, editingContact, onClose }: AddC
     setType("website");
     setOpen(false);
     onClose?.();
-    
-    // Navigate back to the publisher edit page
-    if (id) {
-      navigate(`/publisher/${id}/edit`);
-    }
   };
 
   const handleClose = () => {
