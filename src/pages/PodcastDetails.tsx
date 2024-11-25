@@ -11,6 +11,7 @@ import { PodcastStats } from "@/components/podcast/PodcastStats";
 import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
 import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { Platform } from "@/types/podcast";
+import { Json } from "@/integrations/supabase/types";
 
 // UUID validation regex
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -56,8 +57,18 @@ const PodcastDetails = () => {
         publishDate: episode.publish_date
       })) || [];
 
-      // Ensure platforms is an array of Platform objects
-      const platforms = Array.isArray(data.platforms) ? data.platforms as Platform[] : [];
+      // Transform platforms data to match Platform interface
+      const platforms: Platform[] = Array.isArray(data.platforms) 
+        ? (data.platforms as Json[]).map(platform => {
+            if (typeof platform === 'object' && platform !== null) {
+              return {
+                name: String(platform.name || ''),
+                icon: String(platform.icon || '')
+              };
+            }
+            return { name: '', icon: '' };
+          }).filter(p => p.name && p.icon)
+        : [];
 
       return {
         id: data.id,
