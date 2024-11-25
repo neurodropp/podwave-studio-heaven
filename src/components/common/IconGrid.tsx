@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Apple, Spotify, Headphones, Radio, Music } from "lucide-react";
+import { Apple, Music2, Headphones, Radio, Music } from "lucide-react";
 
 interface IconGridProps {
   items: any[];
@@ -9,9 +9,9 @@ interface IconGridProps {
   onItemClick: (id: string) => void;
 }
 
-const iconMap: { [key: string]: React.ComponentType } = {
+const iconMap: { [key: string]: typeof Music } = {
   'apple': Apple,
-  'spotify': Spotify,
+  'spotify': Music2,
   'google': Headphones,
   'other': Radio,
   'default': Music

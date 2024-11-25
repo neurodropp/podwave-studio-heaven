@@ -58,16 +58,11 @@ const PodcastDetails = () => {
       })) || [];
 
       // Transform platforms data to match Platform interface
-      const platforms: Platform[] = Array.isArray(data.platforms) 
-        ? (data.platforms as Json[]).map(platform => {
-            if (typeof platform === 'object' && platform !== null) {
-              return {
-                name: String(platform.name || ''),
-                icon: String(platform.icon || '')
-              };
-            }
-            return { name: '', icon: '' };
-          }).filter(p => p.name && p.icon)
+      const platforms = Array.isArray(data.platforms) 
+        ? data.platforms.map((platform: any) => ({
+            name: String(platform.name || ''),
+            icon: String(platform.icon || 'default')
+          })).filter(p => p.name && p.icon)
         : [];
 
       return {
