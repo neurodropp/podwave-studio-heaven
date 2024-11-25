@@ -22,6 +22,7 @@ import NewPublisher from "./pages/NewPublisher";
 import UserAccount from "./pages/UserAccount";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import Wizard from "./pages/Wizard";
+import PublishGuide from "./pages/PublishGuide";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
@@ -147,6 +148,7 @@ const App = () => {
               <Route path="/recover-credentials" element={<RecoverCredentials />} />
               <Route path="/about" element={<About />} />
               <Route path="/wizard" element={<Wizard />} />
+              <Route path="/publish-guide" element={<PublishGuide />} />
               
               {/* Protected Routes */}
               <Route path="/dashboard" element={<Index />} />
