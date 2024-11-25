@@ -27,7 +27,6 @@ const NewPodcast = () => {
 
   const createPodcastMutation = useMutation({
     mutationFn: async (values: PodcastFormValues) => {
-      // First, get the current user's publishers
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('Not authenticated');
 
@@ -44,6 +43,8 @@ const NewPodcast = () => {
           copyright: values.copyright,
           website: values.website,
           cover_image_url: values.coverImageUrl,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
         })
         .select()
         .single();

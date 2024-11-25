@@ -37,6 +37,7 @@ const EditPodcast = () => {
       return {
         ...data,
         explicit: data.explicit ? 'true' : 'false',
+        publisherId: data.publisher_id,
         coverImageUrl: data.cover_image_url,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
@@ -54,6 +55,7 @@ const EditPodcast = () => {
       const { data, error } = await supabase
         .from('podcasts')
         .update({
+          publisher_id: values.publisherId,
           title: values.title,
           description: values.description,
           author: values.author,
@@ -63,6 +65,7 @@ const EditPodcast = () => {
           copyright: values.copyright,
           website: values.website,
           cover_image_url: values.coverImageUrl,
+          updated_at: new Date().toISOString(),
         })
         .eq('id', id)
         .select()
