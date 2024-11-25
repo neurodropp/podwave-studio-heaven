@@ -10,6 +10,7 @@ import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastStats } from "@/components/podcast/PodcastStats";
 import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
 import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
+import { Platform } from "@/types/podcast";
 
 // UUID validation regex
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,6 +56,9 @@ const PodcastDetails = () => {
         publishDate: episode.publish_date
       })) || [];
 
+      // Ensure platforms is an array of Platform objects
+      const platforms = Array.isArray(data.platforms) ? data.platforms as Platform[] : [];
+
       return {
         id: data.id,
         title: data.title,
@@ -65,7 +69,7 @@ const PodcastDetails = () => {
         totalListeningTime: data.episodes?.reduce((acc: number, episode: any) => 
           acc + (episode.duration || 0), 0) || 0,
         episodes,
-        platforms: data.platforms || [],
+        platforms,
         analytics: {
           views: [
             { date: "2024-01", value: 0 },
@@ -85,7 +89,7 @@ const PodcastDetails = () => {
         },
       };
     },
-    enabled: !!id, // Only run query if ID exists
+    enabled: !!id,
   });
 
   const handleDelete = async () => {

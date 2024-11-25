@@ -67,6 +67,12 @@ export const publisherSchema = z.object({
   contactLinks: z.array(contactLinkSchema).optional(),
 });
 
+// Platform type definition
+export interface Platform {
+  name: string;
+  icon: string;
+}
+
 export type PodcastFormValues = z.infer<typeof podcastSchema>;
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 export type AnalyticsValues = z.infer<typeof analyticsSchema>;
@@ -91,5 +97,3 @@ export interface PodcastWithEpisodesAndAnalytics extends Podcast {
   episodes?: EpisodeWithAnalytics[];
   analytics?: Analytics[];
 }
-
-
