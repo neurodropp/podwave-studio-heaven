@@ -77,7 +77,6 @@ const EditPublisher = () => {
         title: "Success",
         description: "Publisher details updated successfully!",
       });
-      navigate(`/publisher/${id}`);
     },
     onError: (error) => {
       toast({
@@ -100,26 +99,44 @@ const EditPublisher = () => {
 
   const handleAddContact = (contact: ContactLink) => {
     const currentLinks = form.getValues("contactLinks") || [];
-    form.setValue("contactLinks", [...currentLinks, contact]);
+    const updatedLinks = [...currentLinks, contact];
+    form.setValue("contactLinks", updatedLinks);
+    
+    // Update the publisher immediately when adding a contact
+    const currentValues = form.getValues();
+    updatePublisherMutation.mutate({
+      ...currentValues,
+      contactLinks: updatedLinks
+    });
   };
 
   const handleEditContact = (contact: ContactLink) => {
     setEditingContact(contact.id);
     const currentLinks = form.getValues("contactLinks") || [];
-    form.setValue(
-      "contactLinks",
-      currentLinks.map((link) =>
-        link.id === contact.id ? { ...contact } : link
-      )
+    const updatedLinks = currentLinks.map((link) =>
+      link.id === contact.id ? { ...contact } : link
     );
+    form.setValue("contactLinks", updatedLinks);
+    
+    // Update the publisher immediately when editing a contact
+    const currentValues = form.getValues();
+    updatePublisherMutation.mutate({
+      ...currentValues,
+      contactLinks: updatedLinks
+    });
   };
 
   const handleRemoveContact = (contactId: string) => {
     const currentLinks = form.getValues("contactLinks") || [];
-    form.setValue(
-      "contactLinks",
-      currentLinks.filter((link) => link.id !== contactId)
-    );
+    const updatedLinks = currentLinks.filter((link) => link.id !== contactId);
+    form.setValue("contactLinks", updatedLinks);
+    
+    // Update the publisher immediately when removing a contact
+    const currentValues = form.getValues();
+    updatePublisherMutation.mutate({
+      ...currentValues,
+      contactLinks: updatedLinks
+    });
   };
 
   if (isLoading) {
