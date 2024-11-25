@@ -11,6 +11,8 @@ import { PublisherContactLinks } from "@/components/publisher/PublisherContactLi
 import { supabase } from "@/integrations/supabase/client";
 import { ContactLink } from "@/types/podcast";
 
+const DEFAULT_IMAGE = "/placeholder.svg";
+
 const PublisherDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -24,7 +26,7 @@ const PublisherDetails = () => {
       
       const { data, error } = await supabase
         .from('publishers')
-        .select('*')
+        .select('*, contact_links')  // Added contact_links to the selection
         .eq('id', id)
         .single();
       
@@ -126,12 +128,12 @@ const PublisherDetails = () => {
         <div className="mb-8 flex items-start gap-6">
           <div className="h-32 w-32 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
             <img
-              src={publisher.profile_image_url || FALLBACK_IMAGE}
+              src={publisher.profile_image_url || DEFAULT_IMAGE}
               alt={publisher.name}
               className="h-full w-full object-cover"
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
-                target.src = FALLBACK_IMAGE;
+                target.src = DEFAULT_IMAGE;
               }}
             />
           </div>
