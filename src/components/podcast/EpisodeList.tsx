@@ -118,7 +118,7 @@ export const EpisodeList = ({ episodes = [], podcastId, sortField, sortDirection
             onClick={() => handleEpisodeClick(episode.id)}
           >
             <TableCell className="hidden xl:table-cell">#{episode.episodeNumber}</TableCell>
-            <TableCell>{episode.title}</TableCell>
+            <TableCell className="text-blue-600 hover:text-blue-800">{episode.title}</TableCell>
             <TableCell>{new Date(episode.publishDate).toLocaleDateString()}</TableCell>
             <TableCell className="hidden xl:table-cell">{formatListeningTime(episode.duration)}</TableCell>
             <TableCell>{episode.listens.toLocaleString()}</TableCell>
