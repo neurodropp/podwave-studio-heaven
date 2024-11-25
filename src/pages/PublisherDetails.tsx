@@ -11,8 +11,6 @@ import { PublisherContactLinks } from "@/components/publisher/PublisherContactLi
 import { supabase } from "@/integrations/supabase/client";
 import { ContactLink } from "@/types/podcast";
 
-const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b";
-
 const PublisherDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -158,7 +156,7 @@ const PublisherDetails = () => {
           </div>
         </div>
 
-        <div className="mb-8 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <PublisherContactInfo
             email={publisher.email}
             website={publisher.website}
