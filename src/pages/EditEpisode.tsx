@@ -25,6 +25,8 @@ const formSchema = z.object({
   publishDate: z.date(),
 });
 
+type FormValues = z.infer<typeof formSchema>;
+
 const EditEpisode = () => {
   const { id, episodeId } = useParams();
   const navigate = useNavigate();
@@ -55,7 +57,7 @@ const EditEpisode = () => {
     enabled: !!episodeId && isValidEpisodeId,
   });
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
@@ -130,11 +132,11 @@ const EditEpisode = () => {
           <form className="space-y-8">
             <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
               <div className="space-y-8">
-                <EpisodeBasicInfo />
-                <EpisodeMetadata />
+                <EpisodeBasicInfo form={form} />
+                <EpisodeMetadata form={form} />
               </div>
               <div>
-                <EpisodeMediaUpload />
+                <EpisodeMediaUpload form={form} />
               </div>
             </div>
           </form>
