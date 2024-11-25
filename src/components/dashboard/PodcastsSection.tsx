@@ -5,11 +5,15 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
+import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const PodcastsSection = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [podcastSearch, setPodcastSearch] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
 
   const { data: podcasts = [], isLoading } = useQuery({
     queryKey: ['podcasts'],
@@ -64,14 +68,27 @@ export const PodcastsSection = () => {
     <section>
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-semibold">Podcasts</h2>
-      </div>
-      <div className="mb-4">
-        <Input
-          placeholder="Search podcasts..."
-          value={podcastSearch}
-          onChange={(e) => setPodcastSearch(e.target.value)}
-          className="max-w-sm"
-        />
+        <div className="flex items-center gap-2">
+          <div className={cn(
+            "transition-all duration-200 overflow-hidden",
+            showSearch ? "w-64" : "w-0"
+          )}>
+            <Input
+              placeholder="Search podcasts..."
+              value={podcastSearch}
+              onChange={(e) => setPodcastSearch(e.target.value)}
+              className="w-full"
+            />
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowSearch(!showSearch)}
+            className="shrink-0"
+          >
+            <Search className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
       <PodcastGrid 
         podcasts={filteredPodcasts}
