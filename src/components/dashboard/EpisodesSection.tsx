@@ -55,27 +55,29 @@ export const EpisodesSection = () => {
   return (
     <section>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-semibold">Episodes</h2>
-        <div className="flex items-center gap-2">
-          <div className={cn(
-            "transition-all duration-200 overflow-hidden",
-            showSearch ? "w-64" : "w-0"
-          )}>
-            <Input
-              placeholder="Search episodes..."
-              value={episodeSearch}
-              onChange={(e) => setEpisodeSearch(e.target.value)}
-              className="w-full"
-            />
+        <div className="flex items-center gap-4">
+          <h2 className="text-2xl font-semibold">Episodes</h2>
+          <div className="flex items-center gap-2">
+            <div className={cn(
+              "transition-all duration-200 overflow-hidden",
+              showSearch ? "w-64" : "w-0"
+            )}>
+              <Input
+                placeholder="Search episodes..."
+                value={episodeSearch}
+                onChange={(e) => setEpisodeSearch(e.target.value)}
+                className="w-full"
+              />
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowSearch(!showSearch)}
+              className="shrink-0"
+            >
+              <Search className="h-4 w-4" />
+            </Button>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setShowSearch(!showSearch)}
-            className="shrink-0"
-          >
-            <Search className="h-4 w-4" />
-          </Button>
         </div>
       </div>
       <EpisodeList
