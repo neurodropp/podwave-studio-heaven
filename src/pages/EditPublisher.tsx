@@ -40,10 +40,14 @@ const EditPublisher = () => {
         throw error;
       }
 
+      // Transform the data to match our expected types
       return {
         ...data,
         profileImage: data.profile_image_url,
-        contactLinks: Array.isArray(data.contact_links) ? data.contact_links : []
+        // Ensure contactLinks is properly typed and transformed
+        contactLinks: Array.isArray(data.contact_links) 
+          ? (data.contact_links as ContactLink[])
+          : []
       };
     },
   });
