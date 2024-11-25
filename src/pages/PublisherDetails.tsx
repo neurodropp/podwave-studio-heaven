@@ -22,6 +22,8 @@ const PublisherDetails = () => {
   const { data: publisher, isLoading: isLoadingPublisher } = useQuery({
     queryKey: ["publisher", id],
     queryFn: async () => {
+      if (!id) throw new Error('Publisher ID is required');
+      
       const { data, error } = await supabase
         .from('publishers')
         .select('*')
@@ -31,11 +33,14 @@ const PublisherDetails = () => {
       if (error) throw error;
       return data;
     },
+    enabled: !!id
   });
 
   const { data: podcasts, isLoading: isLoadingPodcasts } = useQuery({
     queryKey: ["publisher-podcasts", id],
     queryFn: async () => {
+      if (!id) throw new Error('Publisher ID is required');
+      
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
@@ -60,6 +65,7 @@ const PublisherDetails = () => {
         totalListeningTime: 0,
       }));
     },
+    enabled: !!id
   });
 
   const handleDelete = async () => {
