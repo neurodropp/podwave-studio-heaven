@@ -16,14 +16,14 @@ interface Episode {
 }
 
 interface EpisodeListProps {
-  episodes: Episode[];
+  episodes?: Episode[];
   podcastId: string;
   sortField: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime';
   sortDirection: 'asc' | 'desc';
   onSort: (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => void;
 }
 
-export const EpisodeList = ({ episodes, podcastId, sortField, sortDirection, onSort }: EpisodeListProps) => {
+export const EpisodeList = ({ episodes = [], podcastId, sortField, sortDirection, onSort }: EpisodeListProps) => {
   const navigate = useNavigate();
 
   const sortedEpisodes = [...episodes].sort((a, b) => {

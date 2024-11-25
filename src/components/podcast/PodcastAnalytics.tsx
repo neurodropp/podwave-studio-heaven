@@ -5,7 +5,7 @@ import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChar
 
 interface PodcastAnalyticsProps {
   podcast: {
-    analytics: {
+    analytics?: {
       views: Array<{ date: string; value: number }>;
       downloads: Array<{ date: string; value: number }>;
       listeningTime: Array<{ date: string; value: number }>;
@@ -17,6 +17,15 @@ export const PodcastAnalytics = ({ podcast }: PodcastAnalyticsProps) => {
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
   const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+
+  // Default empty analytics if none exist
+  const defaultAnalytics = {
+    views: [],
+    downloads: [],
+    listeningTime: []
+  };
+
+  const analytics = podcast.analytics || defaultAnalytics;
 
   return (
     <div className="mt-8 space-y-4">
@@ -47,7 +56,7 @@ export const PodcastAnalytics = ({ podcast }: PodcastAnalyticsProps) => {
         setTimeRange={setTimeRange}
         dateRange={dateRange}
         setDateRange={setDateRange}
-        data={podcast.analytics[selectedMetric]}
+        data={analytics[selectedMetric]}
       />
     </div>
   );
