@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { PodcastBasicInfo } from "@/components/podcast/PodcastBasicInfo";
 import { PodcastMetadata } from "@/components/podcast/PodcastMetadata";
 import { PodcastCoverArt } from "@/components/podcast/PodcastCoverArt";
+import { PublisherSelect } from "@/components/podcast/PublisherSelect";
 import { podcastSchema, type PodcastFormValues } from "@/types/podcast";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation } from "@tanstack/react-query";
@@ -30,22 +31,10 @@ const NewPodcast = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('Not authenticated');
 
-      const { data: userPublishers } = await supabase
-        .from('publishers')
-        .select('id')
-        .eq('user_id', session.user.id);
-
-      if (!userPublishers?.length) {
-        throw new Error('No publisher found. Please create a publisher first.');
-      }
-
-      // Use the first publisher (we can enhance this later to let users choose)
-      const publisherId = userPublishers[0].id;
-
       const { data, error } = await supabase
         .from('podcasts')
         .insert({
-          publisher_id: publisherId,
+          publisher_id: values.publisherId,
           title: values.title,
           description: values.description,
           author: values.author,
@@ -54,7 +43,7 @@ const NewPodcast = () => {
           explicit: values.explicit === 'true',
           copyright: values.copyright,
           website: values.website,
-          cover_image_url: values.coverImageUrl, // Updated field name
+          cover_image_url: values.coverImageUrl,
         })
         .select()
         .single();
@@ -110,7 +99,10 @@ const NewPodcast = () => {
                   These details will be visible to your listeners
                 </p>
               </div>
-              <PodcastBasicInfo form={form} />
+              <div className="space-y-6">
+                <PublisherSelect form={form} />
+                <PodcastBasicInfo form={form} />
+              </div>
             </div>
 
             <div className="rounded-lg border bg-card p-6">
