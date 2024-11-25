@@ -40,14 +40,10 @@ const EditPublisher = () => {
         throw error;
       }
 
-      const contactLinks = Array.isArray(data.contact_links) 
-        ? (data.contact_links as ContactLink[])
-        : [];
-
       return {
         ...data,
         profileImage: data.profile_image_url,
-        contactLinks
+        contactLinks: Array.isArray(data.contact_links) ? data.contact_links : []
       };
     },
   });
@@ -90,7 +86,15 @@ const EditPublisher = () => {
 
   const form = useForm<Publisher>({
     resolver: zodResolver(publisherSchema),
-    values: publisher
+    defaultValues: {
+      name: "",
+      description: "",
+      website: "",
+      email: "",
+      profileImage: "",
+      contactLinks: []
+    },
+    values: publisher // This will update form values when publisher data is loaded
   });
 
   const onSubmit = async (values: Publisher) => {
