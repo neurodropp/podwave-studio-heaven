@@ -13,19 +13,19 @@ export const PodcastHeader = ({ title, id, onDelete }: PodcastHeaderProps) => {
 
   return (
     <div className="flex flex-col gap-2 mb-6">
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => navigate("/dashboard")}
-          className="h-8 w-8"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <span className="text-sm font-medium text-gray-500">Podcast</span>
-      </div>
+      <span className="text-sm font-medium text-gray-500">Podcast</span>
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/dashboard")}
+            className="h-8 w-8"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+        </div>
         <div className="flex gap-4">
           <Button variant="outline">
             <Rss className="mr-2 h-4 w-4" />
