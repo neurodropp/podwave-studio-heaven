@@ -1,17 +1,16 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Edit, ArrowLeft, Trash2 } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
-import { formatListeningTime } from "@/lib/utils";
 import { useState } from "react";
-import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
-import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
-import { DateRange } from "react-day-picker";
-import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
-import { useToast } from "@/components/ui/use-toast";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
+import { useToast } from "@/components/ui/use-toast";
 import { EpisodeInformation } from "@/components/episode/EpisodeInformation";
+import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
+import { EpisodeStats } from "@/components/episode/EpisodeStats";
+import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
+import { DateRange } from "react-day-picker";
+import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 
 const EpisodeDetails = () => {
   const { id: podcastId, episodeId } = useParams();
@@ -25,6 +24,8 @@ const EpisodeDetails = () => {
   const { data: episode, isLoading, error } = useQuery({
     queryKey: ['episode', episodeId],
     queryFn: async () => {
+      if (!episodeId) throw new Error('Episode ID is required');
+      
       const { data, error } = await supabase
         .from('episodes')
         .select(`
@@ -64,7 +65,8 @@ const EpisodeDetails = () => {
           ],
         },
       };
-    }
+    },
+    enabled: !!episodeId
   });
 
   const getFilteredData = () => {
@@ -148,60 +150,40 @@ const EpisodeDetails = () => {
     );
   }
 
+  const episodeInfo = {
+    title: episode.title,
+    description: episode.description,
+    imageUrl: episode.image_url,
+    coverImage: episode.coverImage,
+    author: episode.author,
+    publisherName: episode.publisher_name,
+    type: episode.type,
+    season: episode.season_number,
+    episodeNumber: episode.episode_number,
+    duration: episode.duration,
+    publishDate: episode.publish_date,
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mb-8">
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-4">
-            <Button 
-              variant="ghost" 
-              onClick={() => navigate(`/podcast/${podcastId}`)}
-              className="p-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <h1 className="text-3xl font-bold text-gray-900">{episode.title}</h1>
-          </div>
-          <div className="flex gap-4">
-            <Button onClick={() => {
-              if (!podcastId || !episodeId) return;
-              navigate(`/edit-episode/${podcastId}/${episodeId}`);
-            }}>
-              <Edit className="mr-2 h-4 w-4" />
-              Edit Episode
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => setIsDeleteDialogOpen(true)}
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete Episode
-            </Button>
-          </div>
-        </div>
+        <EpisodeHeader
+          title={episode.title}
+          onBack={() => navigate(`/podcast/${podcastId}`)}
+          onEdit={() => {
+            if (!podcastId || !episodeId) return;
+            navigate(`/edit-episode/${podcastId}/${episodeId}`);
+          }}
+          onDelete={() => setIsDeleteDialogOpen(true)}
+        />
 
-        <EpisodeInformation episode={episode} />
+        <EpisodeInformation episode={episodeInfo} />
 
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <Card>
-            <CardContent className="p-6">
-              <div className="text-2xl font-bold">{episode.totalListens.toLocaleString()}</div>
-              <div className="text-sm text-gray-500">Total Views</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6">
-              <div className="text-2xl font-bold">{episode.totalDownloads.toLocaleString()}</div>
-              <div className="text-sm text-gray-500">Total Downloads</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6">
-              <div className="text-2xl font-bold">{formatListeningTime(episode.totalListeningTime)}</div>
-              <div className="text-sm text-gray-500">Total Listening Time</div>
-            </CardContent>
-          </Card>
-        </div>
+        <EpisodeStats
+          totalListens={episode.totalListens}
+          totalDownloads={episode.totalDownloads}
+          totalListeningTime={episode.totalListeningTime}
+        />
       </div>
 
       <EpisodeAnalyticsChart
