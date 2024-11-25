@@ -9,6 +9,9 @@ import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChar
 import { DateRange } from "react-day-picker";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useToast } from "@/components/ui/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { EpisodeInformation } from "@/components/episode/EpisodeInformation";
 
 const EpisodeDetails = () => {
   const { id: podcastId, episodeId } = useParams();
@@ -19,40 +22,54 @@ const EpisodeDetails = () => {
   const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
-  const episode = {
-    id: episodeId,
-    title: "Understanding React Hooks",
-    description: "In this episode, we dive deep into React Hooks, exploring how they work and best practices for using them effectively in your applications. We'll cover useState, useEffect, and custom hooks with practical examples.",
-    coverImage: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
-    publishDate: "2024-02-15",
-    duration: 1800,
-    episodeNumber: 1,
-    season: 1,
-    totalListens: 500,
-    totalDownloads: 300,
-    totalListeningTime: 25000,
-    author: "John Doe",
-    type: "full",
-    analytics: {
-      views: [
-        { date: "2024-01", value: 100 },
-        { date: "2024-02", value: 200 },
-        { date: "2024-03", value: 500 },
-      ],
-      downloads: [
-        { date: "2024-01", value: 50 },
-        { date: "2024-02", value: 150 },
-        { date: "2024-03", value: 300 },
-      ],
-      listeningTime: [
-        { date: "2024-01", value: 5000 },
-        { date: "2024-02", value: 10000 },
-        { date: "2024-03", value: 25000 },
-      ],
-    },
-  };
+  const { data: episode, isLoading, error } = useQuery({
+    queryKey: ['episode', episodeId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('episodes')
+        .select(`
+          *,
+          podcasts (
+            title,
+            cover_image_url
+          )
+        `)
+        .eq('id', episodeId)
+        .single();
+
+      if (error) throw error;
+      if (!data) throw new Error('Episode not found');
+
+      return {
+        ...data,
+        coverImage: data.podcasts.cover_image_url,
+        totalListens: 500, // Placeholder data
+        totalDownloads: 300, // Placeholder data
+        totalListeningTime: 25000, // Placeholder data
+        analytics: {
+          views: [
+            { date: "2024-01", value: 100 },
+            { date: "2024-02", value: 200 },
+            { date: "2024-03", value: 500 },
+          ],
+          downloads: [
+            { date: "2024-01", value: 50 },
+            { date: "2024-02", value: 150 },
+            { date: "2024-03", value: 300 },
+          ],
+          listeningTime: [
+            { date: "2024-01", value: 5000 },
+            { date: "2024-02", value: 10000 },
+            { date: "2024-03", value: 25000 },
+          ],
+        },
+      };
+    }
+  });
 
   const getFilteredData = () => {
+    if (!episode) return [];
+    
     const today = startOfDay(new Date());
     const yesterday = subDays(today, 1);
     
@@ -86,7 +103,13 @@ const EpisodeDetails = () => {
 
   const handleDelete = async () => {
     try {
-      console.log("Deleting episode:", episodeId);
+      const { error } = await supabase
+        .from('episodes')
+        .delete()
+        .eq('id', episodeId);
+
+      if (error) throw error;
+
       toast({
         title: "Success",
         description: "Episode has been deleted successfully!",
@@ -100,6 +123,30 @@ const EpisodeDetails = () => {
       });
     }
   };
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (error || !episode) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Error Loading Episode</h1>
+          <p className="text-gray-600 mb-6">
+            {error instanceof Error ? error.message : "An unexpected error occurred"}
+          </p>
+          <Button
+            onClick={() => navigate("/dashboard")}
+            variant="link"
+            className="text-blue-600 hover:text-blue-800"
+          >
+            Return to Dashboard
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
@@ -133,50 +180,27 @@ const EpisodeDetails = () => {
           </div>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-[300px_1fr]">
-          <div className="space-y-4">
-            <img
-              src={episode.coverImage}
-              alt={episode.title}
-              className="aspect-square w-full rounded-lg object-cover shadow-lg"
-            />
-          </div>
+        <EpisodeInformation episode={episode} />
 
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <div className="flex flex-wrap gap-4 text-sm text-gray-500">
-                <span>Author: {episode.author}</span>
-                <span>Type: {episode.type}</span>
-                <span>Season {episode.season}</span>
-                <span>Episode {episode.episodeNumber}</span>
-                <span>Duration: {formatListeningTime(episode.duration)}</span>
-                <span>Published: {new Date(episode.publishDate).toLocaleDateString()}</span>
-              </div>
-            </div>
-
-            <p className="text-gray-700">{episode.description}</p>
-
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <Card>
-                <CardContent className="p-6">
-                  <div className="text-2xl font-bold">{episode.totalListens.toLocaleString()}</div>
-                  <div className="text-sm text-gray-500">Total Views</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-6">
-                  <div className="text-2xl font-bold">{episode.totalDownloads.toLocaleString()}</div>
-                  <div className="text-sm text-gray-500">Total Downloads</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-6">
-                  <div className="text-2xl font-bold">{formatListeningTime(episode.totalListeningTime)}</div>
-                  <div className="text-sm text-gray-500">Total Listening Time</div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Card>
+            <CardContent className="p-6">
+              <div className="text-2xl font-bold">{episode.totalListens.toLocaleString()}</div>
+              <div className="text-sm text-gray-500">Total Views</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-6">
+              <div className="text-2xl font-bold">{episode.totalDownloads.toLocaleString()}</div>
+              <div className="text-sm text-gray-500">Total Downloads</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-6">
+              <div className="text-2xl font-bold">{formatListeningTime(episode.totalListeningTime)}</div>
+              <div className="text-sm text-gray-500">Total Listening Time</div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 

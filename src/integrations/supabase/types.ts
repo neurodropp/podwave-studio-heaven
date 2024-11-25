@@ -12,6 +12,7 @@ export type Database = {
       episodes: {
         Row: {
           audio_url: string
+          author: string | null
           created_at: string | null
           description: string
           duration: number
@@ -21,6 +22,7 @@ export type Database = {
           image_url: string | null
           podcast_id: string
           publish_date: string
+          publisher_name: string | null
           season_number: number | null
           title: string
           type: string
@@ -28,6 +30,7 @@ export type Database = {
         }
         Insert: {
           audio_url: string
+          author?: string | null
           created_at?: string | null
           description: string
           duration: number
@@ -37,6 +40,7 @@ export type Database = {
           image_url?: string | null
           podcast_id: string
           publish_date: string
+          publisher_name?: string | null
           season_number?: number | null
           title: string
           type: string
@@ -44,6 +48,7 @@ export type Database = {
         }
         Update: {
           audio_url?: string
+          author?: string | null
           created_at?: string | null
           description?: string
           duration?: number
@@ -53,6 +58,7 @@ export type Database = {
           image_url?: string | null
           podcast_id?: string
           publish_date?: string
+          publisher_name?: string | null
           season_number?: number | null
           title?: string
           type?: string
