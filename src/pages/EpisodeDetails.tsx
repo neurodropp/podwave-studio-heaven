@@ -22,6 +22,8 @@ const EpisodeDetails = () => {
   const { data: episode, isLoading } = useQuery({
     queryKey: ['episode', episodeId],
     queryFn: async () => {
+      if (!episodeId) throw new Error('Episode ID is required');
+
       const { data, error } = await supabase
         .from('episodes')
         .select(`
@@ -71,44 +73,13 @@ const EpisodeDetails = () => {
         },
       };
     },
+    enabled: !!episodeId
   });
-
-  const getFilteredData = () => {
-    if (!episode) return [];
-    
-    const today = startOfDay(new Date());
-    const yesterday = subDays(today, 1);
-    
-    if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
-      return episode.analytics[selectedMetric].filter(item => {
-        const itemDate = new Date(item.date);
-        return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
-      });
-    }
-
-    let startDate;
-    switch (timeRange) {
-      case 'week':
-        startDate = subDays(yesterday, 6);
-        break;
-      case '30days':
-        startDate = subDays(today, 30);
-        break;
-      case '3months':
-        startDate = subMonths(today, 3);
-        break;
-      default:
-        return episode.analytics[selectedMetric];
-    }
-
-    return episode.analytics[selectedMetric].filter(item => {
-      const itemDate = new Date(item.date);
-      return itemDate >= startDate && itemDate <= yesterday;
-    });
-  };
 
   const handleDelete = async () => {
     try {
+      if (!episodeId) return;
+
       const { error } = await supabase
         .from('episodes')
         .delete()
@@ -169,6 +140,40 @@ const EpisodeDetails = () => {
       />
     </div>
   );
+
+  function getFilteredData() {
+    if (!episode) return [];
+    
+    const today = startOfDay(new Date());
+    const yesterday = subDays(today, 1);
+    
+    if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
+      return episode.analytics[selectedMetric].filter(item => {
+        const itemDate = new Date(item.date);
+        return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
+      });
+    }
+
+    let startDate;
+    switch (timeRange) {
+      case 'week':
+        startDate = subDays(yesterday, 6);
+        break;
+      case '30days':
+        startDate = subDays(today, 30);
+        break;
+      case '3months':
+        startDate = subMonths(today, 3);
+        break;
+      default:
+        return episode.analytics[selectedMetric];
+    }
+
+    return episode.analytics[selectedMetric].filter(item => {
+      const itemDate = new Date(item.date);
+      return itemDate >= startDate && itemDate <= yesterday;
+    });
+  }
 };
 
 export default EpisodeDetails;
