@@ -9,20 +9,9 @@ import { useToast } from "@/components/ui/use-toast";
 import { EpisodeBasicInfo } from "@/components/episode/EpisodeBasicInfo";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
-
-const episodeSchema = z.object({
-  podcastId: z.string().min(1, "Please select a podcast"),
-  title: z.string().min(1, "Title is required").max(100),
-  description: z.string().min(10, "Description must be at least 10 characters").max(4000),
-  episodeNumber: z.number().min(1, "Episode number must be at least 1"),
-  season: z.number().min(1, "Season number must be at least 1"),
-  type: z.enum(["full", "trailer", "bonus"]),
-  explicit: z.string(),
-  keywords: z.string(),
-  audioFile: z.any(),
-  duration: z.number().min(1, "Duration must be at least 1 second"),
-  fileSize: z.number().min(1, "File size must be at least 1 byte"),
-});
+import { episodeSchema } from "@/types/podcast";
+import { supabase } from "@/integrations/supabase/client";
+import { useMutation } from "@tanstack/react-query";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 
@@ -38,22 +27,68 @@ const NewEpisode = () => {
     },
   });
 
-  const onSubmit = async (values: EpisodeFormValues) => {
-    try {
-      // Here you would typically make an API call to create the episode
-      console.log(values);
+  const createEpisodeMutation = useMutation({
+    mutationFn: async (values: EpisodeFormValues) => {
+      // First, upload the audio file to Supabase storage
+      if (!values.audioFile) {
+        throw new Error("Audio file is required");
+      }
+
+      const fileExt = values.audioFile.name.split('.').pop();
+      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      
+      const { data: uploadData, error: uploadError } = await supabase
+        .storage
+        .from('episodes')
+        .upload(fileName, values.audioFile);
+
+      if (uploadError) throw uploadError;
+
+      // Get the public URL for the uploaded file
+      const { data: { publicUrl } } = supabase
+        .storage
+        .from('episodes')
+        .getPublicUrl(fileName);
+
+      // Create the episode record in the database
+      const { data, error } = await supabase
+        .from('episodes')
+        .insert({
+          podcast_id: values.podcastId,
+          title: values.title,
+          description: values.description,
+          episode_number: values.episodeNumber,
+          season_number: values.season,
+          type: values.type,
+          explicit: values.explicit === 'true',
+          audio_url: publicUrl,
+          duration: values.duration || 0,
+          publish_date: values.publishDate || new Date().toISOString(),
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
       toast({
         title: "Success",
         description: "Your episode has been created successfully!",
       });
-      navigate("/dashboard");
-    } catch (error) {
+      navigate(`/episode/${data.id}`);
+    },
+    onError: (error: Error) => {
       toast({
         title: "Error",
-        description: "Failed to create episode. Please try again.",
+        description: error.message || "Failed to create episode. Please try again.",
         variant: "destructive",
       });
-    }
+    },
+  });
+
+  const onSubmit = async (values: EpisodeFormValues) => {
+    createEpisodeMutation.mutate(values);
   };
 
   return (
@@ -115,7 +150,12 @@ const NewEpisode = () => {
               >
                 Cancel
               </Button>
-              <Button type="submit">Create Episode</Button>
+              <Button 
+                type="submit"
+                disabled={createEpisodeMutation.isPending}
+              >
+                {createEpisodeMutation.isPending ? "Creating..." : "Create Episode"}
+              </Button>
             </div>
           </form>
         </Form>
