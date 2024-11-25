@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { PodcastBasicInfo } from "./PodcastBasicInfo";
 import { PodcastMetadata } from "./PodcastMetadata";
 import { PodcastCoverArt } from "./PodcastCoverArt";
+import { PublisherSelect } from "./PublisherSelect";
 import { UseFormReturn } from "react-hook-form";
 import { PodcastFormValues } from "@/types/podcast";
 import { useNavigate } from "react-router-dom";
@@ -27,7 +28,10 @@ export const EditPodcastForm = ({ form, onSubmit, isSubmitting, podcastId }: Edi
               These details will be visible to your listeners
             </p>
           </div>
-          <PodcastBasicInfo form={form} />
+          <div className="space-y-6">
+            <PublisherSelect form={form} />
+            <PodcastBasicInfo form={form} />
+          </div>
         </div>
 
         <div className="rounded-lg border bg-card p-6">

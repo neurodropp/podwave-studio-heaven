@@ -76,6 +76,7 @@ export type Database = {
           explicit: boolean | null
           id: string
           language: string
+          platforms: Json | null
           publisher_id: string
           title: string
           updated_at: string | null
@@ -91,6 +92,7 @@ export type Database = {
           explicit?: boolean | null
           id?: string
           language: string
+          platforms?: Json | null
           publisher_id: string
           title: string
           updated_at?: string | null
@@ -106,6 +108,7 @@ export type Database = {
           explicit?: boolean | null
           id?: string
           language?: string
+          platforms?: Json | null
           publisher_id?: string
           title?: string
           updated_at?: string | null

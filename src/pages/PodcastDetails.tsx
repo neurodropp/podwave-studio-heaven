@@ -9,6 +9,7 @@ import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastStats } from "@/components/podcast/PodcastStats";
 import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
+import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 
 // UUID validation regex
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -64,6 +65,7 @@ const PodcastDetails = () => {
         totalListeningTime: data.episodes?.reduce((acc: number, episode: any) => 
           acc + (episode.duration || 0), 0) || 0,
         episodes,
+        platforms: data.platforms || [],
         analytics: {
           views: [
             { date: "2024-01", value: 0 },
@@ -192,6 +194,8 @@ const PodcastDetails = () => {
       </div>
 
       <PodcastAnalytics podcast={podcast} />
+
+      <PodcastPlatforms platforms={podcast.platforms || []} />
 
       <div className="mt-8">
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>

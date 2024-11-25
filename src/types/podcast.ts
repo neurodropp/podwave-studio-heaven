@@ -13,6 +13,7 @@ export const podcastSchema = z.object({
   copyright: z.string().min(1, "Copyright information is required"),
   website: z.string().url("Must be a valid URL"),
   coverImageUrl: z.any().optional(),
+  publisherId: z.string().min(1, "Publisher is required"),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 });
@@ -90,4 +91,5 @@ export interface PodcastWithEpisodesAndAnalytics extends Podcast {
   episodes?: EpisodeWithAnalytics[];
   analytics?: Analytics[];
 }
+
 
