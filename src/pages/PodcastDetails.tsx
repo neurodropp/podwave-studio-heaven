@@ -7,14 +7,10 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
-import { PodcastStats } from "@/components/podcast/PodcastStats";
 import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
 import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
-import { Platform } from "@/types/podcast";
-import { Json } from "@/integrations/supabase/types";
-
-// UUID validation regex
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
+import { UUID_REGEX } from "@/lib/utils";
 
 const PodcastDetails = () => {
   const { id } = useParams();
@@ -76,6 +72,12 @@ const PodcastDetails = () => {
           acc + (episode.duration || 0), 0) || 0,
         episodes,
         platforms,
+        author: data.author,
+        category: data.category,
+        language: data.language,
+        explicit: data.explicit,
+        copyright: data.copyright,
+        website: data.website,
         analytics: {
           views: [
             { date: "2024-01", value: 0 },
@@ -129,12 +131,13 @@ const PodcastDetails = () => {
         <div className="max-w-2xl mx-auto text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">Invalid Podcast ID</h1>
           <p className="text-gray-600 mb-6">The podcast ID format is invalid.</p>
-          <button
+          <Button
             onClick={() => navigate('/dashboard')}
-            className="text-blue-600 hover:text-blue-800 font-medium"
+            variant="link"
+            className="text-blue-600 hover:text-blue-800"
           >
             Return to Dashboard
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -152,12 +155,13 @@ const PodcastDetails = () => {
           <p className="text-gray-600 mb-6">
             {error instanceof Error ? error.message : 'An unexpected error occurred'}
           </p>
-          <button
+          <Button
             onClick={() => navigate('/dashboard')}
-            className="text-blue-600 hover:text-blue-800 font-medium"
+            variant="link"
+            className="text-blue-600 hover:text-blue-800"
           >
             Return to Dashboard
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -169,12 +173,13 @@ const PodcastDetails = () => {
         <div className="max-w-2xl mx-auto text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">Podcast Not Found</h1>
           <p className="text-gray-600 mb-6">The podcast you're looking for doesn't exist.</p>
-          <button
+          <Button
             onClick={() => navigate('/dashboard')}
-            className="text-blue-600 hover:text-blue-800 font-medium"
+            variant="link"
+            className="text-blue-600 hover:text-blue-800"
           >
             Return to Dashboard
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -197,14 +202,10 @@ const PodcastDetails = () => {
           />
         </div>
 
-        <div className="space-y-6">
-          <p className="text-gray-700">{podcast.description}</p>
-          <PodcastStats podcast={podcast} />
-        </div>
+        <PodcastMainContent podcast={podcast} />
       </div>
 
       <PodcastAnalytics podcast={podcast} />
-
       <PodcastPlatforms platforms={podcast.platforms || []} />
 
       <div className="mt-8">
