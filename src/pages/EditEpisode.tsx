@@ -1,167 +1,141 @@
-import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
-import { useToast } from "@/components/ui/use-toast";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft } from "lucide-react";
-import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { UUID_REGEX } from "@/lib/utils";
 import { EpisodeBasicInfo } from "@/components/episode/EpisodeBasicInfo";
 import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
-import { episodeSchema, type EpisodeFormValues } from "@/types/podcast";
-import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { Form } from "@/components/ui/form";
+
+const formSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  episodeNumber: z.number().min(1, "Episode number is required"),
+  seasonNumber: z.number().optional(),
+  type: z.enum(["full", "trailer", "bonus"]),
+  explicit: z.boolean().default(false),
+  audioUrl: z.string().min(1, "Audio file is required"),
+  imageUrl: z.string().optional(),
+  publishDate: z.date(),
+});
 
 const EditEpisode = () => {
-  const { id } = useParams();
-  const { toast } = useToast();
+  const { id, episodeId } = useParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  
+  // Validate UUID format
+  const isValidPodcastId = id && UUID_REGEX.test(id);
+  const isValidEpisodeId = episodeId && UUID_REGEX.test(episodeId);
 
-  const { data: episode, isLoading } = useQuery({
-    queryKey: ["episode", id],
+  const { data: episode, isLoading, error } = useQuery({
+    queryKey: ["episode", episodeId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('episodes')
-        .select('*')
-        .eq('id', id)
-        .single();
-      
-      if (error) throw error;
-      
-      // Transform the data to match form values and ensure type is correctly cast
-      return {
-        ...data,
-        explicit: data.explicit ? 'true' : 'false',
-        podcastId: data.podcast_id,
-        episodeNumber: data.episode_number,
-        season: data.season_number,
-        audioFile: data.audio_url,
-        type: data.type as 'full' | 'trailer' | 'bonus',
-        createdAt: data.created_at,
-        updatedAt: data.updated_at,
-        publishDate: data.publish_date,
-      };
-    },
-  });
+      if (!isValidEpisodeId) {
+        throw new Error("Invalid episode ID format");
+      }
 
-  const updateEpisodeMutation = useMutation({
-    mutationFn: async (values: EpisodeFormValues) => {
       const { data, error } = await supabase
-        .from('episodes')
-        .update({
-          title: values.title,
-          description: values.description,
-          episode_number: values.episodeNumber,
-          season_number: values.season,
-          type: values.type,
-          explicit: values.explicit === 'true',
-          audio_url: values.audioFile,
-          publish_date: values.publishDate || new Date().toISOString(),
-        })
-        .eq('id', id)
-        .select()
+        .from("episodes")
+        .select("*")
+        .eq("id", episodeId)
         .single();
 
       if (error) throw error;
+      if (!data) throw new Error("Episode not found");
+
       return data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["episode", id] });
-      toast({
-        title: "Success",
-        description: "Episode has been updated successfully!",
-      });
-      navigate(`/episode/${id}`);
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to update episode. Please try again.",
-        variant: "destructive",
-      });
-      console.error("Update error:", error);
+    enabled: !!episodeId && isValidEpisodeId,
+  });
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      episodeNumber: 1,
+      seasonNumber: undefined,
+      type: "full",
+      explicit: false,
+      audioUrl: "",
+      imageUrl: "",
+      publishDate: new Date(),
     },
   });
 
-  const form = useForm<EpisodeFormValues>({
-    resolver: zodResolver(episodeSchema),
-    values: episode,
-  });
-
-  const onSubmit = async (values: EpisodeFormValues) => {
-    updateEpisodeMutation.mutate(values);
-  };
+  if (!isValidPodcastId || !isValidEpisodeId) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Invalid ID Format</h1>
+          <p className="text-gray-600 mb-6">The podcast or episode ID format is invalid.</p>
+          <Button
+            onClick={() => navigate("/dashboard")}
+            variant="link"
+            className="text-blue-600 hover:text-blue-800"
+          >
+            Return to Dashboard
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return <div>Loading...</div>;
   }
 
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Error Loading Episode</h1>
+          <p className="text-gray-600 mb-6">
+            {error instanceof Error ? error.message : "An unexpected error occurred"}
+          </p>
+          <Button
+            onClick={() => navigate("/dashboard")}
+            variant="link"
+            className="text-blue-600 hover:text-blue-800"
+          >
+            Return to Dashboard
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mx-auto max-w-3xl">
-        <Button
-          variant="ghost"
-          onClick={() => navigate(`/episode/${id}`)}
-          className="mb-6"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Episode
-        </Button>
-
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Edit Episode</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Update your episode details below
-          </p>
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-center gap-4 mb-8">
+          <Button
+            variant="ghost"
+            onClick={() => navigate(`/podcast/${id}`)}
+            className="p-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <h1 className="text-3xl font-bold">Edit Episode</h1>
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Basic Information</h2>
-                <p className="text-sm text-gray-500">
-                  Enter the main details of your episode
-                </p>
+          <form className="space-y-8">
+            <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
+              <div className="space-y-8">
+                <EpisodeBasicInfo />
+                <EpisodeMetadata />
               </div>
-              <EpisodeBasicInfo form={form} />
-            </div>
-
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Media</h2>
-                <p className="text-sm text-gray-500">
-                  Upload your episode audio file
-                </p>
+              <div>
+                <EpisodeMediaUpload />
               </div>
-              <EpisodeMediaUpload form={form} />
-            </div>
-
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Additional Information</h2>
-                <p className="text-sm text-gray-500">
-                  Add metadata to help listeners find your episode
-                </p>
-              </div>
-              <EpisodeMetadata form={form} />
-            </div>
-
-            <div className="flex justify-end gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate(`/episode/${id}`)}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit"
-                disabled={updateEpisodeMutation.isPending}
-              >
-                {updateEpisodeMutation.isPending ? "Saving..." : "Save Changes"}
-              </Button>
             </div>
           </form>
         </Form>
