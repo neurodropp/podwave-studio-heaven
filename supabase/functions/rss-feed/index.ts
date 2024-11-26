@@ -128,11 +128,11 @@ serve(async (req) => {
 })
 
 // RSS Feed Generator functions
-const generateRSSFeed = (podcast) => {
-  const baseUrl = 'https://your-app-url.com' // Replace with your actual base URL
+function generateRSSFeed(podcast: any) {
+  const baseUrl = Deno.env.get('SUPABASE_URL') || ''
   
   const episodeItems = podcast.episodes
-    .map(episode => `
+    .map((episode: any) => `
       <item>
         <title>${escapeXml(episode.title)}</title>
         <description>${escapeXml(episode.description)}</description>
@@ -167,7 +167,7 @@ const generateRSSFeed = (podcast) => {
 </rss>`
 }
 
-const escapeXml = (unsafe: string): string => {
+function escapeXml(unsafe: string): string {
   return unsafe?.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case '<': return '&lt;'
@@ -180,24 +180,23 @@ const escapeXml = (unsafe: string): string => {
   }) ?? ''
 }
 
-// RFC2822 date format function
-const formatRFC2822Date = (date: Date): string => {
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function formatRFC2822Date(date: Date): string {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   
-  const pad = (num: number) => num.toString().padStart(2, '0');
+  const pad = (num: number) => num.toString().padStart(2, '0')
   
-  const offset = -date.getTimezoneOffset();
-  const offsetHours = Math.abs(Math.floor(offset / 60));
-  const offsetMinutes = Math.abs(offset % 60);
-  const offsetSign = offset >= 0 ? '+' : '-';
+  const offset = -date.getTimezoneOffset()
+  const offsetHours = Math.abs(Math.floor(offset / 60))
+  const offsetMinutes = Math.abs(offset % 60)
+  const offsetSign = offset >= 0 ? '+' : '-'
   
   return `${days[date.getDay()]}, ${pad(date.getDate())} ${months[date.getMonth()]} ${date.getFullYear()} ` +
          `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ` +
-         `${offsetSign}${pad(offsetHours)}${pad(offsetMinutes)}`;
+         `${offsetSign}${pad(offsetHours)}${pad(offsetMinutes)}`
 }
 
-const formatDuration = (seconds: number): string => {
+function formatDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
   const remainingSeconds = seconds % 60
