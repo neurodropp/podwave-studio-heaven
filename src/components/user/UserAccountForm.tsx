@@ -54,6 +54,9 @@ export function UserAccountForm({
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('No user found');
 
+      // First sign out the user
+      await supabase.auth.signOut();
+
       // Delete all user's publishers (this will cascade delete podcasts and episodes)
       const { error: deleteError } = await supabase
         .from('publishers')
@@ -72,9 +75,6 @@ export function UserAccountForm({
 
       // Delete the auth user using our Edge Function
       await deleteAuthUser(user.id);
-
-      // Sign out the user
-      await supabase.auth.signOut();
 
       toast({
         title: "Account Deleted",
