@@ -136,7 +136,7 @@ const generateRSSFeed = (podcast) => {
       <item>
         <title>${escapeXml(episode.title)}</title>
         <description>${escapeXml(episode.description)}</description>
-        <pubDate>${formatRFC2822(new Date(episode.publishDate))}</pubDate>
+        <pubDate>${formatRFC2822Date(new Date(episode.publishDate))}</pubDate>
         <enclosure url="${episode.audioUrl}" type="audio/mpeg" />
         <guid isPermaLink="false">${podcast.id}_${episode.episodeNumber}</guid>
         <itunes:duration>${formatDuration(episode.duration)}</itunes:duration>
@@ -156,8 +156,8 @@ const generateRSSFeed = (podcast) => {
     <link>${podcast.website || baseUrl}</link>
     <language>${podcast.language}</language>
     <copyright>${escapeXml(podcast.copyright || `© ${new Date().getFullYear()} ${podcast.author}`)}</copyright>
-    <pubDate>${formatRFC2822(new Date())}</pubDate>
-    <lastBuildDate>${formatRFC2822(new Date())}</lastBuildDate>
+    <pubDate>${formatRFC2822Date(new Date())}</pubDate>
+    <lastBuildDate>${formatRFC2822Date(new Date())}</lastBuildDate>
     <itunes:author>${escapeXml(podcast.author)}</itunes:author>
     <itunes:explicit>${podcast.explicit ? 'yes' : 'no'}</itunes:explicit>
     ${podcast.coverImageUrl ? `<itunes:image href="${podcast.coverImageUrl}" />` : ''}
@@ -180,8 +180,21 @@ const escapeXml = (unsafe: string): string => {
   }) ?? ''
 }
 
-const formatRFC2822 = (date: Date): string => {
-  return date.toUTCString()
+// RFC2822 date format function
+const formatRFC2822Date = (date: Date): string => {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  
+  const pad = (num: number) => num.toString().padStart(2, '0');
+  
+  const offset = -date.getTimezoneOffset();
+  const offsetHours = Math.abs(Math.floor(offset / 60));
+  const offsetMinutes = Math.abs(offset % 60);
+  const offsetSign = offset >= 0 ? '+' : '-';
+  
+  return `${days[date.getDay()]}, ${pad(date.getDate())} ${months[date.getMonth()]} ${date.getFullYear()} ` +
+         `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ` +
+         `${offsetSign}${pad(offsetHours)}${pad(offsetMinutes)}`;
 }
 
 const formatDuration = (seconds: number): string => {

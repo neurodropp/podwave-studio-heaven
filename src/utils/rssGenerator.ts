@@ -1,4 +1,4 @@
-import { formatRFC2822 } from 'date-fns';
+import { format } from 'date-fns';
 
 interface RSSEpisode {
   title: string;
@@ -36,7 +36,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
       <item>
         <title>${escapeXml(episode.title)}</title>
         <description>${escapeXml(episode.description)}</description>
-        <pubDate>${formatRFC2822(new Date(episode.publishDate))}</pubDate>
+        <pubDate>${formatRFC2822Date(new Date(episode.publishDate))}</pubDate>
         <enclosure url="${episode.audioUrl}" type="audio/mpeg" />
         <guid isPermaLink="false">${podcast.id}_${episode.episodeNumber}</guid>
         <itunes:duration>${formatDuration(episode.duration)}</itunes:duration>
@@ -56,8 +56,8 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
     <link>${podcast.website || baseUrl}</link>
     <language>${podcast.language}</language>
     <copyright>${escapeXml(podcast.copyright || `© ${new Date().getFullYear()} ${podcast.author}`)}</copyright>
-    <pubDate>${formatRFC2822(new Date())}</pubDate>
-    <lastBuildDate>${formatRFC2822(new Date())}</lastBuildDate>
+    <pubDate>${formatRFC2822Date(new Date())}</pubDate>
+    <lastBuildDate>${formatRFC2822Date(new Date())}</lastBuildDate>
     <itunes:author>${escapeXml(podcast.author)}</itunes:author>
     <itunes:explicit>${podcast.explicit ? 'yes' : 'no'}</itunes:explicit>
     ${podcast.coverImageUrl ? `<itunes:image href="${podcast.coverImageUrl}" />` : ''}
@@ -68,7 +68,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
 };
 
 const escapeXml = (unsafe: string): string => {
-  return unsafe.replace(/[<>&'"]/g, (c) => {
+  return unsafe?.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case '<': return '&lt;';
       case '>': return '&gt;';
@@ -77,7 +77,12 @@ const escapeXml = (unsafe: string): string => {
       case '"': return '&quot;';
       default: return c;
     }
-  });
+  }) ?? '';
+};
+
+// RFC2822 date format function to replace the removed formatRFC2822
+const formatRFC2822Date = (date: Date): string => {
+  return format(date, 'EEE, dd MMM yyyy HH:mm:ss xxxx');
 };
 
 const formatDuration = (seconds: number): string => {
