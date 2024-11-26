@@ -19,7 +19,9 @@ export const PodcastHeader = ({
   
   const handleRSSClick = () => {
     if (podcastId) {
-      window.open(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`, '_blank');
+      // Use the correct Supabase project URL for the Edge Function
+      const rssUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`;
+      window.open(rssUrl, '_blank');
     }
   };
 
