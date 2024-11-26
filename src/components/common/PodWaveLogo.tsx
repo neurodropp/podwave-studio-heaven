@@ -4,13 +4,14 @@ interface PodWaveLogoProps {
   className?: string;
 }
 
-export const PodWaveLogo = ({ className = "w-16 h-16" }: PodWaveLogoProps) => {
+export const PodWaveLogo = ({ className = "w-full h-full" }: PodWaveLogoProps) => {
   return (
     <svg
       className={className}
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 4096 4096"
+      preserveAspectRatio="xMidYMid meet"
     >
       <defs>
         <style>
