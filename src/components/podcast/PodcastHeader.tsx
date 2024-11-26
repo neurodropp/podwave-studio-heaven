@@ -1,50 +1,67 @@
 import { Button } from "@/components/ui/button";
-import { Edit, Rss, Trash2, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Pencil, Trash, Rss } from "lucide-react";
 
 interface PodcastHeaderProps {
   title: string;
-  id: string;
-  onDelete: () => void;
+  onBack: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
+  podcastId?: string;
 }
 
-export const PodcastHeader = ({ title, id, onDelete }: PodcastHeaderProps) => {
-  const navigate = useNavigate();
+export const PodcastHeader = ({ 
+  title, 
+  onBack, 
+  onEdit, 
+  onDelete,
+  podcastId 
+}: PodcastHeaderProps) => {
+  const handleRSSClick = () => {
+    if (podcastId) {
+      window.open(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`, '_blank');
+    }
+  };
 
   return (
-    <div className="flex flex-col gap-1 mb-6">
-      <div className="flex items-center">
-        <span className="text-sm font-medium text-gray-500">Podcast</span>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onBack}
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <h1 className="text-2xl font-bold">{title}</h1>
       </div>
-      <div className="flex justify-between items-center">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2">
+        {podcastId && (
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
-            onClick={() => navigate("/dashboard")}
-            className="h-8 w-8"
+            onClick={handleRSSClick}
           >
-            <ArrowLeft className="h-4 w-4" />
+            <Rss className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
-        </div>
-        <div className="flex gap-4">
-          <Button variant="outline">
-            <Rss className="mr-2 h-4 w-4" />
-            RSS Feed
-          </Button>
-          <Button onClick={() => navigate(`/edit-podcast/${id}`)}>
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Podcast
-          </Button>
+        )}
+        {onEdit && (
           <Button
-            variant="destructive"
+            variant="outline"
+            size="icon"
+            onClick={onEdit}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+        )}
+        {onDelete && (
+          <Button
+            variant="outline"
+            size="icon"
             onClick={onDelete}
           >
-            <Trash2 className="mr-2 h-4 w-4" />
-            Delete Podcast
+            <Trash className="h-4 w-4" />
           </Button>
-        </div>
+        )}
       </div>
     </div>
   );
