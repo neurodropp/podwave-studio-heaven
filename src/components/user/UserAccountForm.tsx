@@ -25,6 +25,35 @@ export function UserAccountForm({
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const deleteAuthUser = async (email: string) => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-user`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete user');
+      }
+
+      toast({
+        title: "Success",
+        description: "User authentication record deleted successfully.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete user authentication record.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleDeleteAccount = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -46,9 +75,11 @@ export function UserAccountForm({
 
       if (profileDeleteError) throw profileDeleteError;
 
-      // Delete the user's auth account using the regular auth API
-      const { error: authDeleteError } = await supabase.auth.signOut();
-      if (authDeleteError) throw authDeleteError;
+      // Delete the auth user using our Edge Function
+      await deleteAuthUser(user.email);
+
+      // Sign out the user
+      await supabase.auth.signOut();
 
       toast({
         title: "Account Deleted",
