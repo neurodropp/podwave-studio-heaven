@@ -1,15 +1,10 @@
-import { Button } from "@/components/ui/button";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { EpisodeList } from "@/components/podcast/EpisodeList";
-import { PodcastHeader } from "@/components/podcast/PodcastHeader";
-import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
-import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
-import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
+import { PodcastErrorState } from "@/components/podcast/PodcastErrorState";
+import { PodcastDetailsContent } from "@/components/podcast/PodcastDetailsContent";
 import { UUID_REGEX } from "@/lib/utils";
 
 const PodcastDetails = () => {
@@ -127,19 +122,10 @@ const PodcastDetails = () => {
 
   if (!isValidUUID) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Invalid Podcast ID</h1>
-          <p className="text-gray-600 mb-6">The podcast ID format is invalid.</p>
-          <Button
-            onClick={() => navigate('/dashboard')}
-            variant="link"
-            className="text-blue-600 hover:text-blue-800"
-          >
-            Return to Dashboard
-          </Button>
-        </div>
-      </div>
+      <PodcastErrorState 
+        title="Invalid Podcast ID"
+        message="The podcast ID format is invalid."
+      />
     );
   }
 
@@ -149,91 +135,40 @@ const PodcastDetails = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Error Loading Podcast</h1>
-          <p className="text-gray-600 mb-6">
-            {error instanceof Error ? error.message : 'An unexpected error occurred'}
-          </p>
-          <Button
-            onClick={() => navigate('/dashboard')}
-            variant="link"
-            className="text-blue-600 hover:text-blue-800"
-          >
-            Return to Dashboard
-          </Button>
-        </div>
-      </div>
+      <PodcastErrorState 
+        title="Error Loading Podcast"
+        message={error instanceof Error ? error.message : 'An unexpected error occurred'}
+      />
     );
   }
 
   if (!podcast) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Podcast Not Found</h1>
-          <p className="text-gray-600 mb-6">The podcast you're looking for doesn't exist.</p>
-          <Button
-            onClick={() => navigate('/dashboard')}
-            variant="link"
-            className="text-blue-600 hover:text-blue-800"
-          >
-            Return to Dashboard
-          </Button>
-        </div>
-      </div>
+      <PodcastErrorState 
+        title="Podcast Not Found"
+        message="The podcast you're looking for doesn't exist."
+      />
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <PodcastHeader
-        title={podcast.title}
-        podcastId={id}
-        onDelete={() => setIsDeleteDialogOpen(true)}
-      />
-
-      <div className="grid gap-8 md:grid-cols-[300px_1fr]">
-        <div>
-          <img
-            src={podcast.coverImage}
-            alt={podcast.title}
-            className="aspect-square w-full rounded-lg object-cover shadow-lg"
-          />
-        </div>
-
-        <PodcastMainContent podcast={podcast} />
-      </div>
-
-      <PodcastAnalytics podcast={podcast} />
-      <PodcastPlatforms platforms={podcast.platforms || []} />
-
-      <div className="mt-8">
-        <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
-        <EpisodeList
-          episodes={podcast.episodes}
-          podcastId={id}
-          sortField={sortField}
-          sortDirection={sortDirection}
-          onSort={(field) => {
-            if (field === sortField) {
-              setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-            } else {
-              setSortField(field);
-              setSortDirection('desc');
-            }
-          }}
-        />
-      </div>
-
-      <DeleteConfirmationDialog
-        isOpen={isDeleteDialogOpen}
-        onClose={() => setIsDeleteDialogOpen(false)}
-        onConfirm={handleDelete}
-        title="Delete Podcast"
-        description="Are you sure you want to delete this podcast? This action cannot be undone and will delete all associated episodes."
-      />
-    </div>
+    <PodcastDetailsContent
+      podcast={podcast}
+      id={id}
+      isDeleteDialogOpen={isDeleteDialogOpen}
+      setIsDeleteDialogOpen={setIsDeleteDialogOpen}
+      handleDelete={handleDelete}
+      sortField={sortField}
+      sortDirection={sortDirection}
+      onSort={(field) => {
+        if (field === sortField) {
+          setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+        } else {
+          setSortField(field);
+          setSortDirection('desc');
+        }
+      }}
+    />
   );
 };
 

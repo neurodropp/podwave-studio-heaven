@@ -1,0 +1,76 @@
+import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
+import { PodcastHeader } from "@/components/podcast/PodcastHeader";
+import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
+import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
+import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
+import { EpisodeList } from "@/components/podcast/EpisodeList";
+import { useNavigate } from "react-router-dom";
+
+interface PodcastDetailsContentProps {
+  podcast: any;
+  id: string;
+  isDeleteDialogOpen: boolean;
+  setIsDeleteDialogOpen: (open: boolean) => void;
+  handleDelete: () => void;
+  sortField: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime';
+  sortDirection: 'asc' | 'desc';
+  onSort: (field: typeof sortField) => void;
+}
+
+export const PodcastDetailsContent = ({
+  podcast,
+  id,
+  isDeleteDialogOpen,
+  setIsDeleteDialogOpen,
+  handleDelete,
+  sortField,
+  sortDirection,
+  onSort
+}: PodcastDetailsContentProps) => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      <PodcastHeader
+        title={podcast.title}
+        podcastId={id}
+        onBack={() => navigate('/dashboard')}
+        onDelete={() => setIsDeleteDialogOpen(true)}
+      />
+
+      <div className="grid gap-8 md:grid-cols-[300px_1fr]">
+        <div>
+          <img
+            src={podcast.coverImage}
+            alt={podcast.title}
+            className="aspect-square w-full rounded-lg object-cover shadow-lg"
+          />
+        </div>
+
+        <PodcastMainContent podcast={podcast} />
+      </div>
+
+      <PodcastAnalytics podcast={podcast} />
+      <PodcastPlatforms platforms={podcast.platforms || []} />
+
+      <div className="mt-8">
+        <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
+        <EpisodeList
+          episodes={podcast.episodes}
+          podcastId={id}
+          sortField={sortField}
+          sortDirection={sortDirection}
+          onSort={onSort}
+        />
+      </div>
+
+      <DeleteConfirmationDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        onConfirm={handleDelete}
+        title="Delete Podcast"
+        description="Are you sure you want to delete this podcast? This action cannot be undone and will delete all associated episodes."
+      />
+    </div>
+  );
+};
