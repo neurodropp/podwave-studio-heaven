@@ -13,6 +13,35 @@ export const LoginForm = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const deleteAuthUser = async (email: string) => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-user`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete user');
+      }
+
+      toast({
+        title: "Success",
+        description: "User authentication record deleted successfully.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete user authentication record.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -26,6 +55,12 @@ export const LoginForm = () => {
         .maybeSingle();
 
       if (!userProfile) {
+        // If no profile is found but the identifier looks like an email,
+        // check if we need to clean up an auth record
+        if (identifier.includes('@')) {
+          await deleteAuthUser(identifier);
+        }
+
         toast({
           title: "Account Not Found",
           description: (
