@@ -14,7 +14,7 @@ interface PodcastDetailsContentProps {
   handleDelete: () => void;
   sortField: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime';
   sortDirection: 'asc' | 'desc';
-  onSort: (field: typeof sortField) => void;
+  onSort: (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => void;
 }
 
 export const PodcastDetailsContent = ({
