@@ -15,7 +15,7 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .maybeSingle(); // Use maybeSingle() instead of single()
+      .maybeSingle();
 
     if (fetchError) throw fetchError;
 
