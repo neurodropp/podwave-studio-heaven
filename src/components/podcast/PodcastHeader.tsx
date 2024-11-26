@@ -1,21 +1,22 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil, Trash, Rss } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface PodcastHeaderProps {
   title: string;
+  podcastId: string;
   onBack: () => void;
-  onEdit?: () => void;
   onDelete?: () => void;
-  podcastId?: string;
 }
 
 export const PodcastHeader = ({ 
   title, 
-  onBack, 
-  onEdit, 
+  onBack,
   onDelete,
   podcastId 
 }: PodcastHeaderProps) => {
+  const navigate = useNavigate();
+  
   const handleRSSClick = () => {
     if (podcastId) {
       window.open(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`, '_blank');
@@ -44,10 +45,10 @@ export const PodcastHeader = ({
             RSS Feed
           </Button>
         )}
-        {onEdit && (
+        {podcastId && (
           <Button
             className="bg-black hover:bg-gray-800 text-white font-medium px-6 py-2 rounded-lg flex items-center gap-2"
-            onClick={onEdit}
+            onClick={() => navigate(`/edit-podcast/${podcastId}`)}
           >
             <Pencil className="h-5 w-5" />
             Edit Podcast
