@@ -59,8 +59,9 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
 
 export async function updateProfile(userId: string, data: Partial<Profile>) {
   try {
-    // First update the auth user metadata
+    // First update the auth user
     const { error: authError } = await supabase.auth.updateUser({
+      email: data.email, // This will update the actual email
       data: {
         first_name: data.first_name,
         last_name: data.last_name,
