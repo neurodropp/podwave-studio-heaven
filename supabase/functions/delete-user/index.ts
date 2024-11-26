@@ -19,13 +19,23 @@ Deno.serve(async (req) => {
     // Create a Supabase client with the service role key
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        }
+      }
     )
 
-    // Get the user by email
-    const { data: user, error: getUserError } = await supabaseAdmin.auth.admin.getUserByEmail(email)
+    // Get the user by email using the correct admin method
+    const { data: { users }, error: getUserError } = await supabaseAdmin.auth.admin.listUsers({
+      filters: {
+        email: email
+      }
+    })
     
-    if (getUserError || !user) {
+    if (getUserError || !users || users.length === 0) {
       console.error('Error getting user:', getUserError);
       return new Response(
         JSON.stringify({ error: 'User not found' }),
@@ -33,6 +43,7 @@ Deno.serve(async (req) => {
       )
     }
 
+    const user = users[0]
     console.log('Found user:', user.id);
 
     // Delete the user
