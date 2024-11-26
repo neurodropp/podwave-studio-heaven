@@ -1,156 +1,120 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useToast } from "@/components/ui/use-toast";
-import { Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
+import { PodWaveLogo } from "@/components/common/PodWaveLogo";
+
+const formSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6, {
+    message: "Password must be at least 6 characters.",
+  }),
+});
 
 export const LoginForm = () => {
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
 
-    try {
-      // First, check if the identifier is an email or username
-      const { data: userProfile } = await supabase
-        .from('profiles')
-        .select('email')
-        .or(`email.eq."${identifier}",username.eq."${identifier}"`)
-        .maybeSingle();
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: values.email,
+      password: values.password,
+    });
 
-      if (!userProfile) {
-        toast({
-          title: "Account Not Found",
-          description: (
-            <div className="space-y-2">
-              <p>No account found with this email or username.</p>
-              <Button 
-                variant="outline"
-                className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900"
-                onClick={() => navigate("/signup")}
-              >
-                Sign up
-              </Button>
-            </div>
-          ),
-          variant: "destructive",
-          duration: Infinity,
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      // Use the email from the profile to sign in
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: userProfile.email,
-        password,
-      });
-
-      if (error) {
-        if (error.message === "Invalid login credentials") {
-          toast({
-            title: "Login Failed",
-            description: (
-              <div className="space-y-2">
-                <p>Incorrect password.</p>
-                <Button 
-                  variant="outline"
-                  className="w-full bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900"
-                  onClick={() => navigate("/recover-credentials")}
-                >
-                  Recover your credentials?
-                </Button>
-              </div>
-            ),
-            variant: "destructive",
-            duration: Infinity,
-          });
-        } else {
-          toast({
-            title: "Error",
-            description: "An unexpected error occurred. Please try again.",
-            variant: "destructive",
-            duration: Infinity,
-          });
-        }
-        return;
-      }
-
-      if (data.user) {
-        toast({
-          title: "Welcome back!",
-          description: "Successfully logged in to Studio Heaven.",
-          duration: Infinity,
-        });
-        navigate("/dashboard");
-      }
-    } catch (error: any) {
+    if (error) {
       toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
         variant: "destructive",
-        duration: Infinity,
+        title: "Error",
+        description: error.message,
       });
-    } finally {
-      setIsLoading(false);
+      return;
     }
+
+    navigate("/");
   };
 
   return (
-    <form onSubmit={handleLogin} className="space-y-4">
-      <div className="space-y-2">
-        <label htmlFor="identifier" className="text-sm font-medium text-zinc-700">
-          Email or Username
-        </label>
-        <Input
-          id="identifier"
-          type="text"
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          required
-          className="w-full"
-        />
+    <div className="space-y-6 w-full sm:w-[350px]">
+      <div className="flex flex-col items-center space-y-2">
+        <PodWaveLogo className="w-24 h-24" />
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Welcome back
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Enter your email to sign in to your account
+        </p>
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="password" className="text-sm font-medium text-zinc-700">
-          Password
-        </label>
-        <Input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          className="w-full"
-        />
-      </div>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input placeholder="m@example.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input type="password" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="w-full">
+            Sign In
+          </Button>
+        </form>
+      </Form>
 
-      <Button
-        type="submit"
-        className="w-full bg-zinc-900 hover:bg-zinc-800 text-white"
-        disabled={isLoading}
-      >
-        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-        Sign in
-      </Button>
-
-      <div className="mt-4 text-center">
-        <button
-          type="button"
+      <div className="flex flex-col space-y-2">
+        <Button
+          variant="outline"
           onClick={() => navigate("/recover-credentials")}
-          className="text-sm text-zinc-600 hover:text-zinc-900 transition-colors"
+          className="w-full"
         >
-          Forgot your credentials?
-        </button>
+          Forgot password?
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => navigate("/signup")}
+          className="w-full"
+        >
+          Create an account
+        </Button>
       </div>
-    </form>
+    </div>
   );
 };
