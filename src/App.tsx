@@ -2,9 +2,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Footer } from "./components/layout/Footer";
 import { LeftNavBar } from "./components/layout/LeftNavBar";
+import { RSSFeedRedirect } from "./components/podcast/RSSFeedRedirect";
+import { AuthWrapper } from "./components/auth/AuthWrapper";
+
+// Import pages
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 import RecoverCredentials from "./pages/RecoverCredentials";
@@ -23,10 +27,6 @@ import UserAccount from "./pages/UserAccount";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import Wizard from "./pages/Wizard";
 import PublishGuide from "./pages/PublishGuide";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Session } from "@supabase/supabase-js";
-import { useToast } from "./components/ui/use-toast";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,146 +37,6 @@ const queryClient = new QueryClient({
     },
   },
 });
-
-interface AuthWrapperProps {
-  children: React.ReactNode;
-}
-
-const AuthWrapper = ({ children }: AuthWrapperProps) => {
-  const [authChecked, setAuthChecked] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [session, setSession] = useState<Session | null>(null);
-  const navigate = useNavigate();
-  const { toast } = useToast();
-
-  useEffect(() => {
-    // Initial session check
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      if (error) {
-        console.error('Error checking session:', error);
-        toast({
-          title: "Authentication Error",
-          description: "There was a problem checking your login status.",
-          variant: "destructive",
-        });
-      }
-      setSession(session);
-      setIsAuthenticated(!!session);
-      setAuthChecked(true);
-
-      const currentPath = window.location.pathname;
-      if (!session && !isPublicRoute(currentPath)) {
-        navigate('/login');
-      }
-    });
-
-    // Set up auth state change listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      setSession(session);
-      setIsAuthenticated(!!session);
-      setAuthChecked(true);
-
-      const currentPath = window.location.pathname;
-      if (!session && !isPublicRoute(currentPath)) {
-        navigate('/login');
-      } else if (session && currentPath === '/login') {
-        navigate('/dashboard');
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, [navigate, toast]);
-
-  if (!authChecked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-zinc-900"></div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen flex">
-      {isAuthenticated && shouldShowSidebar(window.location.pathname) && <LeftNavBar />}
-      <div className={`flex-1 flex flex-col min-h-screen ${isAuthenticated && shouldShowSidebar(window.location.pathname) ? 'md:ml-16 ml-16' : ''}`}>
-        <div className="flex-1">
-          {children}
-        </div>
-        <Footer />
-      </div>
-    </div>
-  );
-};
-
-const isPublicRoute = (path: string): boolean => {
-  const publicPaths = [
-    '/login',
-    '/signup',
-    '/recover-credentials',
-    '/about'
-  ];
-  return publicPaths.some(p => path.startsWith(p));
-};
-
-const shouldShowSidebar = (path: string): boolean => {
-  const noSidebarPaths = [
-    '/login',
-    '/signup',
-    '/recover-credentials',
-    '/edit-podcast',
-    '/edit-episode',
-    '/edit-publisher',
-    '/new-publisher'
-  ];
-  return !noSidebarPaths.some(p => path.startsWith(p));
-};
-
-const RSSFeedRedirect = () => {
-  const { podcastId } = useParams();
-  const { toast } = useToast();
-  
-  useEffect(() => {
-    if (podcastId) {
-      const feedUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`;
-      
-      // First check if the podcast exists
-      const checkPodcast = async () => {
-        try {
-          const { data, error } = await supabase
-            .from('podcasts')
-            .select('id')
-            .eq('id', podcastId)
-            .single();
-
-          if (error || !data) {
-            toast({
-              title: "Error",
-              description: "Podcast not found",
-              variant: "destructive",
-            });
-            return;
-          }
-
-          // If podcast exists, redirect to the feed URL
-          window.location.href = feedUrl;
-        } catch (error) {
-          console.error('Error checking podcast:', error);
-          toast({
-            title: "Error",
-            description: "Failed to load RSS feed",
-            variant: "destructive",
-          });
-        }
-      };
-
-      checkPodcast();
-    }
-  }, [podcastId, toast]);
-
-  return null;
-};
 
 const App = () => {
   return (
