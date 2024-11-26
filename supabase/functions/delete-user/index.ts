@@ -13,8 +13,8 @@ Deno.serve(async (req) => {
 
   try {
     console.log('Delete user function called');
-    const { email } = await req.json()
-    console.log('Email to delete:', email);
+    const { uid } = await req.json()
+    console.log('User ID to delete:', uid);
 
     // Create a Supabase client with the service role key
     const supabaseAdmin = createClient(
@@ -28,26 +28,8 @@ Deno.serve(async (req) => {
       }
     )
 
-    // Get the user by email using the correct admin method
-    const { data: { users }, error: getUserError } = await supabaseAdmin.auth.admin.listUsers({
-      filters: {
-        email: email
-      }
-    })
-    
-    if (getUserError || !users || users.length === 0) {
-      console.error('Error getting user:', getUserError);
-      return new Response(
-        JSON.stringify({ error: 'User not found' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 404 }
-      )
-    }
-
-    const user = users[0]
-    console.log('Found user:', user.id);
-
-    // Delete the user
-    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(user.id)
+    // Delete the user directly using their ID
+    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(uid)
 
     if (deleteError) {
       console.error('Error deleting user:', deleteError);

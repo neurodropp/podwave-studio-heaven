@@ -25,10 +25,10 @@ export function UserAccountForm({
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const deleteAuthUser = async (email: string) => {
+  const deleteAuthUser = async (uid: string) => {
     try {
       const { data, error } = await supabase.functions.invoke('delete-user', {
-        body: { email }
+        body: { uid }
       });
 
       if (error) throw error;
@@ -71,7 +71,7 @@ export function UserAccountForm({
       if (profileDeleteError) throw profileDeleteError;
 
       // Delete the auth user using our Edge Function
-      await deleteAuthUser(user.email);
+      await deleteAuthUser(user.id);
 
       // Sign out the user
       await supabase.auth.signOut();
