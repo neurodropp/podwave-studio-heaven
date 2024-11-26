@@ -18,11 +18,22 @@ export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
 
   const handleImageUpload = async (file: File) => {
     try {
+      // Get the current session to ensure user is authenticated
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !session) {
+        throw new Error('Authentication required');
+      }
+
       const fileExt = file.name.split('.').pop();
       const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      
       const { error: uploadError, data } = await supabase.storage
         .from('podcast-covers')
-        .upload(fileName, file);
+        .upload(fileName, file, {
+          upsert: false,
+          contentType: file.type
+        });
 
       if (uploadError) {
         throw uploadError;
@@ -32,16 +43,16 @@ export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
         .from('podcast-covers')
         .getPublicUrl(fileName);
 
-      form.setValue('coverImageUrl', publicUrl); // Updated field name
+      form.setValue('coverImageUrl', publicUrl);
       
       return publicUrl;
     } catch (error) {
+      console.error('Upload error:', error);
       toast({
         title: "Error",
-        description: "Failed to upload image. Please try again.",
+        description: error.message || "Failed to upload image. Please try again.",
         variant: "destructive",
       });
-      console.error('Upload error:', error);
       return null;
     }
   };
