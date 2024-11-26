@@ -4,7 +4,7 @@ interface PodWaveLogoProps {
   className?: string;
 }
 
-export const PodWaveLogo = ({ className = "w-full h-full" }: PodWaveLogoProps) => {
+export const PodWaveLogo = ({ className = "w-[170%] h-[170%]" }: PodWaveLogoProps) => {
   return (
     <svg
       className={className}
