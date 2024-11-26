@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { useNavigate } from "react-router-dom";
+import { PodWaveLogo } from "@/components/common/PodWaveLogo";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -9,9 +10,7 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4">
       <div className="w-full max-w-md space-y-8 animate-fade-up">
         <div className="text-center">
-          <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
-            PodWave
-          </h1>
+          <PodWaveLogo className="w-24 h-24 mx-auto" />
           <h2 className="mt-1 text-3xl font-bold bg-gradient-to-b from-pink-500 to-blue-500 bg-clip-text text-transparent">
             Studio Heaven
           </h2>
