@@ -6,6 +6,7 @@ import { PodcastsSection } from "@/components/dashboard/PodcastsSection";
 import { EpisodesSection } from "@/components/dashboard/EpisodesSection";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { PodWaveLogo } from "@/components/common/PodWaveLogo";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -39,16 +40,19 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mb-8 flex flex-col gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-            Hello {getFormattedName() || 'there'}!
-          </h1>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
-            Welcome to your PodWave dashboard
-          </h2>
-          <p className="mt-2 text-sm text-gray-500">
-            Your central hub for managing all your podcasting assets. Create and manage your publishers, podcasts, and episodes all in one place.
-          </p>
+        <div className="flex items-start gap-6">
+          <PodWaveLogo className="w-24 h-24" />
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+              Hello {getFormattedName() || 'there'}!
+            </h1>
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+              Welcome to your PodWave dashboard
+            </h2>
+            <p className="mt-2 text-sm text-gray-500">
+              Your central hub for managing all your podcasting assets. Create and manage your publishers, podcasts, and episodes all in one place.
+            </p>
+          </div>
         </div>
         <div className="flex flex-row gap-4 flex-wrap md:flex-nowrap">
           <Button 
