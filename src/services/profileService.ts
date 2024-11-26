@@ -58,25 +58,40 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
 }
 
 export async function updateProfile(userId: string, data: Partial<Profile>) {
-  // First update the profile in the profiles table
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({
-      ...data,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', userId);
+  try {
+    // First update the auth user metadata
+    const { error: authError } = await supabase.auth.updateUser({
+      data: {
+        first_name: data.first_name,
+        last_name: data.last_name,
+        username: data.username
+      }
+    });
 
-  if (profileError) throw profileError;
+    if (authError) throw authError;
 
-  // Then update the auth user metadata
-  const { error: authError } = await supabase.auth.updateUser({
-    data: {
-      first_name: data.first_name,
-      last_name: data.last_name,
-      username: data.username
-    }
-  });
+    // Then update the profile in the profiles table
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({
+        ...data,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', userId);
 
-  if (authError) throw authError;
+    if (profileError) throw profileError;
+
+    // Return the updated profile
+    const { data: updatedProfile, error: fetchError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (fetchError) throw fetchError;
+    return updatedProfile;
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    throw error;
+  }
 }
