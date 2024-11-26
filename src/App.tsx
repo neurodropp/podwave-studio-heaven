@@ -135,12 +135,45 @@ const shouldShowSidebar = (path: string): boolean => {
 
 const RSSFeedRedirect = () => {
   const { podcastId } = useParams();
+  const { toast } = useToast();
   
   useEffect(() => {
     if (podcastId) {
-      window.location.href = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`;
+      const feedUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`;
+      
+      // First check if the podcast exists
+      const checkPodcast = async () => {
+        try {
+          const { data, error } = await supabase
+            .from('podcasts')
+            .select('id')
+            .eq('id', podcastId)
+            .single();
+
+          if (error || !data) {
+            toast({
+              title: "Error",
+              description: "Podcast not found",
+              variant: "destructive",
+            });
+            return;
+          }
+
+          // If podcast exists, redirect to the feed URL
+          window.location.href = feedUrl;
+        } catch (error) {
+          console.error('Error checking podcast:', error);
+          toast({
+            title: "Error",
+            description: "Failed to load RSS feed",
+            variant: "destructive",
+          });
+        }
+      };
+
+      checkPodcast();
     }
-  }, [podcastId]);
+  }, [podcastId, toast]);
 
   return null;
 };

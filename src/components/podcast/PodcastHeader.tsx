@@ -19,9 +19,7 @@ export const PodcastHeader = ({
   
   const handleRSSClick = () => {
     if (podcastId) {
-      const baseUrl = window.location.origin;
-      const rssUrl = `${baseUrl}/podcast/${podcastId}/feed.xml`;
-      window.open(rssUrl, '_blank');
+      navigate(`/podcast/${podcastId}/feed.xml`);
     }
   };
 
