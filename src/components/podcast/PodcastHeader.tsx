@@ -37,29 +37,29 @@ export const PodcastHeader = ({
       <div className="flex items-center gap-2">
         {podcastId && (
           <Button
-            variant="outline"
-            size="icon"
+            className="bg-orange-500 hover:bg-orange-600 text-white font-medium px-6 py-2 rounded-lg flex items-center gap-2"
             onClick={handleRSSClick}
           >
-            <Rss className="h-4 w-4" />
+            <Rss className="h-5 w-5" />
+            RSS Feed
           </Button>
         )}
         {onEdit && (
           <Button
-            variant="outline"
-            size="icon"
+            className="bg-black hover:bg-gray-800 text-white font-medium px-6 py-2 rounded-lg flex items-center gap-2"
             onClick={onEdit}
           >
-            <Pencil className="h-4 w-4" />
+            <Pencil className="h-5 w-5" />
+            Edit Podcast
           </Button>
         )}
         {onDelete && (
           <Button
-            variant="outline"
-            size="icon"
+            className="bg-red-500 hover:bg-red-600 text-white font-medium px-6 py-2 rounded-lg flex items-center gap-2"
             onClick={onDelete}
           >
-            <Trash className="h-4 w-4" />
+            <Trash className="h-5 w-5" />
+            Delete Podcast
           </Button>
         )}
       </div>
