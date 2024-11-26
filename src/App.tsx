@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Footer } from "./components/layout/Footer";
 import { LeftNavBar } from "./components/layout/LeftNavBar";
 import Login from "./pages/Login";
@@ -133,6 +133,18 @@ const shouldShowSidebar = (path: string): boolean => {
   return !noSidebarPaths.some(p => path.startsWith(p));
 };
 
+const RSSFeedRedirect = () => {
+  const { podcastId } = useParams();
+  
+  useEffect(() => {
+    if (podcastId) {
+      window.location.href = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`;
+    }
+  }, [podcastId]);
+
+  return null;
+};
+
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
@@ -163,6 +175,9 @@ const App = () => {
               <Route path="/publisher/:id" element={<PublisherDetails />} />
               <Route path="/publisher/:id/edit" element={<EditPublisher />} />
               <Route path="/account" element={<UserAccount />} />
+              
+              {/* RSS Feed Route */}
+              <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
             </Routes>
           </AuthWrapper>
         </TooltipProvider>

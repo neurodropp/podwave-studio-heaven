@@ -19,8 +19,8 @@ export const PodcastHeader = ({
   
   const handleRSSClick = () => {
     if (podcastId) {
-      // Use the correct Supabase project URL for the Edge Function
-      const rssUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss-feed?podcastId=${podcastId}`;
+      const baseUrl = window.location.origin;
+      const rssUrl = `${baseUrl}/podcast/${podcastId}/feed.xml`;
       window.open(rssUrl, '_blank');
     }
   };
