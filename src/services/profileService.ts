@@ -58,7 +58,8 @@ export async function getOrCreateProfile(userId: string, userEmail: string): Pro
 }
 
 export async function updateProfile(userId: string, data: Partial<Profile>) {
-  const { error } = await supabase
+  // First update the profile in the profiles table
+  const { error: profileError } = await supabase
     .from('profiles')
     .update({
       ...data,
@@ -66,5 +67,16 @@ export async function updateProfile(userId: string, data: Partial<Profile>) {
     })
     .eq('id', userId);
 
-  if (error) throw error;
+  if (profileError) throw profileError;
+
+  // Then update the auth user metadata
+  const { error: authError } = await supabase.auth.updateUser({
+    data: {
+      first_name: data.first_name,
+      last_name: data.last_name,
+      username: data.username
+    }
+  });
+
+  if (authError) throw authError;
 }
