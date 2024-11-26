@@ -4,6 +4,11 @@ import { corsHeaders } from '../_shared/cors.ts'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+// Cache object to store RSS feeds
+const rssCache = new Map<string, { xml: string; timestamp: number }>()
+const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -21,7 +26,18 @@ serve(async (req) => {
       )
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+    // Check cache first
+    const cached = rssCache.get(podcastId)
+    const now = Date.now()
+    if (cached && (now - cached.timestamp) < CACHE_TTL) {
+      return new Response(cached.xml, {
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/xml',
+          'Cache-Control': 'public, max-age=300'
+        }
+      })
+    }
 
     // Fetch podcast data
     const { data: podcast, error: podcastError } = await supabase
@@ -67,6 +83,31 @@ serve(async (req) => {
     }
 
     const rssXml = generateRSSFeed(rssData)
+    
+    // Update cache
+    rssCache.set(podcastId, { xml: rssXml, timestamp: now })
+
+    // Set up real-time subscription for this podcast
+    const channel = supabase.channel(`rss_${podcastId}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'podcasts',
+        filter: `id=eq.${podcastId}`
+      }, () => {
+        // Invalidate cache on podcast changes
+        rssCache.delete(podcastId)
+      })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'episodes',
+        filter: `podcast_id=eq.${podcastId}`
+      }, () => {
+        // Invalidate cache on episode changes
+        rssCache.delete(podcastId)
+      })
+      .subscribe()
 
     return new Response(
       rssXml,
@@ -127,7 +168,7 @@ const generateRSSFeed = (podcast) => {
 }
 
 const escapeXml = (unsafe: string): string => {
-  return unsafe.replace(/[<>&'"]/g, (c) => {
+  return unsafe?.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case '<': return '&lt;'
       case '>': return '&gt;'
@@ -136,7 +177,7 @@ const escapeXml = (unsafe: string): string => {
       case '"': return '&quot;'
       default: return c
     }
-  })
+  }) ?? ''
 }
 
 const formatRFC2822 = (date: Date): string => {
