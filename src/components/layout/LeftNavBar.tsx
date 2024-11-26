@@ -12,11 +12,17 @@ export const LeftNavBar = () => {
 
   const handleLogout = async () => {
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+      // First clear any local storage items
+      localStorage.clear();
       
-      // Clear any local storage items if needed
-      localStorage.removeItem('supabase.auth.token');
+      // Then attempt to sign out from Supabase
+      const { error } = await supabase.auth.signOut({
+        scope: 'local'  // Only clear the current session, not all sessions
+      });
+      
+      if (error && error.message !== "session_not_found") {
+        throw error;
+      }
       
       // Navigate to login page after successful logout
       navigate("/login", { replace: true });
