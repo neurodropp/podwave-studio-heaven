@@ -12,9 +12,16 @@ export const LeftNavBar = () => {
 
   const handleLogout = async () => {
     try {
-      await supabase.auth.signOut();
-      navigate("/login");
-    } catch (error) {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      // Clear any local storage items if needed
+      localStorage.removeItem('supabase.auth.token');
+      
+      // Navigate to login page after successful logout
+      navigate("/login", { replace: true });
+    } catch (error: any) {
+      console.error('Logout error:', error);
       toast({
         title: "Error",
         description: "Failed to log out. Please try again.",
