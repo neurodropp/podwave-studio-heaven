@@ -6,13 +6,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
-import { Image, Trash2 } from "lucide-react";
 import { UseFormReturn } from "react-hook-form";
 import { Publisher } from "@/types/podcast";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { useRef } from "react";
+import { PublisherImagePreview } from "./PublisherImagePreview";
+import { ImageUploadButtons } from "./ImageUploadButtons";
 
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b";
 
@@ -28,7 +28,7 @@ export const PublisherImageUpload = ({
     try {
       const fileExt = file.name.split('.').pop();
       const fileName = `${crypto.randomUUID()}.${fileExt}`;
-      const { error: uploadError, data } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('publisher-images')
         .upload(fileName, file);
 
@@ -40,9 +40,7 @@ export const PublisherImageUpload = ({
         .from('publisher-images')
         .getPublicUrl(fileName);
 
-      // Update the form with the new profileImage
       form.setValue('profileImage', publicUrl);
-      
       return publicUrl;
     } catch (error) {
       toast({
@@ -55,6 +53,32 @@ export const PublisherImageUpload = ({
     }
   };
 
+  const handleImageDelete = async (imageUrl: string) => {
+    try {
+      const fileName = imageUrl.split('/').pop();
+      if (!fileName) return;
+
+      const { error } = await supabase.storage
+        .from('publisher-images')
+        .remove([fileName]);
+
+      if (error) throw error;
+
+      form.setValue('profileImage', null);
+      toast({
+        title: "Success",
+        description: "Image deleted successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete image. Please try again.",
+        variant: "destructive",
+      });
+      console.error('Delete error:', error);
+    }
+  };
+
   return (
     <FormField
       control={form.control}
@@ -64,23 +88,7 @@ export const PublisherImageUpload = ({
           <FormLabel>Profile Image</FormLabel>
           <FormControl>
             <div className="flex items-center gap-4">
-              <div className="h-32 w-32 overflow-hidden rounded-lg border bg-gray-100">
-                {value ? (
-                  <img
-                    src={value}
-                    alt="Profile preview"
-                    className="h-full w-full object-cover"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = FALLBACK_IMAGE;
-                    }}
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <Image className="h-8 w-8 text-gray-400" />
-                  </div>
-                )}
-              </div>
+              <PublisherImagePreview imageUrl={value} fallbackImage={FALLBACK_IMAGE} />
               <div className="flex flex-col gap-2">
                 <input
                   type="file"
@@ -97,26 +105,11 @@ export const PublisherImageUpload = ({
                   }}
                   className="hidden"
                 />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2"
-                >
-                  <Image className="h-4 w-4" />
-                  Add Image
-                </Button>
-                {value && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => onChange(null)}
-                    className="flex items-center gap-2 text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Remove
-                  </Button>
-                )}
+                <ImageUploadButtons
+                  fileInputRef={fileInputRef}
+                  hasImage={!!value}
+                  onRemove={() => value && handleImageDelete(value)}
+                />
               </div>
             </div>
           </FormControl>
