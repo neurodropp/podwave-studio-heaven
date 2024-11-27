@@ -14,6 +14,8 @@ import { ContactLinksList } from "@/components/publisher/ContactLinksList";
 import { PublisherImageUpload } from "@/components/publisher/PublisherImageUpload";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
+import { usePublisherForm } from "@/hooks/usePublisherForm";
+import { usePublisherQuery } from "@/hooks/usePublisherQuery";
 
 const EditPublisher = () => {
   const { id } = useParams();
@@ -22,35 +24,8 @@ const EditPublisher = () => {
   const queryClient = useQueryClient();
   const [editingContact, setEditingContact] = useState<string | null>(null);
 
-  const { data: publisher, isLoading } = useQuery({
-    queryKey: ["publisher", id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('publishers')
-        .select('*, contact_links')
-        .eq('id', id)
-        .single();
-      
-      if (error) {
-        toast({
-          title: "Error",
-          description: "Failed to load publisher details. Please try again.",
-          variant: "destructive",
-        });
-        throw error;
-      }
-
-      // Transform the data to match our expected types
-      return {
-        ...data,
-        profileImage: data.profile_image_url,
-        // Ensure contactLinks is properly typed and transformed
-        contactLinks: Array.isArray(data.contact_links) 
-          ? (data.contact_links as ContactLink[])
-          : []
-      };
-    },
-  });
+  const { data: publisher, isLoading } = usePublisherQuery(id, toast);
+  const form = usePublisherForm(publisher);
 
   const updatePublisherMutation = useMutation({
     mutationFn: async (values: Publisher) => {
@@ -62,7 +37,7 @@ const EditPublisher = () => {
           website: values.website,
           email: values.email,
           profile_image_url: values.profileImage,
-          contact_links: values.contactLinks
+          contact_links: values.contactLinks || []
         })
         .eq('id', id)
         .select()
@@ -88,19 +63,6 @@ const EditPublisher = () => {
     },
   });
 
-  const form = useForm<Publisher>({
-    resolver: zodResolver(publisherSchema),
-    defaultValues: {
-      name: "",
-      description: "",
-      website: "",
-      email: "",
-      profileImage: "",
-      contactLinks: []
-    },
-    values: publisher // This will update form values when publisher data is loaded
-  });
-
   const onSubmit = async (values: Publisher) => {
     updatePublisherMutation.mutate(values);
   };
@@ -110,7 +72,6 @@ const EditPublisher = () => {
     const updatedLinks = [...currentLinks, contact];
     form.setValue("contactLinks", updatedLinks);
     
-    // Update the publisher immediately when adding a contact
     const currentValues = form.getValues();
     updatePublisherMutation.mutate({
       ...currentValues,
@@ -126,7 +87,6 @@ const EditPublisher = () => {
     );
     form.setValue("contactLinks", updatedLinks);
     
-    // Update the publisher immediately when editing a contact
     const currentValues = form.getValues();
     updatePublisherMutation.mutate({
       ...currentValues,
@@ -139,7 +99,6 @@ const EditPublisher = () => {
     const updatedLinks = currentLinks.filter((link) => link.id !== contactId);
     form.setValue("contactLinks", updatedLinks);
     
-    // Update the publisher immediately when removing a contact
     const currentValues = form.getValues();
     updatePublisherMutation.mutate({
       ...currentValues,
