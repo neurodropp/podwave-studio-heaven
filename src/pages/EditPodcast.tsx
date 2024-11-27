@@ -63,6 +63,8 @@ const EditPodcast = () => {
           description: values.description,
           author: values.author,
           category: values.category,
+          category_2: values.category_2 || null,
+          category_3: values.category_3 || null,
           language: values.language,
           explicit: values.explicit === 'true',
           copyright: values.copyright,
