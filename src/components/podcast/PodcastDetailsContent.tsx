@@ -4,6 +4,8 @@ import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
 import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
 import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
+import { PodcastStats } from "@/components/podcast/PodcastStats";
+import { PodcastAdditionalInfo } from "@/components/podcast/PodcastAdditionalInfo";
 import { useNavigate } from "react-router-dom";
 
 interface PodcastDetailsContentProps {
