@@ -40,7 +40,7 @@ export const PodcastDetailsContent = ({
         />
       </div>
 
-      <div className="grid gap-8 md:grid-cols-[300px_1fr]">
+      <div className="grid gap-8 grid-cols-1 lg:grid-cols-[300px_1fr_300px]">
         <div>
           <img
             src={podcast.coverImage}
@@ -49,21 +49,34 @@ export const PodcastDetailsContent = ({
           />
         </div>
 
-        <PodcastMainContent podcast={podcast} />
-      </div>
+        <div className="space-y-8">
+          <p className="text-gray-700">{podcast.description}</p>
+          <PodcastStats podcast={podcast} />
+          <PodcastAnalytics podcast={podcast} />
+          <PodcastPlatforms platforms={podcast.platforms || []} />
 
-      <PodcastAnalytics podcast={podcast} />
-      <PodcastPlatforms platforms={podcast.platforms || []} />
+          <div className="mt-8">
+            <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
+            <EpisodeList
+              episodes={podcast.episodes}
+              podcastId={id}
+              sortField={sortField}
+              sortDirection={sortDirection}
+              onSort={onSort}
+            />
+          </div>
+        </div>
 
-      <div className="mt-8">
-        <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
-        <EpisodeList
-          episodes={podcast.episodes}
-          podcastId={id}
-          sortField={sortField}
-          sortDirection={sortDirection}
-          onSort={onSort}
-        />
+        <div>
+          <PodcastAdditionalInfo
+            author={podcast.author}
+            category={podcast.category}
+            language={podcast.language}
+            explicit={podcast.explicit}
+            copyright={podcast.copyright}
+            website={podcast.website}
+          />
+        </div>
       </div>
 
       <DeleteConfirmationDialog
