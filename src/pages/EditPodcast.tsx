@@ -62,7 +62,6 @@ const EditPodcast = () => {
           title: values.title,
           description: values.description,
           author: values.author,
-          email: values.email, // Add email field here
           category: values.category,
           language: values.language,
           explicit: values.explicit === 'true',
