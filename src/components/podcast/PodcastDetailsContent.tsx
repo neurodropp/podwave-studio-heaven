@@ -4,8 +4,6 @@ import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
 import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
 import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
-import { PodcastStats } from "@/components/podcast/PodcastStats";
-import { PodcastAdditionalInfo } from "@/components/podcast/PodcastAdditionalInfo";
 import { useNavigate } from "react-router-dom";
 
 interface PodcastDetailsContentProps {
@@ -42,7 +40,7 @@ export const PodcastDetailsContent = ({
         />
       </div>
 
-      <div className="grid gap-8 grid-cols-1 lg:grid-cols-[300px_1fr_300px]">
+      <div className="grid gap-8 md:grid-cols-[300px_1fr]">
         <div>
           <img
             src={podcast.coverImage}
@@ -51,34 +49,21 @@ export const PodcastDetailsContent = ({
           />
         </div>
 
-        <div className="space-y-8">
-          <p className="text-gray-700">{podcast.description}</p>
-          <PodcastStats podcast={podcast} />
-          <PodcastAnalytics podcast={podcast} />
-          <PodcastPlatforms platforms={podcast.platforms || []} />
+        <PodcastMainContent podcast={podcast} />
+      </div>
 
-          <div className="mt-8">
-            <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
-            <EpisodeList
-              episodes={podcast.episodes}
-              podcastId={id}
-              sortField={sortField}
-              sortDirection={sortDirection}
-              onSort={onSort}
-            />
-          </div>
-        </div>
+      <PodcastAnalytics podcast={podcast} />
+      <PodcastPlatforms platforms={podcast.platforms || []} />
 
-        <div>
-          <PodcastAdditionalInfo
-            author={podcast.author}
-            category={podcast.category}
-            language={podcast.language}
-            explicit={podcast.explicit}
-            copyright={podcast.copyright}
-            website={podcast.website}
-          />
-        </div>
+      <div className="mt-8">
+        <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
+        <EpisodeList
+          episodes={podcast.episodes}
+          podcastId={id}
+          sortField={sortField}
+          sortDirection={sortDirection}
+          onSort={onSort}
+        />
       </div>
 
       <DeleteConfirmationDialog
