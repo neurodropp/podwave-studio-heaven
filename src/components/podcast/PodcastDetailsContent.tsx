@@ -30,13 +30,15 @@ export const PodcastDetailsContent = ({
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <PodcastHeader
-        title={podcast.title}
-        podcastId={id}
-        onBack={() => navigate('/dashboard')}
-        onDelete={() => setIsDeleteDialogOpen(true)}
-      />
+    <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
+      <div className="mb-12">
+        <PodcastHeader
+          title={podcast.title}
+          podcastId={id}
+          onBack={() => navigate('/dashboard')}
+          onDelete={() => setIsDeleteDialogOpen(true)}
+        />
+      </div>
 
       <div className="grid gap-8 md:grid-cols-[300px_1fr]">
         <div>

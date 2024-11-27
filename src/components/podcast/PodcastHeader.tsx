@@ -24,21 +24,18 @@ export const PodcastHeader = ({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => navigate('/dashboard')}
-          className="p-2"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span className="ml-2">Back to Dashboard</span>
-        </Button>
-      </div>
-      
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">{title}</h1>
+    <div className="flex flex-col gap-8">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/dashboard')}
+            className="p-2 h-auto"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Dashboard
+          </Button>
+        </div>
         <div className="flex items-center gap-2">
           {podcastId && (
             <Button
@@ -69,6 +66,7 @@ export const PodcastHeader = ({
           )}
         </div>
       </div>
+      <h1 className="text-2xl font-bold">{title}</h1>
     </div>
   );
 };
