@@ -26,8 +26,10 @@ export const PodcastMetadata = ({
 }) => {
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-2">
-        <CategorySelect form={form} />
+      <div className="grid gap-6">
+        <CategorySelect form={form} name="category" label="Primary Category" />
+        <CategorySelect form={form} name="category_2" label="Secondary Category" isOptional />
+        <CategorySelect form={form} name="category_3" label="Tertiary Category" isOptional />
         <LanguageSelect form={form} />
       </div>
 
@@ -54,23 +56,6 @@ export const PodcastMetadata = ({
             </Select>
             <FormDescription>
               Mark if your podcast contains explicit content
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={form.control}
-        name="contact_email"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Contact Email</FormLabel>
-            <FormControl>
-              <Input type="email" placeholder="podcast@example.com" {...field} />
-            </FormControl>
-            <FormDescription>
-              Email address for listener inquiries
             </FormDescription>
             <FormMessage />
           </FormItem>

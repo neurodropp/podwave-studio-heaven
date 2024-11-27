@@ -7,17 +7,24 @@ import { PODCAST_CATEGORIES } from "../constants/categories";
 
 interface CategorySelectProps {
   form: UseFormReturn<PodcastFormValues>;
+  name: "category" | "category_2" | "category_3";
+  label: string;
+  isOptional?: boolean;
 }
 
-export const CategorySelect = ({ form }: CategorySelectProps) => {
+export const CategorySelect = ({ form, name, label, isOptional = false }: CategorySelectProps) => {
   return (
     <FormField
       control={form.control}
-      name="category"
+      name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>Primary Category</FormLabel>
-          <Select onValueChange={field.onChange} defaultValue={field.value}>
+          <FormLabel>{label}{isOptional && " (Optional)"}</FormLabel>
+          <Select 
+            onValueChange={field.onChange} 
+            defaultValue={field.value}
+            value={field.value || ""}
+          >
             <FormControl>
               <SelectTrigger>
                 <SelectValue placeholder="Select a category" />
@@ -25,6 +32,9 @@ export const CategorySelect = ({ form }: CategorySelectProps) => {
             </FormControl>
             <SelectContent>
               <ScrollArea className="h-80">
+                {isOptional && (
+                  <SelectItem value="">None</SelectItem>
+                )}
                 {Object.entries(PODCAST_CATEGORIES).map(([mainCategory, subCategories]) => (
                   <div key={mainCategory}>
                     <SelectItem value={mainCategory}>{mainCategory}</SelectItem>
