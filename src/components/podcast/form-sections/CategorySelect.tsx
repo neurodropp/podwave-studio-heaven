@@ -21,9 +21,11 @@ export const CategorySelect = ({ form, name, label, isOptional = false }: Catego
         <FormItem>
           <FormLabel>{label}{isOptional && " (Optional)"}</FormLabel>
           <Select 
-            onValueChange={field.onChange} 
-            defaultValue={field.value}
-            value={field.value || ""}
+            onValueChange={(value) => {
+              // Convert "none" back to empty string for the form value
+              field.onChange(value === "none" ? "" : value);
+            }}
+            value={field.value || "none"}
           >
             <FormControl>
               <SelectTrigger>
@@ -33,7 +35,7 @@ export const CategorySelect = ({ form, name, label, isOptional = false }: Catego
             <SelectContent>
               <ScrollArea className="h-80">
                 {isOptional && (
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="none">None</SelectItem>
                 )}
                 {Object.entries(PODCAST_CATEGORIES).map(([mainCategory, subCategories]) => (
                   <div key={mainCategory}>
