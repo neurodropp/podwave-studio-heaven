@@ -25,9 +25,13 @@ export const PublisherSelect = ({ form }: PublisherSelectProps) => {
   const { data: publishers = [] } = useQuery({
     queryKey: ['publishers'],
     queryFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) throw new Error('Not authenticated');
+
       const { data, error } = await supabase
         .from('publishers')
-        .select('id, name');
+        .select('id, name')
+        .eq('user_id', session.user.id);
       
       if (error) throw error;
       return data || [];
@@ -41,7 +45,11 @@ export const PublisherSelect = ({ form }: PublisherSelectProps) => {
       render={({ field }) => (
         <FormItem>
           <FormLabel>Publisher</FormLabel>
-          <Select onValueChange={field.onChange} defaultValue={field.value}>
+          <Select 
+            onValueChange={field.onChange} 
+            defaultValue={field.value}
+            value={field.value}
+          >
             <FormControl>
               <SelectTrigger>
                 <SelectValue placeholder="Select a publisher" />

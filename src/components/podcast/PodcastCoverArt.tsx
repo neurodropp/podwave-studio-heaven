@@ -18,7 +18,6 @@ export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
 
   const handleImageUpload = async (file: File) => {
     try {
-      // Get the current session to ensure user is authenticated
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError || !session) {
