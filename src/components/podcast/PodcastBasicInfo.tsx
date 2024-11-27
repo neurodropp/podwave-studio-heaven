@@ -72,7 +72,7 @@ export const PodcastBasicInfo = ({
 
         <FormField
           control={form.control}
-          name="email"
+          name="contact_email"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Contact Email</FormLabel>
