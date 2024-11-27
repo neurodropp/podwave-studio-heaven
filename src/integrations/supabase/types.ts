@@ -80,7 +80,6 @@ export type Database = {
           category: string
           category_2: string | null
           category_3: string | null
-          contact_email: string | null
           copyright: string | null
           cover_image_url: string | null
           created_at: string | null
@@ -99,7 +98,6 @@ export type Database = {
           category: string
           category_2?: string | null
           category_3?: string | null
-          contact_email?: string | null
           copyright?: string | null
           cover_image_url?: string | null
           created_at?: string | null
@@ -118,7 +116,6 @@ export type Database = {
           category?: string
           category_2?: string | null
           category_3?: string | null
-          contact_email?: string | null
           copyright?: string | null
           cover_image_url?: string | null
           created_at?: string | null

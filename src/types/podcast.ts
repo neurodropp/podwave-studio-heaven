@@ -13,7 +13,6 @@ export const podcastSchema = z.object({
   website: z.string().url("Must be a valid URL").optional(),
   coverImageUrl: z.any().optional(),
   publisherId: z.string().min(1, "Publisher is required"),
-  contact_email: z.string().email("Invalid email address").optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 });
@@ -97,4 +96,3 @@ export interface PodcastWithEpisodesAndAnalytics extends Podcast {
   episodes?: EpisodeWithAnalytics[];
   analytics?: Analytics[];
 }
-
