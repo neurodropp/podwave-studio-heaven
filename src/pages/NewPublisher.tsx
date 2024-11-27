@@ -6,9 +6,12 @@ import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { Publisher, publisherSchema } from "@/types/podcast";
+import { Publisher, publisherSchema, ContactLink } from "@/types/podcast";
 import { PublisherFormFields } from "@/components/publisher/PublisherFormFields";
 import { PublisherImageUpload } from "@/components/publisher/PublisherImageUpload";
+import { FormLabel } from "@/components/ui/form";
+import { AddContactDialog } from "@/components/publisher/AddContactDialog";
+import { ContactLinksList } from "@/components/publisher/ContactLinksList";
 import { supabase } from "@/integrations/supabase/client";
 
 const NewPublisher = () => {
@@ -41,6 +44,7 @@ const NewPublisher = () => {
           user_id: user.id,
           logo_url: values.logo,
           profile_image_url: values.profileImage,
+          contact_links: values.contactLinks,
         })
         .select()
         .single();
@@ -69,6 +73,26 @@ const NewPublisher = () => {
     createPublisherMutation.mutate(values);
   };
 
+  const handleAddContact = (contact: ContactLink) => {
+    const currentLinks = form.getValues("contactLinks") || [];
+    const updatedLinks = [...currentLinks, contact];
+    form.setValue("contactLinks", updatedLinks);
+  };
+
+  const handleEditContact = (contact: ContactLink) => {
+    const currentLinks = form.getValues("contactLinks") || [];
+    const updatedLinks = currentLinks.map((link) =>
+      link.id === contact.id ? contact : link
+    );
+    form.setValue("contactLinks", updatedLinks);
+  };
+
+  const handleRemoveContact = (contactId: string) => {
+    const currentLinks = form.getValues("contactLinks") || [];
+    const updatedLinks = currentLinks.filter((link) => link.id !== contactId);
+    form.setValue("contactLinks", updatedLinks);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-3xl">
@@ -93,6 +117,18 @@ const NewPublisher = () => {
             <div className="rounded-lg border bg-card p-6 space-y-6">
               <PublisherImageUpload form={form} />
               <PublisherFormFields form={form} />
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <FormLabel>Contact Links</FormLabel>
+                  <AddContactDialog onAddContact={handleAddContact} />
+                </div>
+                <ContactLinksList
+                  contactLinks={form.watch("contactLinks")}
+                  onRemoveContact={handleRemoveContact}
+                  onEditContact={handleEditContact}
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-4">
