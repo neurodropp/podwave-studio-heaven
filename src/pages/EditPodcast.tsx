@@ -27,7 +27,10 @@ const EditPodcast = () => {
 
       const { data, error } = await supabase
         .from('podcasts')
-        .select('*')
+        .select(`
+          *,
+          publisher:publishers(id, name)
+        `)
         .eq('id', id)
         .single();
       
@@ -59,6 +62,7 @@ const EditPodcast = () => {
           title: values.title,
           description: values.description,
           author: values.author,
+          email: values.email,
           category: values.category,
           language: values.language,
           explicit: values.explicit === 'true',

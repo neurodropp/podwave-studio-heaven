@@ -30,7 +30,7 @@ export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
       const { error: uploadError, data } = await supabase.storage
         .from('podcast-covers')
         .upload(fileName, file, {
-          upsert: false,
+          upsert: true,
           contentType: file.type
         });
 
@@ -42,7 +42,7 @@ export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
         .from('podcast-covers')
         .getPublicUrl(fileName);
 
-      form.setValue('coverImageUrl', publicUrl);
+      form.setValue('coverImageUrl', publicUrl, { shouldDirty: true });
       
       return publicUrl;
     } catch (error) {
@@ -111,7 +111,10 @@ export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => onChange(null)}
+                    onClick={() => {
+                      onChange(null);
+                      form.setValue('coverImageUrl', null, { shouldDirty: true });
+                    }}
                     className="flex items-center gap-2 text-destructive hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />

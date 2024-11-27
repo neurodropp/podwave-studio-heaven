@@ -82,7 +82,11 @@ export const PodcastMetadata = ({
         render={({ field }) => (
           <FormItem>
             <FormLabel>Content Rating</FormLabel>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
+            <Select 
+              onValueChange={field.onChange} 
+              defaultValue={field.value}
+              value={field.value}
+            >
               <FormControl>
                 <SelectTrigger>
                   <SelectValue placeholder="Select content rating" />
