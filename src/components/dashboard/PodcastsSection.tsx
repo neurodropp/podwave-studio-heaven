@@ -18,12 +18,29 @@ export const PodcastsSection = () => {
   const { data: podcasts = [], isLoading } = useQuery({
     queryKey: ['podcasts'],
     queryFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        throw new Error('Not authenticated');
+      }
+
+      // First get the user's publishers
+      const { data: userPublishers } = await supabase
+        .from('publishers')
+        .select('id')
+        .eq('user_id', session.user.id);
+
+      if (!userPublishers?.length) return [];
+
+      const publisherIds = userPublishers.map(pub => pub.id);
+
+      // Then get podcasts for those publishers
       const { data: podcastsData, error: podcastsError } = await supabase
         .from('podcasts')
         .select(`
           *,
           episodes (*)
-        `);
+        `)
+        .in('publisher_id', publisherIds);
 
       if (podcastsError) throw podcastsError;
 
