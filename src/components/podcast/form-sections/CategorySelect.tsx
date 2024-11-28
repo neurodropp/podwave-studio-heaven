@@ -18,7 +18,7 @@ interface CategorySelectProps {
 
 export const CategorySelect = ({ form, name, label, isOptional = false }: CategorySelectProps) => {
   const [open, setOpen] = useState(false);
-  const value = form.watch(name);
+  const value = form.watch(name) || "";
 
   // Flatten categories for search
   const allCategories = Object.entries(PODCAST_CATEGORIES).reduce<Array<{ value: string; label: string }>>((acc, [mainCategory, subCategories]) => {
@@ -53,7 +53,7 @@ export const CategorySelect = ({ form, name, label, isOptional = false }: Catego
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="w-[400px] p-0">
-              <Command defaultValue={value}>
+              <Command value={value}>
                 <CommandInput placeholder="Search categories..." />
                 <CommandEmpty>No category found.</CommandEmpty>
                 <CommandGroup>

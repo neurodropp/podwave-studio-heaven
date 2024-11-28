@@ -16,6 +16,7 @@ interface LanguageSelectProps {
 
 export const LanguageSelect = ({ form }: LanguageSelectProps) => {
   const [open, setOpen] = useState(false);
+  const value = form.watch("language") || "";
 
   return (
     <FormField
@@ -41,7 +42,7 @@ export const LanguageSelect = ({ form }: LanguageSelectProps) => {
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="w-[400px] p-0">
-              <Command value={field.value || ""}>
+              <Command value={value}>
                 <CommandInput placeholder="Search language..." />
                 <CommandEmpty>No language found.</CommandEmpty>
                 <CommandGroup>
