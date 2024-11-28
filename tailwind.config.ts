@@ -55,6 +55,9 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        ghost: {
+          hover: "#101827",
+        },
       },
       keyframes: {
         "fade-up": {
