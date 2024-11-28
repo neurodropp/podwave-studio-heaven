@@ -28,6 +28,8 @@ export const CategorySelect = ({ form, name, label, isOptional = false }: Catego
     return acc;
   }, []);
 
+  const currentValue = form.watch(name);
+
   return (
     <FormField
       control={form.control}
@@ -52,13 +54,13 @@ export const CategorySelect = ({ form, name, label, isOptional = false }: Catego
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="w-[400px] p-0">
-              <Command value={field.value || ""}>
+              <Command value={currentValue || ""}>
                 <CommandInput placeholder="Search categories..." />
                 <CommandEmpty>No category found.</CommandEmpty>
                 <CommandGroup>
                   {isOptional && (
                     <CommandItem
-                      value="none"
+                      value=""
                       onSelect={() => {
                         form.setValue(name, "");
                         setOpen(false);
