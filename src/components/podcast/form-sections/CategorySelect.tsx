@@ -1,31 +1,13 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { PodcastFormValues } from "@/types/podcast";
-
-// Define podcast categories directly if import isn't working
-const PODCAST_CATEGORIES: Record<string, string[]> = {
-  "Arts": ["Books", "Design", "Fashion & Beauty", "Food", "Performing Arts", "Visual Arts"],
-  "Business": ["Careers", "Entrepreneurship", "Investing", "Management", "Marketing", "Non-Profit"],
-  "Comedy": ["Comedy Interviews", "Improv", "Stand-Up"],
-  "Education": ["Courses", "How To", "Language Learning", "Self-Improvement"],
-  "Fiction": ["Comedy Fiction", "Drama", "Science Fiction"],
-  "Government": ["Military", "Politics", "Public Policy"],
-  "History": ["Ancient History", "Medieval History", "Modern History"],
-  "Health & Fitness": ["Alternative Health", "Fitness", "Medicine", "Mental Health", "Nutrition"],
-  "Kids & Family": ["Education for Kids", "Parenting", "Pets & Animals", "Stories for Kids"],
-  "Leisure": ["Animation & Manga", "Automotive", "Aviation", "Crafts", "Games", "Hobbies"],
-  "Music": ["Music Commentary", "Music History", "Music Interviews"],
-  "News": ["Business News", "Daily News", "Entertainment News", "News Commentary", "Tech News"],
-  "Religion & Spirituality": ["Buddhism", "Christianity", "Hinduism", "Islam", "Judaism", "Spirituality"],
-  "Science": ["Astronomy", "Biology", "Chemistry", "Mathematics", "Natural Sciences", "Physics"],
-  "Society & Culture": ["Documentary", "Personal Journals", "Philosophy", "Places & Travel", "Relationships"],
-  "Sports": ["Baseball", "Basketball", "Cricket", "Fantasy Sports", "Football", "Golf", "Hockey", "Rugby", "Soccer", "Swimming"],
-  "Technology": ["Artificial Intelligence", "Cryptocurrency", "Information Technology", "Software Development", "Tech News"],
-  "True Crime": ["Crime Documentary", "Crime Stories", "True Crime News"],
-  "TV & Film": ["After Shows", "Film History", "Film Interviews", "Film Reviews", "TV Reviews"]
-};
+import { PODCAST_CATEGORIES } from "../constants/categories";
 
 interface CategorySelectProps {
   form: UseFormReturn<PodcastFormValues>;
@@ -35,6 +17,17 @@ interface CategorySelectProps {
 }
 
 export const CategorySelect = ({ form, name, label, isOptional = false }: CategorySelectProps) => {
+  const [open, setOpen] = useState(false);
+
+  // Flatten categories for search
+  const allCategories = Object.entries(PODCAST_CATEGORIES).reduce<Array<{ value: string; label: string }>>((acc, [mainCategory, subCategories]) => {
+    acc.push({ value: mainCategory, label: mainCategory });
+    subCategories.forEach(subCategory => {
+      acc.push({ value: subCategory, label: `${mainCategory} > ${subCategory}` });
+    });
+    return acc;
+  }, []);
+
   return (
     <FormField
       control={form.control}
@@ -42,36 +35,66 @@ export const CategorySelect = ({ form, name, label, isOptional = false }: Catego
       render={({ field }) => (
         <FormItem>
           <FormLabel>{label}{isOptional && " (Optional)"}</FormLabel>
-          <Select 
-            onValueChange={(value) => {
-              // Convert "none" back to empty string for the form value
-              field.onChange(value === "none" ? "" : value);
-            }}
-            value={field.value || "none"}
-          >
-            <FormControl>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a category" />
-              </SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <ScrollArea className="h-80">
-                {isOptional && (
-                  <SelectItem value="none">None</SelectItem>
-                )}
-                {Object.entries(PODCAST_CATEGORIES).map(([mainCategory, subCategories]) => (
-                  <div key={mainCategory}>
-                    <SelectItem value={mainCategory}>{mainCategory}</SelectItem>
-                    {subCategories.map((subCategory) => (
-                      <SelectItem key={subCategory} value={subCategory} className="pl-6">
-                        {subCategory}
-                      </SelectItem>
-                    ))}
-                  </div>
-                ))}
-              </ScrollArea>
-            </SelectContent>
-          </Select>
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+              <FormControl>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={open}
+                  className="w-full justify-between"
+                >
+                  {field.value
+                    ? allCategories.find((cat) => cat.value === field.value)?.label || field.value
+                    : "Select category..."}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </FormControl>
+            </PopoverTrigger>
+            <PopoverContent className="w-[400px] p-0">
+              <Command value={field.value || ""}>
+                <CommandInput placeholder="Search categories..." />
+                <CommandEmpty>No category found.</CommandEmpty>
+                <CommandGroup>
+                  {isOptional && (
+                    <CommandItem
+                      value="none"
+                      onSelect={() => {
+                        form.setValue(name, "");
+                        setOpen(false);
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          !field.value ? "opacity-100" : "opacity-0"
+                        )}
+                      />
+                      None
+                    </CommandItem>
+                  )}
+                  {allCategories.map((category) => (
+                    <CommandItem
+                      key={category.value}
+                      value={category.value}
+                      onSelect={() => {
+                        form.setValue(name, category.value);
+                        setOpen(false);
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          field.value === category.value ? "opacity-100" : "opacity-0"
+                        )}
+                      />
+                      {category.label}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </Command>
+            </PopoverContent>
+          </Popover>
           <FormMessage />
         </FormItem>
       )}
