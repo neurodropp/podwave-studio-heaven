@@ -41,7 +41,7 @@ export const LanguageSelect = ({ form }: LanguageSelectProps) => {
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="w-[400px] p-0">
-              <Command>
+              <Command value={field.value || ""}>
                 <CommandInput placeholder="Search language..." />
                 <CommandEmpty>No language found.</CommandEmpty>
                 <CommandGroup>
@@ -49,7 +49,7 @@ export const LanguageSelect = ({ form }: LanguageSelectProps) => {
                     {LANGUAGES.map((language) => (
                       <CommandItem
                         key={language.value}
-                        value={language.label}
+                        value={language.value}
                         onSelect={() => {
                           form.setValue("language", language.value);
                           setOpen(false);
