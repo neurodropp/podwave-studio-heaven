@@ -62,6 +62,7 @@ const NewEpisode = () => {
           type: values.type,
           explicit: values.explicit === 'true',
           audio_url: publicUrl,
+          image_url: values.imageUrl,
           duration: values.duration || 0,
           publish_date: values.publishDate || new Date().toISOString(),
         })
@@ -126,10 +127,13 @@ const NewEpisode = () => {
               <div className="mb-6">
                 <h2 className="text-xl font-semibold">Media</h2>
                 <p className="text-sm text-gray-500">
-                  Upload your episode audio file
+                  Upload your episode audio file and cover art
                 </p>
               </div>
-              <EpisodeMediaUpload form={form} />
+              <div className="space-y-6">
+                <EpisodeMediaUpload form={form} />
+                <EpisodeCoverArt form={form} podcastId={form.watch('podcastId')} />
+              </div>
             </div>
 
             <div className="rounded-lg border bg-card p-6">
