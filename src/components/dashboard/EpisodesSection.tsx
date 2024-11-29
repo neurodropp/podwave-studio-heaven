@@ -6,8 +6,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 
 export const EpisodesSection = () => {
+  const navigate = useNavigate();
   const [episodeSearch, setEpisodeSearch] = useState("");
   const [sortField, setSortField] = useState<'listens'>('listens');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
@@ -39,7 +41,8 @@ export const EpisodesSection = () => {
         listeningTime: episode.duration,
         publishDate: episode.publish_date,
         podcastTitle: episode.podcasts.title,
-        coverImage: episode.podcasts.cover_image_url
+        coverImage: episode.podcasts.cover_image_url,
+        onClick: () => navigate(`/episode/${episode.id}`)
       })) || [];
     }
   });

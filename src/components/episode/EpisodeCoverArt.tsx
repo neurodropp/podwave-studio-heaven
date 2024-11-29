@@ -51,7 +51,7 @@ export function EpisodeCoverArt({ form, podcastId }: EpisodeCoverArtProps) {
         .from('episodes')
         .getPublicUrl(fileName);
 
-      form.setValue('imageUrl', publicUrl, { shouldDirty: true });
+      form.setValue('image_url', publicUrl, { shouldDirty: true });
       
       toast({
         title: "Success",
@@ -73,7 +73,7 @@ export function EpisodeCoverArt({ form, podcastId }: EpisodeCoverArtProps) {
   return (
     <FormField
       control={form.control}
-      name="imageUrl"
+      name="image_url"
       render={({ field: { value, onChange } }) => (
         <FormItem>
           <FormLabel>Cover Art</FormLabel>
@@ -123,7 +123,7 @@ export function EpisodeCoverArt({ form, podcastId }: EpisodeCoverArtProps) {
                     variant="outline"
                     onClick={() => {
                       onChange(null);
-                      form.setValue('imageUrl', null, { shouldDirty: true });
+                      form.setValue('image_url', null, { shouldDirty: true });
                     }}
                     className="flex items-center gap-2 text-destructive hover:text-destructive"
                   >

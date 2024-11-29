@@ -7,17 +7,8 @@ import { formatBytes } from "@/lib/utils";
 import { EpisodeCoverArt } from "./EpisodeCoverArt";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/components/ui/use-toast";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
+import { useState } from "react";
 
 interface EpisodeDetailsProps {
   episodeId: string;
@@ -27,6 +18,7 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
   const navigate = useNavigate();
   const { toast } = useToast();
   const form = useForm();
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const { data: episode, isLoading } = useQuery({
     queryKey: ["episode", episodeId],
@@ -102,26 +94,13 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
               </Button>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive">
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Delete
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete Episode</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Are you sure you want to delete this episode? This action cannot be undone.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+              <Button 
+                variant="destructive"
+                onClick={() => setIsDeleteDialogOpen(true)}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </Button>
             </div>
           </div>
         </div>
@@ -155,12 +134,6 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
                 </p>
               </div>
               <div>
-                <h3 className="font-medium">File Size</h3>
-                <p className="text-gray-600">
-                  {episode.file_size ? formatBytes(episode.file_size) : "N/A"}
-                </p>
-              </div>
-              <div>
                 <h3 className="font-medium">Episode Number</h3>
                 <p className="text-gray-600">{episode.episode_number}</p>
               </div>
@@ -184,6 +157,14 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
           </div>
         </div>
       </div>
+
+      <DeleteConfirmationDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        onConfirm={handleDelete}
+        title="Delete Episode"
+        description="Are you sure you want to delete this episode? This action cannot be undone."
+      />
     </div>
   );
 }
