@@ -12,6 +12,7 @@ import { EpisodeCoverArt } from "@/components/episode/EpisodeCoverArt";
 import { episodeSchema } from "@/types/podcast";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation } from "@tanstack/react-query";
+import * as z from "zod";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 
