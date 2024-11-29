@@ -11,6 +11,7 @@ import { EpisodeStats } from "@/components/episode/EpisodeStats";
 import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
 import { DateRange } from "react-day-picker";
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
+import { UUID_REGEX } from "@/lib/utils";
 
 const EpisodeDetails = () => {
   const { id: podcastId, episodeId } = useParams();
@@ -21,10 +22,15 @@ const EpisodeDetails = () => {
   const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
+  // Validate UUID format
+  const isValidEpisodeId = episodeId && UUID_REGEX.test(episodeId);
+
   const { data: episode, isLoading, error } = useQuery({
     queryKey: ['episode', episodeId],
     queryFn: async () => {
-      if (!episodeId) throw new Error('Episode ID is required');
+      if (!isValidEpisodeId) {
+        throw new Error('Invalid episode ID format');
+      }
       
       const { data, error } = await supabase
         .from('episodes')
@@ -66,7 +72,7 @@ const EpisodeDetails = () => {
         },
       };
     },
-    enabled: !!episodeId
+    enabled: isValidEpisodeId, // Only run query if we have a valid episode ID
   });
 
   const getFilteredData = () => {
@@ -125,6 +131,24 @@ const EpisodeDetails = () => {
       });
     }
   };
+
+  if (!isValidEpisodeId) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Invalid Episode ID</h1>
+          <p className="text-gray-600 mb-6">The episode ID format is invalid.</p>
+          <Button
+            onClick={() => navigate("/dashboard")}
+            variant="link"
+            className="text-blue-600 hover:text-blue-800"
+          >
+            Return to Dashboard
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return <div>Loading...</div>;
