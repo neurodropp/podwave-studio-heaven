@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface EpisodeMediaUploadProps {
   form: UseFormReturn<EpisodeFormValues>;
