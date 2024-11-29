@@ -23,6 +23,7 @@ export const EpisodesSection = () => {
         .select(`
           *,
           podcasts (
+            id,
             title,
             cover_image_url
           )
@@ -41,8 +42,9 @@ export const EpisodesSection = () => {
         listeningTime: episode.duration,
         publishDate: episode.publish_date,
         podcastTitle: episode.podcasts.title,
+        podcastId: episode.podcasts.id,
         coverImage: episode.podcasts.cover_image_url,
-        onClick: () => navigate(`/episode/${episode.id}`)
+        onClick: () => navigate(`/podcast/${episode.podcasts.id}/episode/${episode.id}`)
       })) || [];
     }
   });

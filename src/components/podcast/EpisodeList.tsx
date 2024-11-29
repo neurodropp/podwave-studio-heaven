@@ -1,6 +1,5 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatListeningTime } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
 import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -13,6 +12,8 @@ interface Episode {
   downloads: number;
   listeningTime: number;
   publishDate: string;
+  podcastId?: string;
+  onClick?: () => void;
 }
 
 interface EpisodeListProps {
@@ -24,8 +25,6 @@ interface EpisodeListProps {
 }
 
 export const EpisodeList = ({ episodes = [], podcastId, sortField, sortDirection, onSort }: EpisodeListProps) => {
-  const navigate = useNavigate();
-
   const sortedEpisodes = [...episodes].sort((a, b) => {
     let valueA: string | number;
     let valueB: string | number;
@@ -78,11 +77,6 @@ export const EpisodeList = ({ episodes = [], podcastId, sortField, sortDirection
     </Button>
   );
 
-  const handleEpisodeClick = (episodeId: string) => {
-    if (!podcastId || !episodeId) return;
-    navigate(`/podcast/${podcastId}/episode/${episodeId}`);
-  };
-
   return (
     <Table>
       <TableHeader>
@@ -115,7 +109,7 @@ export const EpisodeList = ({ episodes = [], podcastId, sortField, sortDirection
           <TableRow 
             key={episode.id}
             className="cursor-pointer hover:bg-gray-100"
-            onClick={() => handleEpisodeClick(episode.id)}
+            onClick={episode.onClick}
           >
             <TableCell className="hidden xl:table-cell">#{episode.episodeNumber}</TableCell>
             <TableCell className="text-blue-600 hover:text-blue-800">{episode.title}</TableCell>
