@@ -31,6 +31,7 @@ export const episodeSchema = z.object({
   explicit: z.enum(["true", "false"]).default("false"),
   keywords: z.string().optional(),
   audioFile: z.any(),
+  imageUrl: z.string().optional(),
   duration: z.number().optional(),
   fileSize: z.number().optional(),
   publishDate: z.string().optional(),

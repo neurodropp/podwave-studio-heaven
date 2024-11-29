@@ -156,7 +156,9 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
               </div>
               <div>
                 <h3 className="font-medium">File Size</h3>
-                <p className="text-gray-600">{formatBytes(episode.file_size)}</p>
+                <p className="text-gray-600">
+                  {episode.file_size ? formatBytes(episode.file_size) : "N/A"}
+                </p>
               </div>
               <div>
                 <h3 className="font-medium">Episode Number</h3>
