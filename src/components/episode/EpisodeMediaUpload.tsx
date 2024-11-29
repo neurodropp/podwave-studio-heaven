@@ -1,14 +1,24 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
-import { Loader2, Upload } from "lucide-react";
+import { Loader2, Upload, X } from "lucide-react";
 import { EpisodeFormValues } from "@/pages/NewEpisode";
 import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { formatBytes } from "@/lib/utils";
 
 interface EpisodeMediaUploadProps {
   form: UseFormReturn<EpisodeFormValues>;
 }
+
+const ACCEPTED_FILE_TYPES = [
+  "audio/mpeg",    // .mp3
+  "audio/wave",    // .wav
+  "audio/wav",     // .wav
+  "audio/x-m4a",   // .m4a
+  "audio/mp4"      // .m4a alternative mime type
+];
 
 export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
   const { toast } = useToast();
@@ -16,6 +26,15 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
 
   const handleFileUpload = async (file: File) => {
     if (!file) return;
+
+    if (!ACCEPTED_FILE_TYPES.includes(file.type)) {
+      toast({
+        title: "Invalid File Type",
+        description: "Please upload an MP3, WAV, or M4A file.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsLoading(true);
 
@@ -26,14 +45,21 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
     audio.addEventListener('loadedmetadata', () => {
       // Set duration in seconds
       form.setValue('duration', Math.round(audio.duration));
+      form.setValue('fileSize', file.size);
+      form.setValue('audioFile', file);
       URL.revokeObjectURL(objectUrl);
       setIsLoading(false);
+      
+      toast({
+        title: "File Uploaded Successfully",
+        description: "Audio file has been processed.",
+      });
     });
 
     audio.addEventListener('error', () => {
       toast({
         title: "Error",
-        description: "Failed to load audio file. Please try again.",
+        description: "Failed to process audio file. Please try again with a different file.",
         variant: "destructive",
       });
       URL.revokeObjectURL(objectUrl);
@@ -42,11 +68,17 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
 
     // Set the audio source to get metadata
     audio.src = objectUrl;
-
-    // Set file size in bytes
-    form.setValue('fileSize', file.size);
-    form.setValue('audioFile', file);
   };
+
+  const handleDeleteFile = () => {
+    form.setValue('audioFile', null);
+    form.setValue('duration', undefined);
+    form.setValue('fileSize', undefined);
+  };
+
+  const audioFile = form.watch('audioFile');
+  const duration = form.watch('duration');
+  const fileSize = form.watch('fileSize');
 
   return (
     <div className="space-y-6">
@@ -57,9 +89,12 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
           <FormItem>
             <FormLabel>Audio File</FormLabel>
             <FormControl>
-              <div className="flex items-center gap-4">
+              <div className="space-y-4">
                 <label 
-                  className="flex h-32 w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
+                  className={cn(
+                    "flex h-32 w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors",
+                    value && "border-primary"
+                  )}
                   htmlFor="audio-upload"
                 >
                   <div className="text-center">
@@ -67,23 +102,52 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
                       <>
                         <Loader2 className="mx-auto h-8 w-8 text-gray-400 animate-spin" />
                         <p className="mt-2 text-sm text-gray-500">
-                          Retrieving information...
+                          Processing audio file...
                         </p>
                       </>
                     ) : (
                       <>
                         <Upload className="mx-auto h-8 w-8 text-gray-400" />
                         <p className="mt-2 text-sm text-gray-500">
-                          {value ? value.name : "Upload MP3 file (max 200MB)"}
+                          Upload MP3, WAV, or M4A file (max 200MB)
                         </p>
                       </>
                     )}
                   </div>
                 </label>
+
+                {audioFile && !isLoading && (
+                  <div className="rounded-lg border bg-card p-4">
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium">File Information</p>
+                        <p className="text-sm text-gray-500">Name: {audioFile.name}</p>
+                        {duration && (
+                          <p className="text-sm text-gray-500">
+                            Duration: {Math.floor(duration / 60)}:{(duration % 60).toString().padStart(2, '0')}
+                          </p>
+                        )}
+                        {fileSize && (
+                          <p className="text-sm text-gray-500">Size: {formatBytes(fileSize)}</p>
+                        )}
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={handleDeleteFile}
+                        className="h-8 w-8"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
                 <Input
                   id="audio-upload"
                   type="file"
-                  accept="audio/mpeg"
+                  accept=".mp3,.wav,.m4a"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
