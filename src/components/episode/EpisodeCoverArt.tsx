@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 
 interface EpisodeCoverArtProps {
   form: UseFormReturn<any>;
-  podcastId: string;
+  podcastId?: string;
 }
 
 export function EpisodeCoverArt({ form, podcastId }: EpisodeCoverArtProps) {
@@ -20,6 +20,8 @@ export function EpisodeCoverArt({ form, podcastId }: EpisodeCoverArtProps) {
   const { data: podcastCoverArt } = useQuery({
     queryKey: ["podcast-cover", podcastId],
     queryFn: async () => {
+      if (!podcastId) return null;
+      
       const { data, error } = await supabase
         .from('podcasts')
         .select('cover_image_url')
@@ -29,6 +31,7 @@ export function EpisodeCoverArt({ form, podcastId }: EpisodeCoverArtProps) {
       if (error) throw error;
       return data?.cover_image_url;
     },
+    enabled: !!podcastId, // Only run query if podcastId exists
   });
 
   const handleImageUpload = async (file: File) => {
