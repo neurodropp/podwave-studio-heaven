@@ -19,7 +19,7 @@ import { UseFormReturn } from "react-hook-form";
 import { PodcastFormValues } from "@/types/podcast";
 
 interface CategorySelectProps {
-  name: string;
+  name: keyof PodcastFormValues;
   label: string;
   form: UseFormReturn<PodcastFormValues>;
   isOptional?: boolean;
@@ -53,7 +53,7 @@ export const CategorySelect = ({
                 >
                   {field.value
                     ? categories.find(
-                        (category) => category.value === field.value.toLowerCase()
+                        (category) => category.value === field.value?.toLowerCase()
                       )?.label
                     : placeholder}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -65,7 +65,7 @@ export const CategorySelect = ({
                 <CommandInput placeholder="Search categories..." />
                 <CommandEmpty>No category found.</CommandEmpty>
                 <CommandGroup>
-                  {categories.map((category) => (
+                  {categories?.map((category) => (
                     <CommandItem
                       key={category.value}
                       value={category.value}
