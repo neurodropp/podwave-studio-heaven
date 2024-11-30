@@ -17,6 +17,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { categories } from "../constants/categories";
 import { UseFormReturn } from "react-hook-form";
 import { PodcastFormValues } from "@/types/podcast";
+import { useState } from "react";
 
 interface CategorySelectProps {
   name: keyof PodcastFormValues;
@@ -33,7 +34,9 @@ export const CategorySelect = ({
   isOptional = false,
   placeholder = "Select category..." 
 }: CategorySelectProps) => {
+  const [open, setOpen] = useState(false);
   const categoryList = Array.isArray(categories) ? categories : [];
+  const value = form.watch(name) || "";
 
   return (
     <FormField
@@ -42,7 +45,7 @@ export const CategorySelect = ({
       render={({ field }) => (
         <FormItem className="flex flex-col">
           <FormLabel>{label}{!isOptional && " *"}</FormLabel>
-          <Popover>
+          <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <FormControl>
                 <Button
@@ -63,7 +66,7 @@ export const CategorySelect = ({
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="w-full p-0">
-              <Command>
+              <Command value={value}>
                 <CommandInput placeholder="Search categories..." />
                 <CommandEmpty>No category found.</CommandEmpty>
                 <CommandGroup>
@@ -73,6 +76,7 @@ export const CategorySelect = ({
                       value={category.value}
                       onSelect={() => {
                         field.onChange(category.value);
+                        setOpen(false);
                       }}
                     >
                       <Check
