@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { DashboardAnalytics } from "./DashboardAnalytics";
 
 export const PodcastsSection = () => {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ export const PodcastsSection = () => {
       return podcastsData?.map(podcast => ({
         id: podcast.id,
         title: podcast.title,
-        description: podcast.description,
+        description: podcast.short_description || podcast.description,
         coverImage: podcast.cover_image_url || '/placeholder.svg',
         episodeCount: podcast.episodes?.length || 0,
         totalListens: 0,
@@ -83,6 +84,7 @@ export const PodcastsSection = () => {
 
   return (
     <section>
+      <DashboardAnalytics />
       <div className="flex justify-between items-center mb-4">
         <div className="flex items-center gap-4">
           <h2 className="text-2xl font-semibold">Podcasts</h2>

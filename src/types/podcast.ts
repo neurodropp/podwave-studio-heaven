@@ -5,6 +5,7 @@ export const podcastSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(1, "Title is required").max(100),
   description: z.string().min(10, "Description must be at least 10 characters").max(4000),
+  shortDescription: z.string().min(10, "Short description must be at least 10 characters").max(150),
   author: z.string().min(1, "Author name is required"),
   category: z.string().min(1, "Category is required"),
   category_2: z.string().optional(),

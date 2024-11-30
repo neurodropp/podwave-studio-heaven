@@ -37,10 +37,30 @@ export const PodcastBasicInfo = ({
 
       <FormField
         control={form.control}
+        name="shortDescription"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Short Description</FormLabel>
+            <FormControl>
+              <Textarea
+                placeholder="Brief overview of your podcast (max 150 characters)..."
+                {...field}
+              />
+            </FormControl>
+            <FormDescription>
+              A concise description that will appear in podcast listings
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
         name="description"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Description</FormLabel>
+            <FormLabel>Full Description</FormLabel>
             <FormControl>
               <Textarea
                 placeholder="Tell listeners what your podcast is about..."

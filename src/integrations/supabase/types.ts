@@ -89,6 +89,7 @@ export type Database = {
           language: string
           platforms: Json | null
           publisher_id: string
+          short_description: string
           title: string
           updated_at: string | null
           website: string | null
@@ -107,6 +108,7 @@ export type Database = {
           language: string
           platforms?: Json | null
           publisher_id: string
+          short_description: string
           title: string
           updated_at?: string | null
           website?: string | null
@@ -125,6 +127,7 @@ export type Database = {
           language?: string
           platforms?: Json | null
           publisher_id?: string
+          short_description?: string
           title?: string
           updated_at?: string | null
           website?: string | null
