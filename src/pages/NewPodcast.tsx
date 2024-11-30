@@ -5,13 +5,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 import { PodcastBasicInfo } from "@/components/podcast/PodcastBasicInfo";
 import { PodcastMetadata } from "@/components/podcast/PodcastMetadata";
 import { PodcastCoverArt } from "@/components/podcast/PodcastCoverArt";
 import { PublisherSelect } from "@/components/podcast/PublisherSelect";
 import { podcastSchema, type PodcastFormValues } from "@/types/podcast";
 import { supabase } from "@/integrations/supabase/client";
-import { useMutation } from "@tanstack/react-query";
 
 const NewPodcast = () => {
   const { toast } = useToast();
@@ -36,6 +36,7 @@ const NewPodcast = () => {
           publisher_id: values.publisherId,
           title: values.title,
           description: values.description,
+          short_description: values.shortDescription,
           author: values.author,
           category: values.category,
           language: values.language,

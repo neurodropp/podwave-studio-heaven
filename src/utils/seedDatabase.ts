@@ -58,12 +58,14 @@ export const seedDatabase = async () => {
     const podcasts = [];
     for (const publisher of publishers) {
       for (let i = 1; i <= 2; i++) {
+        const description = generateRandomDescription();
         const { data: podcast, error: podcastError } = await supabase
           .from('podcasts')
           .insert({
             publisher_id: publisher.id,
             title: generateRandomTitle('Podcast'),
-            description: generateRandomDescription(),
+            description: description,
+            short_description: description.substring(0, 150),
             author: `${publisher.name} Team`,
             category: categories[Math.floor(Math.random() * categories.length)],
             language: languages[Math.floor(Math.random() * languages.length)],
@@ -78,7 +80,7 @@ export const seedDatabase = async () => {
       }
     }
 
-    // Step 3: Create 2 episodes for each podcast (changed from 6)
+    // Step 3: Create 2 episodes for each podcast
     for (const podcast of podcasts) {
       const episodesToCreate = [];
       for (let i = 1; i <= 2; i++) {
@@ -87,10 +89,10 @@ export const seedDatabase = async () => {
           title: generateRandomTitle('Episode'),
           description: generateRandomDescription(),
           audio_url: `https://example.com/audio/${podcast.id}/episode${i}.mp3`,
-          duration: Math.floor(Math.random() * 3600) + 600, // 10-70 minutes
+          duration: Math.floor(Math.random() * 3600) + 600,
           episode_number: i,
-          season_number: 1, // All episodes in season 1 since we only have 2
-          publish_date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString(), // One day apart
+          season_number: 1,
+          publish_date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString(),
           type: 'full',
           explicit: Math.random() > 0.5
         });
