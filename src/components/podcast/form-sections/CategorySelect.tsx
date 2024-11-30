@@ -15,20 +15,31 @@ import {
 } from "@/components/ui/popover";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { categories } from "../constants/categories";
+import { UseFormReturn } from "react-hook-form";
+import { PodcastFormValues } from "@/types/podcast";
 
 interface CategorySelectProps {
   name: string;
   label: string;
+  form: UseFormReturn<PodcastFormValues>;
+  isOptional?: boolean;
   placeholder?: string;
 }
 
-export const CategorySelect = ({ name, label, placeholder = "Select category..." }: CategorySelectProps) => {
+export const CategorySelect = ({ 
+  name, 
+  label, 
+  form,
+  isOptional = false,
+  placeholder = "Select category..." 
+}: CategorySelectProps) => {
   return (
     <FormField
+      control={form.control}
       name={name}
       render={({ field }) => (
         <FormItem className="flex flex-col">
-          <FormLabel>{label}</FormLabel>
+          <FormLabel>{label}{!isOptional && " *"}</FormLabel>
           <Popover>
             <PopoverTrigger asChild>
               <FormControl>
@@ -42,7 +53,7 @@ export const CategorySelect = ({ name, label, placeholder = "Select category..."
                 >
                   {field.value
                     ? categories.find(
-                        (category) => category.value === field.value
+                        (category) => category.value === field.value.toLowerCase()
                       )?.label
                     : placeholder}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -54,7 +65,7 @@ export const CategorySelect = ({ name, label, placeholder = "Select category..."
                 <CommandInput placeholder="Search categories..." />
                 <CommandEmpty>No category found.</CommandEmpty>
                 <CommandGroup>
-                  {(categories || []).map((category) => (
+                  {categories.map((category) => (
                     <CommandItem
                       key={category.value}
                       value={category.value}
@@ -65,7 +76,7 @@ export const CategorySelect = ({ name, label, placeholder = "Select category..."
                       <Check
                         className={cn(
                           "mr-2 h-4 w-4",
-                          field.value === category.value
+                          field.value?.toLowerCase() === category.value
                             ? "opacity-100"
                             : "opacity-0"
                         )}

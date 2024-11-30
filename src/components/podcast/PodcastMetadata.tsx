@@ -27,9 +27,23 @@ export const PodcastMetadata = ({
   return (
     <div className="space-y-6">
       <div className="grid gap-6">
-        <CategorySelect form={form} name="category" label="Primary Category" />
-        <CategorySelect form={form} name="category_2" label="Secondary Category" isOptional />
-        <CategorySelect form={form} name="category_3" label="Tertiary Category" isOptional />
+        <CategorySelect 
+          form={form} 
+          name="category" 
+          label="Primary Category" 
+        />
+        <CategorySelect 
+          form={form} 
+          name="category_2" 
+          label="Secondary Category" 
+          isOptional 
+        />
+        <CategorySelect 
+          form={form} 
+          name="category_3" 
+          label="Tertiary Category" 
+          isOptional 
+        />
         <LanguageSelect form={form} />
       </div>
 

@@ -1,4 +1,4 @@
-export const PODCAST_CATEGORIES = {
+const PODCAST_CATEGORIES = {
   "Arts": ["Books", "Design", "Fashion & Beauty", "Food", "Performing Arts", "Visual Arts"],
   "Business": ["Careers", "Entrepreneurship", "Investing", "Management", "Marketing", "Nonprofit"],
   "Comedy": ["Comedy Interviews", "Improv", "Stand-Up"],
@@ -19,3 +19,10 @@ export const PODCAST_CATEGORIES = {
   "True Crime": ["Stories", "Analysis", "Documentary"],
   "TV & Film": ["After Shows", "Film History", "Film Interviews", "Film Reviews", "TV Reviews"]
 };
+
+export const categories = Object.entries(PODCAST_CATEGORIES).map(([category]) => ({
+  label: category,
+  value: category.toLowerCase(),
+}));
+
+export { PODCAST_CATEGORIES };
