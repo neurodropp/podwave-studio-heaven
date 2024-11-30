@@ -33,6 +33,8 @@ export const CategorySelect = ({
   isOptional = false,
   placeholder = "Select category..." 
 }: CategorySelectProps) => {
+  const categoryList = Array.isArray(categories) ? categories : [];
+
   return (
     <FormField
       control={form.control}
@@ -52,7 +54,7 @@ export const CategorySelect = ({
                   )}
                 >
                   {field.value
-                    ? categories.find(
+                    ? categoryList.find(
                         (category) => category.value === field.value?.toLowerCase()
                       )?.label
                     : placeholder}
@@ -65,7 +67,7 @@ export const CategorySelect = ({
                 <CommandInput placeholder="Search categories..." />
                 <CommandEmpty>No category found.</CommandEmpty>
                 <CommandGroup>
-                  {categories?.map((category) => (
+                  {categoryList.map((category) => (
                     <CommandItem
                       key={category.value}
                       value={category.value}
