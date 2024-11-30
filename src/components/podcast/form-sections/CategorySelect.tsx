@@ -36,7 +36,7 @@ export const CategorySelect = ({
 }: CategorySelectProps) => {
   const [open, setOpen] = useState(false);
   const categoryList = Array.isArray(categories) ? categories : [];
-  const value = form.watch(name) || "";
+  const value = form.watch(name);
 
   return (
     <FormField
@@ -66,7 +66,7 @@ export const CategorySelect = ({
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="w-full p-0">
-              <Command value={value}>
+              <Command>
                 <CommandInput placeholder="Search categories..." />
                 <CommandEmpty>No category found.</CommandEmpty>
                 <CommandGroup>
