@@ -25,6 +25,11 @@ const EditPodcast = () => {
         throw new Error("Invalid podcast ID format");
       }
 
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        throw new Error('Not authenticated');
+      }
+
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
@@ -35,6 +40,7 @@ const EditPodcast = () => {
         .single();
       
       if (error) throw error;
+      if (!data) throw new Error('Podcast not found');
       
       // Transform the data to match form values
       return {
@@ -44,6 +50,7 @@ const EditPodcast = () => {
         coverImageUrl: data.cover_image_url,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
+        shortDescription: data.short_description
       };
     },
     enabled: isValidUUID,
@@ -55,12 +62,18 @@ const EditPodcast = () => {
         throw new Error("Invalid podcast ID format");
       }
 
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        throw new Error('Not authenticated');
+      }
+
       const { data, error } = await supabase
         .from('podcasts')
         .update({
           publisher_id: values.publisherId,
           title: values.title,
           description: values.description,
+          short_description: values.shortDescription,
           author: values.author,
           category: values.category,
           category_2: values.category_2 || null,
