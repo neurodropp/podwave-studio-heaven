@@ -61,8 +61,8 @@ export const PodcastMetadata = ({
           <FormItem>
             <FormLabel>Secondary Category</FormLabel>
             <Select 
-              onValueChange={field.onChange} 
-              value={field.value || ""}
+              onValueChange={(value) => field.onChange(value === "none" ? null : value)} 
+              value={field.value || "none"}
             >
               <FormControl>
                 <SelectTrigger>
@@ -70,7 +70,7 @@ export const PodcastMetadata = ({
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="">None</SelectItem>
+                <SelectItem value="none">None</SelectItem>
                 {categories
                   .filter(cat => cat.value !== form.watch('category'))
                   .map((category) => (
@@ -95,8 +95,8 @@ export const PodcastMetadata = ({
           <FormItem>
             <FormLabel>Tertiary Category</FormLabel>
             <Select 
-              onValueChange={field.onChange} 
-              value={field.value || ""}
+              onValueChange={(value) => field.onChange(value === "none" ? null : value)}
+              value={field.value || "none"}
             >
               <FormControl>
                 <SelectTrigger>
@@ -104,7 +104,7 @@ export const PodcastMetadata = ({
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="">None</SelectItem>
+                <SelectItem value="none">None</SelectItem>
                 {categories
                   .filter(cat => 
                     cat.value !== form.watch('category') && 
