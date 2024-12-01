@@ -20,31 +20,20 @@ import { PodcastFormValues } from "@/types/podcast";
 import { useState } from "react";
 
 interface CategorySelectProps {
-  name: keyof PodcastFormValues;
-  label: string;
   form: UseFormReturn<PodcastFormValues>;
-  isOptional?: boolean;
-  placeholder?: string;
 }
 
-export const CategorySelect = ({ 
-  name, 
-  label, 
-  form,
-  isOptional = false,
-  placeholder = "Select category..." 
-}: CategorySelectProps) => {
+export const CategorySelect = ({ form }: CategorySelectProps) => {
   const [open, setOpen] = useState(false);
-  const categoryList = Array.isArray(categories) ? categories : [];
-  const value = form.watch(name);
+  const value = form.watch("category");
 
   return (
     <FormField
       control={form.control}
-      name={name}
+      name="category"
       render={({ field }) => (
         <FormItem className="flex flex-col">
-          <FormLabel>{label}{!isOptional && " *"}</FormLabel>
+          <FormLabel>Category *</FormLabel>
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <FormControl>
@@ -57,10 +46,10 @@ export const CategorySelect = ({
                   )}
                 >
                   {field.value
-                    ? categoryList.find(
+                    ? categories.find(
                         (category) => category.value === field.value?.toLowerCase()
                       )?.label
-                    : placeholder}
+                    : "Select category..."}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </FormControl>
@@ -70,7 +59,7 @@ export const CategorySelect = ({
                 <CommandInput placeholder="Search categories..." />
                 <CommandEmpty>No category found.</CommandEmpty>
                 <CommandGroup>
-                  {categoryList.map((category) => (
+                  {categories.map((category) => (
                     <CommandItem
                       key={category.value}
                       value={category.value}
