@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/select";
 import { UseFormReturn } from "react-hook-form";
 import { PodcastFormValues } from "@/types/podcast";
-import { CategorySelect } from "./form-sections/CategorySelect";
 import { LanguageSelect } from "./form-sections/LanguageSelect";
+import { categories } from "./constants/categories";
 
 export const PodcastMetadata = ({
   form,
@@ -26,7 +26,105 @@ export const PodcastMetadata = ({
 }) => {
   return (
     <div className="space-y-6">
-      <CategorySelect form={form} />
+      <FormField
+        control={form.control}
+        name="category"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Primary Category *</FormLabel>
+            <Select onValueChange={field.onChange} value={field.value}>
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select primary category" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                {categories.map((category) => (
+                  <SelectItem key={category.value} value={category.value}>
+                    {category.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FormDescription>
+              Choose the main category for your podcast
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
+        name="category_2"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Secondary Category</FormLabel>
+            <Select 
+              onValueChange={field.onChange} 
+              value={field.value || ""}
+            >
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select secondary category" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem value="">None</SelectItem>
+                {categories
+                  .filter(cat => cat.value !== form.watch('category'))
+                  .map((category) => (
+                    <SelectItem key={category.value} value={category.value}>
+                      {category.label}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+            <FormDescription>
+              Optional: Choose a second category
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
+        name="category_3"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Tertiary Category</FormLabel>
+            <Select 
+              onValueChange={field.onChange} 
+              value={field.value || ""}
+            >
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select tertiary category" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem value="">None</SelectItem>
+                {categories
+                  .filter(cat => 
+                    cat.value !== form.watch('category') && 
+                    cat.value !== form.watch('category_2')
+                  )
+                  .map((category) => (
+                    <SelectItem key={category.value} value={category.value}>
+                      {category.label}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+            <FormDescription>
+              Optional: Choose a third category
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
       <LanguageSelect form={form} />
 
       <FormField
