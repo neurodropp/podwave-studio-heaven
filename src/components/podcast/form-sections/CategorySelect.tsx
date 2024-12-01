@@ -25,7 +25,6 @@ interface CategorySelectProps {
 
 export const CategorySelect = ({ form }: CategorySelectProps) => {
   const [open, setOpen] = useState(false);
-  const value = form.watch("category");
 
   return (
     <FormField
@@ -48,7 +47,7 @@ export const CategorySelect = ({ form }: CategorySelectProps) => {
                   {field.value
                     ? categories.find(
                         (category) => category.value === field.value?.toLowerCase()
-                      )?.label
+                      )?.label || "Select category..."
                     : "Select category..."}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
@@ -64,7 +63,7 @@ export const CategorySelect = ({ form }: CategorySelectProps) => {
                       key={category.value}
                       value={category.value}
                       onSelect={() => {
-                        field.onChange(category.value);
+                        form.setValue("category", category.value);
                         setOpen(false);
                       }}
                     >
