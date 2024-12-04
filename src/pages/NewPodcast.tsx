@@ -1,77 +1,16 @@
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { useToast } from "@/components/ui/use-toast";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
-import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
 import { PodcastBasicInfo } from "@/components/podcast/PodcastBasicInfo";
 import { PodcastMetadata } from "@/components/podcast/PodcastMetadata";
 import { PodcastCoverArt } from "@/components/podcast/PodcastCoverArt";
 import { PublisherSelect } from "@/components/podcast/PublisherSelect";
-import { podcastSchema, type PodcastFormValues } from "@/types/podcast";
-import { supabase } from "@/integrations/supabase/client";
+import { usePodcastForm } from "@/hooks/usePodcastForm";
 
 const NewPodcast = () => {
-  const { toast } = useToast();
   const navigate = useNavigate();
-  
-  const form = useForm<PodcastFormValues>({
-    resolver: zodResolver(podcastSchema),
-    defaultValues: {
-      explicit: "false",
-      language: "en",
-    },
-  });
-
-  const createPodcastMutation = useMutation({
-    mutationFn: async (values: PodcastFormValues) => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) throw new Error('Not authenticated');
-
-      const { data, error } = await supabase
-        .from('podcasts')
-        .insert({
-          publisher_id: values.publisherId,
-          title: values.title,
-          description: values.description,
-          short_description: values.shortDescription,
-          author: values.author,
-          category: values.category,
-          language: values.language,
-          explicit: values.explicit === 'true',
-          copyright: values.copyright,
-          website: values.website,
-          cover_image_url: values.coverImageUrl,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "Success",
-        description: "Your podcast has been created successfully!",
-      });
-      navigate(`/podcast/${data.id}`);
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to create podcast. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const onSubmit = async (values: PodcastFormValues) => {
-    createPodcastMutation.mutate(values);
-  };
+  const { form, onSubmit, isSubmitting } = usePodcastForm();
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
@@ -137,9 +76,9 @@ const NewPodcast = () => {
               </Button>
               <Button 
                 type="submit"
-                disabled={createPodcastMutation.isPending}
+                disabled={isSubmitting}
               >
-                {createPodcastMutation.isPending ? "Creating..." : "Create Podcast"}
+                {isSubmitting ? "Creating..." : "Create Podcast"}
               </Button>
             </div>
           </form>
