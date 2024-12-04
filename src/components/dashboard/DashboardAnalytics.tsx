@@ -1,12 +1,11 @@
 import { Card } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { formatListeningTime } from "@/lib/utils";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { EpisodeAnalyticsDatePicker } from "../episode/EpisodeAnalyticsDatePicker";
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
+import { DashboardAnalyticsChart } from "./DashboardAnalyticsChart";
 
 export const DashboardAnalytics = () => {
   const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
@@ -20,7 +19,6 @@ export const DashboardAnalytics = () => {
         throw new Error('Not authenticated');
       }
 
-      // Get all episodes from user's podcasts
       const { data: episodes } = await supabase
         .from('episodes')
         .select(`
@@ -36,12 +34,6 @@ export const DashboardAnalytics = () => {
 
       if (!episodes?.length) return [];
 
-      // Process episodes data to create analytics
-      const totalListens = episodes.length * 10; // Placeholder for demo
-      const totalDownloads = episodes.length * 5; // Placeholder for demo
-      const totalListeningTime = episodes.reduce((acc, episode) => acc + (episode.duration || 0), 0);
-
-      // Create sample data for the chart
       const last7Days = Array.from({ length: 7 }, (_, i) => {
         const date = new Date();
         date.setDate(date.getDate() - i);
@@ -108,46 +100,7 @@ export const DashboardAnalytics = () => {
           setDateRange={setDateRange}
         />
       </div>
-      <div className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={filteredData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="date" />
-            <YAxis yAxisId="left" />
-            <YAxis yAxisId="right" orientation="right" />
-            <Tooltip 
-              formatter={(value: number, name: string) => {
-                if (name === 'listeningTime') {
-                  return [formatListeningTime(value), 'Listening Time'];
-                }
-                return [value, name.charAt(0).toUpperCase() + name.slice(1)];
-              }}
-            />
-            <Legend />
-            <Line 
-              yAxisId="left"
-              type="monotone" 
-              dataKey="views" 
-              stroke="#8884d8" 
-              name="Views"
-            />
-            <Line 
-              yAxisId="left"
-              type="monotone" 
-              dataKey="downloads" 
-              stroke="#82ca9d"
-              name="Downloads" 
-            />
-            <Line 
-              yAxisId="right"
-              type="monotone" 
-              dataKey="listeningTime" 
-              stroke="#ffc658"
-              name="Listening Time" 
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      <DashboardAnalyticsChart data={filteredData} />
     </Card>
   );
 };
