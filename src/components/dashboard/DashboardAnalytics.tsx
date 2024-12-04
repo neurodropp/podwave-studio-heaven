@@ -4,11 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { EpisodeAnalyticsDatePicker } from "../episode/EpisodeAnalyticsDatePicker";
-import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { DashboardAnalyticsChart } from "./DashboardAnalyticsChart";
+import { getFilteredDataByDateRange, TimeRange } from "@/utils/dateFilters";
 
 export const DashboardAnalytics = () => {
-  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
+  const [timeRange, setTimeRange] = useState<TimeRange>('all');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const { data: analytics = [], isLoading } = useQuery({
@@ -49,45 +49,11 @@ export const DashboardAnalytics = () => {
     }
   });
 
-  const getFilteredData = () => {
-    if (!analytics.length) return [];
-    
-    const today = startOfDay(new Date());
-    const yesterday = subDays(today, 1);
-    
-    if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
-      return analytics.filter(item => {
-        const itemDate = new Date(item.date);
-        return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
-      });
-    }
-
-    let startDate;
-    switch (timeRange) {
-      case 'week':
-        startDate = subDays(yesterday, 6);
-        break;
-      case '30days':
-        startDate = subDays(today, 30);
-        break;
-      case '3months':
-        startDate = subMonths(today, 3);
-        break;
-      default:
-        return analytics;
-    }
-
-    return analytics.filter(item => {
-      const itemDate = new Date(item.date);
-      return itemDate >= startDate && itemDate <= yesterday;
-    });
-  };
-
   if (isLoading) {
     return <div>Loading analytics...</div>;
   }
 
-  const filteredData = getFilteredData();
+  const filteredData = getFilteredDataByDateRange(analytics, timeRange, dateRange);
 
   return (
     <Card className="p-6 mb-8">

@@ -41,12 +41,8 @@ export const usePodcastData = (id: string | undefined) => {
       };
     },
     enabled: isValidUUID,
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to load podcast details",
-        variant: "destructive",
-      });
+    meta: {
+      errorMessage: "Failed to load podcast details"
     }
   });
 };

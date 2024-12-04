@@ -1,13 +1,14 @@
-import { startOfDay, subDays, subMonths, isWithinInterval } from "date-fns";
+import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { DateRange } from "react-day-picker";
 
 export type TimeRange = 'week' | '30days' | '3months' | 'all' | 'custom';
 
-export const filterDataByTimeRange = <T extends { date: string }>(
-  data: T[],
+export const getFilteredDataByDateRange = (
+  data: any[],
   timeRange: TimeRange,
-  dateRange?: DateRange
-): T[] => {
+  dateRange?: DateRange,
+  dateField: string = 'date'
+) => {
   if (!data.length) return [];
   
   const today = startOfDay(new Date());
@@ -15,7 +16,7 @@ export const filterDataByTimeRange = <T extends { date: string }>(
   
   if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
     return data.filter(item => {
-      const itemDate = new Date(item.date);
+      const itemDate = new Date(item[dateField]);
       return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
     });
   }
@@ -36,7 +37,7 @@ export const filterDataByTimeRange = <T extends { date: string }>(
   }
 
   return data.filter(item => {
-    const itemDate = new Date(item.date);
+    const itemDate = new Date(item[dateField]);
     return itemDate >= startDate && itemDate <= yesterday;
   });
 };
