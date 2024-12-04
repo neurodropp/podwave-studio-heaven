@@ -2,20 +2,19 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 interface PodcastSearchProps {
   podcastSearch: string;
   setPodcastSearch: (value: string) => void;
-  showSearch: boolean;
-  setShowSearch: (value: boolean) => void;
 }
 
 export const PodcastSearch = ({
   podcastSearch,
   setPodcastSearch,
-  showSearch,
-  setShowSearch
 }: PodcastSearchProps) => {
+  const [showSearch, setShowSearch] = useState(false);
+  
   return (
     <div className="flex items-center gap-2">
       <div className={cn(

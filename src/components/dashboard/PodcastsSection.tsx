@@ -11,7 +11,6 @@ export const PodcastsSection = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [podcastSearch, setPodcastSearch] = useState("");
-  const [showSearch, setShowSearch] = useState(false);
 
   const { data: podcasts = [], isLoading } = usePodcastsList();
 
@@ -45,8 +44,6 @@ export const PodcastsSection = () => {
           <PodcastSearch
             podcastSearch={podcastSearch}
             setPodcastSearch={setPodcastSearch}
-            showSearch={showSearch}
-            setShowSearch={setShowSearch}
           />
         </div>
       </div>
