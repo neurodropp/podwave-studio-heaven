@@ -3,8 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatListeningTime } from "@/lib/utils";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { useState } from "react";
+import { DateRange } from "react-day-picker";
+import { EpisodeAnalyticsDatePicker } from "../episode/EpisodeAnalyticsDatePicker";
+import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 
 export const DashboardAnalytics = () => {
+  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+
   const { data: analytics = [], isLoading } = useQuery({
     queryKey: ['dashboard-analytics'],
     queryFn: async () => {
@@ -50,16 +57,60 @@ export const DashboardAnalytics = () => {
     }
   });
 
+  const getFilteredData = () => {
+    if (!analytics.length) return [];
+    
+    const today = startOfDay(new Date());
+    const yesterday = subDays(today, 1);
+    
+    if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
+      return analytics.filter(item => {
+        const itemDate = new Date(item.date);
+        return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
+      });
+    }
+
+    let startDate;
+    switch (timeRange) {
+      case 'week':
+        startDate = subDays(yesterday, 6);
+        break;
+      case '30days':
+        startDate = subDays(today, 30);
+        break;
+      case '3months':
+        startDate = subMonths(today, 3);
+        break;
+      default:
+        return analytics;
+    }
+
+    return analytics.filter(item => {
+      const itemDate = new Date(item.date);
+      return itemDate >= startDate && itemDate <= yesterday;
+    });
+  };
+
   if (isLoading) {
     return <div>Loading analytics...</div>;
   }
 
+  const filteredData = getFilteredData();
+
   return (
     <Card className="p-6 mb-8">
-      <h3 className="text-lg font-semibold mb-4">Analytics Overview</h3>
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-semibold">Analytics Overview</h3>
+        <EpisodeAnalyticsDatePicker
+          timeRange={timeRange}
+          setTimeRange={setTimeRange}
+          dateRange={dateRange}
+          setDateRange={setDateRange}
+        />
+      </div>
       <div className="h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={analytics}>
+          <LineChart data={filteredData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="date" />
             <YAxis yAxisId="left" />
