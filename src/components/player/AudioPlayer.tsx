@@ -1,22 +1,15 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
-import { 
-  Play, 
-  Pause, 
-  Volume2, 
-  VolumeX,
-  Loader2,
-  Forward, 
-  Rewind,
-  Settings
-} from "lucide-react";
-import { 
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PlayerControls } from "./PlayerControls";
+import { TimeDisplay } from "./TimeDisplay";
+import { VolumeControls } from "./VolumeControls";
 
 interface AudioPlayerProps {
   audioUrl: string;
@@ -35,15 +28,12 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
   const [error, setError] = useState<string | null>(null);
   
   const audioRef = useRef<HTMLAudioElement>(null);
-
-  // Memoize the playback rates to prevent unnecessary re-renders
   const playbackRates = useMemo(() => [0.5, 0.75, 1, 1.25, 1.5, 2], []);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    // Ensure correct playback rate and preload settings
     audio.playbackRate = playbackRate;
     audio.preload = "metadata";
 
@@ -62,21 +52,14 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
       setCurrentTime(0);
     };
 
-    const handleWaiting = () => {
-      setIsBuffering(true);
-    };
-
-    const handlePlaying = () => {
-      setIsBuffering(false);
-    };
-
+    const handleWaiting = () => setIsBuffering(true);
+    const handlePlaying = () => setIsBuffering(false);
     const handleError = (e: ErrorEvent) => {
       setError("Error loading audio file");
       setIsLoading(false);
       console.error("Audio error:", e);
     };
 
-    // Event listeners
     audio.addEventListener('timeupdate', handleTimeUpdate);
     audio.addEventListener('loadedmetadata', handleLoadedMetadata);
     audio.addEventListener('ended', handleEnded);
@@ -84,7 +67,6 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
     audio.addEventListener('playing', handlePlaying);
     audio.addEventListener('error', handleError);
 
-    // Keyboard controls
     const handleKeyPress = (e: KeyboardEvent) => {
       if (e.code === "Space") {
         e.preventDefault();
@@ -185,104 +167,36 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
 
   return (
     <div className="bg-white border rounded-lg p-4 shadow-sm">
-      <audio 
-        ref={audioRef} 
-        src={audioUrl}
-        preload="metadata"
-      />
+      <audio ref={audioRef} src={audioUrl} preload="metadata" />
       
       <div className="flex items-center gap-4">
-        {isLoading ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-10 w-10"
-            disabled
-          >
-            <Loader2 className="h-6 w-6 animate-spin" />
-          </Button>
-        ) : (
-          <>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10"
-              onClick={() => skip(-10)}
-              title="Rewind 10 seconds"
-            >
-              <Rewind className="h-4 w-4" />
-            </Button>
+        <PlayerControls
+          isPlaying={isPlaying}
+          isLoading={isLoading}
+          isBuffering={isBuffering}
+          onPlay={togglePlay}
+          onSkipForward={() => skip(10)}
+          onSkipBackward={() => skip(-10)}
+        />
 
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10"
-              onClick={togglePlay}
-              disabled={isLoading}
-            >
-              {isBuffering ? (
-                <Loader2 className="h-6 w-6 animate-spin" />
-              ) : isPlaying ? (
-                <Pause className="h-6 w-6" />
-              ) : (
-                <Play className="h-6 w-6" />
-              )}
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10"
-              onClick={() => skip(10)}
-              title="Forward 10 seconds"
-            >
-              <Forward className="h-4 w-4" />
-            </Button>
-          </>
-        )}
-
-        <div className="flex-1">
-          <Slider
-            value={[currentTime]}
-            max={duration}
-            step={1}
-            onValueChange={handleTimeChange}
-            className="my-2"
-          />
-          <div className="flex justify-between text-sm text-gray-500">
-            <span>{formatTime(currentTime)}</span>
-            <span>{formatTime(duration)}</span>
-          </div>
-        </div>
+        <TimeDisplay
+          currentTime={currentTime}
+          duration={duration}
+          onTimeChange={handleTimeChange}
+          formatTime={formatTime}
+        />
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={toggleMute}
-          >
-            {isMuted ? (
-              <VolumeX className="h-4 w-4" />
-            ) : (
-              <Volume2 className="h-4 w-4" />
-            )}
-          </Button>
-          <Slider
-            value={[isMuted ? 0 : volume]}
-            max={1}
-            step={0.1}
-            onValueChange={handleVolumeChange}
-            className="w-24"
+          <VolumeControls
+            volume={volume}
+            isMuted={isMuted}
+            onVolumeChange={handleVolumeChange}
+            onMuteToggle={toggleMute}
           />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-              >
+              <Button variant="ghost" size="icon" className="h-8 w-8">
                 <Settings className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
