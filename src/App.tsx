@@ -52,8 +52,8 @@ const App = () => {
           <Toaster />
           <Sonner />
           
-          {/* Public Routes */}
           <Routes>
+            {/* Public Routes */}
             <Route path="/" element={<Home />} />
             <Route path="/p/podcast/:id" element={<PublicPodcast />} />
             <Route path="/p/episode/:id" element={<PublicEpisode />} />
@@ -68,7 +68,7 @@ const App = () => {
             <Route path="/publish-guide" element={<PublishGuide />} />
 
             {/* Protected Routes */}
-            <Route element={<AuthWrapper />}>
+            <Route element={<AuthWrapper><Outlet /></AuthWrapper>}>
               <Route path="/dashboard" element={<Index />} />
               <Route path="/knowledge-base" element={<KnowledgeBase />} />
               <Route path="/new-podcast" element={<NewPodcast />} />
