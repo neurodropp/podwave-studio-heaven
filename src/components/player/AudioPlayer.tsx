@@ -20,12 +20,17 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
     const audio = audioRef.current;
     if (!audio) return;
 
+    // Ensure correct playback rate
+    audio.playbackRate = 1.0;
+
     const handleTimeUpdate = () => {
       setCurrentTime(Math.floor(audio.currentTime));
     };
     
     const handleLoadedMetadata = () => {
       setDuration(Math.floor(audio.duration));
+      // Set initial playback rate when audio loads
+      audio.playbackRate = 1.0;
     };
     
     const handleEnded = () => {
@@ -50,6 +55,8 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
     if (isPlaying) {
       audioRef.current.pause();
     } else {
+      // Ensure correct playback rate before playing
+      audioRef.current.playbackRate = 1.0;
       audioRef.current.play().catch(error => {
         console.error("Error playing audio:", error);
       });
