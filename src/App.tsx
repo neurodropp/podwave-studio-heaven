@@ -28,6 +28,12 @@ import KnowledgeBase from "./pages/KnowledgeBase";
 import Wizard from "./pages/Wizard";
 import PublishGuide from "./pages/PublishGuide";
 
+// Import new public pages
+import Home from "./pages/public/Home";
+import PublicPodcast from "./pages/public/PublicPodcast";
+import PublicEpisode from "./pages/public/PublicEpisode";
+import PublicPublisher from "./pages/public/PublicPublisher";
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -45,17 +51,24 @@ const App = () => {
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <AuthWrapper>
-            <Routes>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<SignUp />} />
-              <Route path="/recover-credentials" element={<RecoverCredentials />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/wizard" element={<Wizard />} />
-              <Route path="/publish-guide" element={<PublishGuide />} />
-              
-              {/* Protected Routes */}
+          
+          {/* Public Routes */}
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/p/podcast/:id" element={<PublicPodcast />} />
+            <Route path="/p/episode/:id" element={<PublicEpisode />} />
+            <Route path="/p/publisher/:id" element={<PublicPublisher />} />
+            
+            {/* Auth Routes */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/recover-credentials" element={<RecoverCredentials />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/wizard" element={<Wizard />} />
+            <Route path="/publish-guide" element={<PublishGuide />} />
+
+            {/* Protected Routes */}
+            <Route element={<AuthWrapper />}>
               <Route path="/dashboard" element={<Index />} />
               <Route path="/knowledge-base" element={<KnowledgeBase />} />
               <Route path="/new-podcast" element={<NewPodcast />} />
@@ -68,11 +81,12 @@ const App = () => {
               <Route path="/publisher/:id" element={<PublisherDetails />} />
               <Route path="/publisher/:id/edit" element={<EditPublisher />} />
               <Route path="/account" element={<UserAccount />} />
-              
-              {/* RSS Feed Route */}
-              <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
-            </Routes>
-          </AuthWrapper>
+            </Route>
+
+            {/* RSS Feed Route */}
+            <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
+          </Routes>
+          
         </TooltipProvider>
       </BrowserRouter>
     </QueryClientProvider>

@@ -25,8 +25,10 @@ export type Database = {
           publisher_name: string | null
           season_number: number | null
           title: string
+          trending_score: number | null
           type: string
           updated_at: string | null
+          view_count: number | null
         }
         Insert: {
           audio_url: string
@@ -43,8 +45,10 @@ export type Database = {
           publisher_name?: string | null
           season_number?: number | null
           title: string
+          trending_score?: number | null
           type: string
           updated_at?: string | null
+          view_count?: number | null
         }
         Update: {
           audio_url?: string
@@ -61,8 +65,10 @@ export type Database = {
           publisher_name?: string | null
           season_number?: number | null
           title?: string
+          trending_score?: number | null
           type?: string
           updated_at?: string | null
+          view_count?: number | null
         }
         Relationships: [
           {
@@ -91,7 +97,9 @@ export type Database = {
           publisher_id: string
           short_description: string
           title: string
+          trending_score: number | null
           updated_at: string | null
+          view_count: number | null
           website: string | null
         }
         Insert: {
@@ -110,7 +118,9 @@ export type Database = {
           publisher_id: string
           short_description: string
           title: string
+          trending_score?: number | null
           updated_at?: string | null
+          view_count?: number | null
           website?: string | null
         }
         Update: {
@@ -129,7 +139,9 @@ export type Database = {
           publisher_id?: string
           short_description?: string
           title?: string
+          trending_score?: number | null
           updated_at?: string | null
+          view_count?: number | null
           website?: string | null
         }
         Relationships: [
