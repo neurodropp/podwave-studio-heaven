@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Play, Pause, Volume2, VolumeX } from "lucide-react";
-import { formatListeningTime } from "@/lib/utils";
 
 interface AudioPlayerProps {
   audioUrl: string;
@@ -21,9 +20,18 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
-    const handleLoadedMetadata = () => setDuration(audio.duration);
-    const handleEnded = () => setIsPlaying(false);
+    const handleTimeUpdate = () => {
+      setCurrentTime(Math.floor(audio.currentTime));
+    };
+    
+    const handleLoadedMetadata = () => {
+      setDuration(Math.floor(audio.duration));
+    };
+    
+    const handleEnded = () => {
+      setIsPlaying(false);
+      setCurrentTime(0);
+    };
 
     audio.addEventListener('timeupdate', handleTimeUpdate);
     audio.addEventListener('loadedmetadata', handleLoadedMetadata);
@@ -42,7 +50,9 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
     if (isPlaying) {
       audioRef.current.pause();
     } else {
-      audioRef.current.play();
+      audioRef.current.play().catch(error => {
+        console.error("Error playing audio:", error);
+      });
       onPlay?.();
     }
     setIsPlaying(!isPlaying);
@@ -50,8 +60,9 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
 
   const handleTimeChange = (value: number[]) => {
     if (!audioRef.current) return;
-    audioRef.current.currentTime = value[0];
-    setCurrentTime(value[0]);
+    const newTime = value[0];
+    audioRef.current.currentTime = newTime;
+    setCurrentTime(newTime);
   };
 
   const handleVolumeChange = (value: number[]) => {
@@ -73,9 +84,19 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
     }
   };
 
+  const formatTime = (seconds: number): string => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
   return (
     <div className="bg-white border rounded-lg p-4 shadow-sm">
-      <audio ref={audioRef} src={audioUrl} preload="metadata" />
+      <audio 
+        ref={audioRef} 
+        src={audioUrl} 
+        preload="metadata"
+      />
       
       <div className="flex items-center gap-4">
         <Button
@@ -100,8 +121,8 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
             className="my-2"
           />
           <div className="flex justify-between text-sm text-gray-500">
-            <span>{formatListeningTime(currentTime)}</span>
-            <span>{formatListeningTime(duration)}</span>
+            <span>{formatTime(currentTime)}</span>
+            <span>{formatTime(duration)}</span>
           </div>
         </div>
 
