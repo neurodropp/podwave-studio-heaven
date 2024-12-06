@@ -16,14 +16,21 @@ export type Database = {
           created_at: string | null
           description: string
           duration: number
+          editor: string | null
           episode_number: number
           explicit: boolean | null
+          guest: string | null
+          host: string | null
           id: string
           image_url: string | null
           podcast_id: string
+          producer: string | null
           publish_date: string
           publisher_name: string | null
+          scriptwriter: string | null
           season_number: number | null
+          sound_designer: string | null
+          sound_engineer: string | null
           title: string
           trending_score: number | null
           type: string
@@ -36,14 +43,21 @@ export type Database = {
           created_at?: string | null
           description: string
           duration: number
+          editor?: string | null
           episode_number: number
           explicit?: boolean | null
+          guest?: string | null
+          host?: string | null
           id?: string
           image_url?: string | null
           podcast_id: string
+          producer?: string | null
           publish_date: string
           publisher_name?: string | null
+          scriptwriter?: string | null
           season_number?: number | null
+          sound_designer?: string | null
+          sound_engineer?: string | null
           title: string
           trending_score?: number | null
           type: string
@@ -56,14 +70,21 @@ export type Database = {
           created_at?: string | null
           description?: string
           duration?: number
+          editor?: string | null
           episode_number?: number
           explicit?: boolean | null
+          guest?: string | null
+          host?: string | null
           id?: string
           image_url?: string | null
           podcast_id?: string
+          producer?: string | null
           publish_date?: string
           publisher_name?: string | null
+          scriptwriter?: string | null
           season_number?: number | null
+          sound_designer?: string | null
+          sound_engineer?: string | null
           title?: string
           trending_score?: number | null
           type?: string
@@ -90,12 +111,18 @@ export type Database = {
           cover_image_url: string | null
           created_at: string | null
           description: string
+          editor: string | null
           explicit: boolean | null
+          host: string | null
           id: string
           language: string
           platforms: Json | null
+          producer: string | null
           publisher_id: string
+          scriptwriter: string | null
           short_description: string
+          sound_designer: string | null
+          sound_engineer: string | null
           title: string
           trending_score: number | null
           updated_at: string | null
@@ -111,12 +138,18 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string | null
           description: string
+          editor?: string | null
           explicit?: boolean | null
+          host?: string | null
           id?: string
           language: string
           platforms?: Json | null
+          producer?: string | null
           publisher_id: string
+          scriptwriter?: string | null
           short_description: string
+          sound_designer?: string | null
+          sound_engineer?: string | null
           title: string
           trending_score?: number | null
           updated_at?: string | null
@@ -132,12 +165,18 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string | null
           description?: string
+          editor?: string | null
           explicit?: boolean | null
+          host?: string | null
           id?: string
           language?: string
           platforms?: Json | null
+          producer?: string | null
           publisher_id?: string
+          scriptwriter?: string | null
           short_description?: string
+          sound_designer?: string | null
+          sound_engineer?: string | null
           title?: string
           trending_score?: number | null
           updated_at?: string | null

@@ -9,9 +9,10 @@ import { EpisodeBasicInfo } from "@/components/episode/EpisodeBasicInfo";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
 import { EpisodeCoverArt } from "@/components/episode/EpisodeCoverArt";
+import { EpisodeTeamInfo } from "@/components/episode/EpisodeTeamInfo";
 import { episodeSchema } from "@/types/podcast";
 import { supabase } from "@/integrations/supabase/client";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import * as z from "zod";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
@@ -28,9 +29,25 @@ const NewEpisode = () => {
     },
   });
 
+  const { data: podcastData } = useQuery({
+    queryKey: ['podcast', form.watch('podcastId')],
+    queryFn: async () => {
+      if (!form.watch('podcastId')) return null;
+      
+      const { data, error } = await supabase
+        .from('podcasts')
+        .select('*')
+        .eq('id', form.watch('podcastId'))
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!form.watch('podcastId'),
+  });
+
   const createEpisodeMutation = useMutation({
     mutationFn: async (values: EpisodeFormValues) => {
-      // First, upload the audio file to Supabase storage
       if (!values.audioFile) {
         throw new Error("Audio file is required");
       }
@@ -45,13 +62,11 @@ const NewEpisode = () => {
 
       if (uploadError) throw uploadError;
 
-      // Get the public URL for the uploaded file
       const { data: { publicUrl } } = supabase
         .storage
         .from('episodes')
         .getPublicUrl(fileName);
 
-      // Create the episode record in the database
       const { data, error } = await supabase
         .from('episodes')
         .insert({
@@ -66,6 +81,14 @@ const NewEpisode = () => {
           image_url: values.imageUrl,
           duration: values.duration || 0,
           publish_date: values.publishDate || new Date().toISOString(),
+          // New fields
+          host: values.host,
+          editor: values.editor,
+          producer: values.producer,
+          guest: values.guest,
+          sound_designer: values.soundDesigner,
+          sound_engineer: values.soundEngineer,
+          scriptwriter: values.scriptwriter,
         })
         .select()
         .single();
@@ -145,6 +168,26 @@ const NewEpisode = () => {
                 </p>
               </div>
               <EpisodeMetadata form={form} />
+            </div>
+
+            <div className="rounded-lg border bg-card p-6">
+              <div className="mb-6">
+                <h2 className="text-xl font-semibold">Team & Credits</h2>
+                <p className="text-sm text-gray-500">
+                  Add information about the people involved in creating this episode
+                </p>
+              </div>
+              <EpisodeTeamInfo 
+                form={form}
+                inheritedValues={{
+                  host: podcastData?.host,
+                  editor: podcastData?.editor,
+                  producer: podcastData?.producer,
+                  soundDesigner: podcastData?.sound_designer,
+                  soundEngineer: podcastData?.sound_engineer,
+                  scriptwriter: podcastData?.scriptwriter,
+                }}
+              />
             </div>
 
             <div className="flex justify-end gap-4">

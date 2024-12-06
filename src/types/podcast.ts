@@ -38,6 +38,14 @@ export const episodeSchema = z.object({
   publishDate: z.string().optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
+  // New fields
+  host: z.string().optional(),
+  editor: z.string().optional(),
+  producer: z.string().optional(),
+  guest: z.string().optional(),
+  soundDesigner: z.string().optional(),
+  soundEngineer: z.string().optional(),
+  scriptwriter: z.string().optional(),
 });
 
 // Analytics Schema
