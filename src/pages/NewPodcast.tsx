@@ -6,6 +6,8 @@ import { PodcastBasicInfo } from "@/components/podcast/PodcastBasicInfo";
 import { PodcastMetadata } from "@/components/podcast/PodcastMetadata";
 import { PodcastCoverArt } from "@/components/podcast/PodcastCoverArt";
 import { PublisherSelect } from "@/components/podcast/PublisherSelect";
+import { PodcastTeamForm } from "@/components/podcast/PodcastTeamForm";
+import { PodcastFormSection } from "@/components/podcast/PodcastFormSection";
 import { usePodcastForm } from "@/hooks/usePodcastForm";
 
 const NewPodcast = () => {
@@ -33,38 +35,36 @@ const NewPodcast = () => {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Basic Information</h2>
-                <p className="text-sm text-gray-500">
-                  These details will be visible to your listeners
-                </p>
-              </div>
+            <PodcastFormSection 
+              title="Basic Information"
+              description="These details will be visible to your listeners"
+            >
               <div className="space-y-6">
                 <PublisherSelect form={form} />
                 <PodcastBasicInfo form={form} />
               </div>
-            </div>
+            </PodcastFormSection>
 
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Additional Information</h2>
-                <p className="text-sm text-gray-500">
-                  Add metadata to help listeners find your podcast
-                </p>
-              </div>
+            <PodcastFormSection
+              title="Additional Information"
+              description="Add metadata to help listeners find your podcast"
+            >
               <PodcastMetadata form={form} />
-            </div>
+            </PodcastFormSection>
 
-            <div className="rounded-lg border bg-card p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold">Cover Art</h2>
-                <p className="text-sm text-gray-500">
-                  Upload artwork for your podcast
-                </p>
-              </div>
+            <PodcastFormSection
+              title="Team & Credits"
+              description="Add information about the team behind your podcast"
+            >
+              <PodcastTeamForm form={form} />
+            </PodcastFormSection>
+
+            <PodcastFormSection
+              title="Cover Art"
+              description="Upload artwork for your podcast"
+            >
               <PodcastCoverArt form={form} />
-            </div>
+            </PodcastFormSection>
 
             <div className="flex justify-end gap-4">
               <Button
