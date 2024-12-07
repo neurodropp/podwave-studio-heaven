@@ -1,6 +1,7 @@
 interface TeamMember {
   role: string;
   name: string;
+  inherited?: boolean;
 }
 
 interface EpisodeTeamInfoProps {
@@ -29,12 +30,14 @@ export const EpisodeTeamInfo = ({ episode, podcast }: EpisodeTeamInfoProps) => {
 
     // Helper function to add team member if either episode or podcast has the role
     const addMember = (role: string, episodeValue?: string, podcastValue?: string) => {
-      const value = episodeValue || podcastValue;
-      if (value) {
-        members.push({ role, name: value });
+      if (episodeValue) {
+        members.push({ role, name: episodeValue });
+      } else if (podcastValue) {
+        members.push({ role, name: podcastValue, inherited: true });
       }
     };
 
+    // Add all possible team members, with podcast values as fallback
     addMember('Host', episode.host, podcast?.host);
     addMember('Editor', episode.editor, podcast?.editor);
     addMember('Producer', episode.producer, podcast?.producer);
@@ -60,10 +63,15 @@ export const EpisodeTeamInfo = ({ episode, podcast }: EpisodeTeamInfoProps) => {
         <h2 className="text-xl font-semibold">Team & Credits</h2>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        {teamMembers.map(({ role, name }) => (
+        {teamMembers.map(({ role, name, inherited }) => (
           <div key={role} className="space-y-1">
             <h3 className="font-medium text-sm text-gray-500">{role}</h3>
-            <p className="text-gray-900">{name}</p>
+            <p className="text-gray-900">
+              {name}
+              {inherited && (
+                <span className="ml-2 text-sm text-gray-500 italic">(inherited)</span>
+              )}
+            </p>
           </div>
         ))}
       </div>
