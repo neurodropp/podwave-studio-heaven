@@ -4,6 +4,7 @@ import { PodcastBasicInfo } from "./PodcastBasicInfo";
 import { PodcastMetadata } from "./PodcastMetadata";
 import { PodcastCoverArt } from "./PodcastCoverArt";
 import { PublisherSelect } from "./PublisherSelect";
+import { PodcastTeamForm } from "./PodcastTeamForm";
 import { UseFormReturn } from "react-hook-form";
 import { PodcastFormValues } from "@/types/podcast";
 import { useNavigate } from "react-router-dom";
@@ -42,6 +43,16 @@ export const EditPodcastForm = ({ form, onSubmit, isSubmitting, podcastId }: Edi
             </p>
           </div>
           <PodcastMetadata form={form} />
+        </div>
+
+        <div className="rounded-lg border bg-card p-6">
+          <div className="mb-6">
+            <h2 className="text-xl font-semibold">Team & Credits</h2>
+            <p className="text-sm text-gray-500">
+              Add information about the team behind your podcast
+            </p>
+          </div>
+          <PodcastTeamForm form={form} />
         </div>
 
         <div className="rounded-lg border bg-card p-6">

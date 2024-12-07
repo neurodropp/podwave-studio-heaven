@@ -18,6 +18,13 @@ export const podcastSchema = z.object({
   publisherId: z.string().min(1, "Publisher is required"),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
+  // Team fields
+  host: z.string().optional(),
+  editor: z.string().optional(),
+  producer: z.string().optional(),
+  sound_designer: z.string().optional(),
+  sound_engineer: z.string().optional(),
+  scriptwriter: z.string().optional(),
 });
 
 // Episode Schema
@@ -108,3 +115,4 @@ export interface PodcastWithEpisodesAndAnalytics extends Podcast {
   episodes?: EpisodeWithAnalytics[];
   analytics?: Analytics[];
 }
+
