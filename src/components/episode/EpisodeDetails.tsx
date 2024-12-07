@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { useToast } from "@/components/ui/use-toast";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useState } from "react";
+import { EpisodeTeamInfo } from "./EpisodeTeamInfo";
 
 interface EpisodeDetailsProps {
   episodeId: string;
@@ -28,7 +29,13 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
         .select(`
           *,
           podcasts (
-            cover_image_url
+            cover_image_url,
+            host,
+            editor,
+            producer,
+            sound_designer,
+            sound_engineer,
+            scriptwriter
           )
         `)
         .eq('id', episodeId)
@@ -155,6 +162,8 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
               </div>
             </div>
           </div>
+
+          <EpisodeTeamInfo episode={episode} podcast={episode.podcasts} />
         </div>
       </div>
 

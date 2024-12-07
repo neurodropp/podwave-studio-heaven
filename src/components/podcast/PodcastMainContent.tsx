@@ -1,5 +1,6 @@
 import { PodcastStats } from "./PodcastStats";
 import { PodcastAdditionalInfo } from "./PodcastAdditionalInfo";
+import { PodcastTeamInfo } from "./PodcastTeamInfo";
 
 interface PodcastMainContentProps {
   podcast: {
@@ -13,6 +14,12 @@ interface PodcastMainContentProps {
     totalListens: number;
     totalDownloads: number;
     totalListeningTime: number;
+    host?: string;
+    editor?: string;
+    producer?: string;
+    sound_designer?: string;
+    sound_engineer?: string;
+    scriptwriter?: string;
   };
 }
 
@@ -29,6 +36,7 @@ export const PodcastMainContent = ({ podcast }: PodcastMainContentProps) => {
         copyright={podcast.copyright}
         website={podcast.website}
       />
+      <PodcastTeamInfo podcast={podcast} />
     </div>
   );
 };
