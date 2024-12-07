@@ -59,7 +59,10 @@ const PublicPodcast = () => {
             <div key={episode.id} className="border rounded-lg p-4">
               <h3 className="text-xl font-medium mb-2">{episode.title}</h3>
               <p className="text-gray-600 mb-4">{episode.description}</p>
-              <AudioPlayer audioUrl={episode.audio_url} />
+              <AudioPlayer 
+                audioUrl={episode.audio_url} 
+                episodeId={episode.id}
+              />
             </div>
           ))}
         </div>

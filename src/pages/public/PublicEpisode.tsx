@@ -58,7 +58,10 @@ const PublicEpisode = () => {
         </div>
 
         <div className="mt-6">
-          <AudioPlayer audioUrl={episode.audio_url} />
+          <AudioPlayer 
+            audioUrl={episode.audio_url} 
+            episodeId={episode.id}
+          />
         </div>
       </div>
     </PublicLayout>
