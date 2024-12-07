@@ -10,33 +10,46 @@ export const useDashboardAnalytics = () => {
         throw new Error('Not authenticated');
       }
 
-      const { data: episodes } = await supabase
-        .from('episodes')
+      // Get all episodes from user's podcasts
+      const { data: analytics, error } = await supabase
+        .from('episode_analytics')
         .select(`
-          *,
-          podcasts (
-            publisher_id,
-            publishers (
-              user_id
+          episode_id,
+          view_count,
+          listening_time,
+          created_at,
+          episodes!inner (
+            podcast_id,
+            podcasts!inner (
+              publisher_id,
+              publishers!inner (
+                user_id
+              )
             )
           )
         `)
-        .eq('podcasts.publishers.user_id', session.user.id);
+        .eq('episodes.podcasts.publishers.user_id', session.user.id)
+        .order('created_at', { ascending: true });
 
-      if (!episodes?.length) return [];
+      if (error) throw error;
 
-      const last7Days = Array.from({ length: 7 }, (_, i) => {
-        const date = new Date();
-        date.setDate(date.getDate() - i);
-        return date.toISOString().split('T')[0];
-      }).reverse();
+      // Group analytics by date
+      const groupedData = analytics.reduce((acc: any, curr) => {
+        const date = new Date(curr.created_at).toISOString().split('T')[0];
+        if (!acc[date]) {
+          acc[date] = {
+            date,
+            views: 0,
+            downloads: 0,
+            listeningTime: 0
+          };
+        }
+        acc[date].views += curr.view_count || 0;
+        acc[date].listeningTime += curr.listening_time || 0;
+        return acc;
+      }, {});
 
-      return last7Days.map(date => ({
-        date,
-        views: Math.floor(Math.random() * 100),
-        downloads: Math.floor(Math.random() * 50),
-        listeningTime: Math.floor(Math.random() * 3600),
-      }));
+      return Object.values(groupedData);
     }
   });
 };

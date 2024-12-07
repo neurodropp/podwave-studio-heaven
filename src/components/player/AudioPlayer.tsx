@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,13 +10,15 @@ import {
 import { PlayerControls } from "./PlayerControls";
 import { TimeDisplay } from "./TimeDisplay";
 import { VolumeControls } from "./VolumeControls";
+import { useAudioAnalytics } from "@/hooks/useAudioAnalytics";
 
 interface AudioPlayerProps {
   audioUrl: string;
+  episodeId: string;
   onPlay?: () => void;
 }
 
-export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
+export const AudioPlayer = ({ audioUrl, episodeId, onPlay }: AudioPlayerProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -26,9 +28,27 @@ export const AudioPlayer = ({ audioUrl, onPlay }: AudioPlayerProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [lastAnalyticsUpdate, setLastAnalyticsUpdate] = useState(0);
   
   const audioRef = useRef<HTMLAudioElement>(null);
-  const playbackRates = useMemo(() => [0.5, 0.75, 1, 1.25, 1.5, 2], []);
+  const { updateAnalytics } = useAudioAnalytics(episodeId);
+  const playbackRates = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+  // Update analytics every 30 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (isPlaying && audioRef.current) {
+        const currentPosition = Math.floor(audioRef.current.currentTime);
+        const timeListened = currentPosition - lastAnalyticsUpdate;
+        if (timeListened > 0) {
+          updateAnalytics(timeListened, currentPosition);
+          setLastAnalyticsUpdate(currentPosition);
+        }
+      }
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [isPlaying, lastAnalyticsUpdate, updateAnalytics]);
 
   useEffect(() => {
     const audio = audioRef.current;
