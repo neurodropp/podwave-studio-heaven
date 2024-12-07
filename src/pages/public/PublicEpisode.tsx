@@ -67,7 +67,7 @@ const PublicEpisode = () => {
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-900">Episode Not Found</h1>
             <p className="mt-2 text-gray-600">
-              {error instanceof Error ? error.message : 'The episode you're looking for doesn't exist.'}
+              {error instanceof Error ? error.message : "The episode you're looking for doesn't exist."}
             </p>
           </div>
         </div>
