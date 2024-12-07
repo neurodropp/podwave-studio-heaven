@@ -9,7 +9,7 @@ import { EpisodeBasicInfo } from "@/components/episode/EpisodeBasicInfo";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
 import { EpisodeCoverArt } from "@/components/episode/EpisodeCoverArt";
-import { EpisodeTeamInfo } from "@/components/episode/EpisodeTeamInfo";
+import { EpisodeTeamForm } from "@/components/episode/EpisodeTeamForm";
 import { episodeSchema } from "@/types/podcast";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -81,7 +81,6 @@ const NewEpisode = () => {
           image_url: values.imageUrl,
           duration: values.duration || 0,
           publish_date: values.publishDate || new Date().toISOString(),
-          // New fields
           host: values.host,
           editor: values.editor,
           producer: values.producer,
@@ -177,7 +176,7 @@ const NewEpisode = () => {
                   Add information about the people involved in creating this episode
                 </p>
               </div>
-              <EpisodeTeamInfo 
+              <EpisodeTeamForm 
                 form={form}
                 inheritedValues={{
                   host: podcastData?.host,
