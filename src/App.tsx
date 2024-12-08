@@ -67,20 +67,20 @@ const App = () => {
             <Route path="/wizard" element={<Wizard />} />
             <Route path="/publish-guide" element={<PublishGuide />} />
 
-            {/* Protected Routes */}
+            {/* Protected Routes - Now prefixed with /dashboard/ */}
             <Route element={<AuthWrapper><Outlet /></AuthWrapper>}>
               <Route path="/dashboard" element={<Index />} />
-              <Route path="/knowledge-base" element={<KnowledgeBase />} />
-              <Route path="/new-podcast" element={<NewPodcast />} />
-              <Route path="/edit-podcast/:publisherSlug/:podcastSlug" element={<EditPodcast />} />
-              <Route path="/new-episode" element={<NewEpisode />} />
-              <Route path="/podcast/:publisherSlug/:podcastSlug" element={<PodcastDetails />} />
-              <Route path="/podcast/:publisherSlug/:podcastSlug/:episodeSlug" element={<EpisodeDetails />} />
-              <Route path="/edit-episode/:publisherSlug/:podcastSlug/:episodeSlug" element={<EditEpisode />} />
-              <Route path="/publisher/new" element={<NewPublisher />} />
-              <Route path="/publisher/:publisherSlug" element={<PublisherDetails />} />
-              <Route path="/publisher/:publisherSlug/edit" element={<EditPublisher />} />
-              <Route path="/account" element={<UserAccount />} />
+              <Route path="/dashboard/knowledge-base" element={<KnowledgeBase />} />
+              <Route path="/dashboard/new-podcast" element={<NewPodcast />} />
+              <Route path="/dashboard/edit-podcast/:publisherSlug/:podcastSlug" element={<EditPodcast />} />
+              <Route path="/dashboard/new-episode" element={<NewEpisode />} />
+              <Route path="/dashboard/podcast/:publisherSlug/:podcastSlug" element={<PodcastDetails />} />
+              <Route path="/dashboard/podcast/:publisherSlug/:podcastSlug/:episodeSlug" element={<EpisodeDetails />} />
+              <Route path="/dashboard/edit-episode/:publisherSlug/:podcastSlug/:episodeSlug" element={<EditEpisode />} />
+              <Route path="/dashboard/publisher/new" element={<NewPublisher />} />
+              <Route path="/dashboard/publisher/:publisherSlug" element={<PublisherDetails />} />
+              <Route path="/dashboard/publisher/:publisherSlug/edit" element={<EditPublisher />} />
+              <Route path="/dashboard/account" element={<UserAccount />} />
             </Route>
 
             {/* RSS Feed Route */}
