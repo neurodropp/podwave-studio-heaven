@@ -10,6 +10,13 @@ interface EpisodeAnalyticsSectionProps {
   episodeId: string;
 }
 
+interface AnalyticsDataPoint {
+  date: string;
+  views: number;
+  downloads: number;
+  listeningTime: number;
+}
+
 export const EpisodeAnalyticsSection = ({ episodeId }: EpisodeAnalyticsSectionProps) => {
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
   const [timeRange, setTimeRange] = useState<TimeRange>('all');
@@ -21,10 +28,10 @@ export const EpisodeAnalyticsSection = ({ episodeId }: EpisodeAnalyticsSectionPr
     return <div>Loading analytics...</div>;
   }
 
-  const filteredData = getFilteredDataByDateRange(analytics, timeRange, dateRange);
+  const filteredData = getFilteredDataByDateRange(analytics as AnalyticsDataPoint[], timeRange, dateRange);
 
-  // Calculate totals
-  const totals = analytics.reduce((acc, curr) => ({
+  // Calculate totals with proper typing
+  const totals = (analytics as AnalyticsDataPoint[]).reduce((acc, curr) => ({
     totalListens: acc.totalListens + (curr.views || 0),
     totalDownloads: acc.totalDownloads + (curr.downloads || 0),
     totalListeningTime: acc.totalListeningTime + (curr.listeningTime || 0),
@@ -36,12 +43,16 @@ export const EpisodeAnalyticsSection = ({ episodeId }: EpisodeAnalyticsSectionPr
 
   const chartData = filteredData.map(item => ({
     date: item.date,
-    value: item[selectedMetric]
+    value: item[selectedMetric] || 0
   }));
 
   return (
     <div>
-      <EpisodeStats {...totals} />
+      <EpisodeStats 
+        totalListens={totals.totalListens}
+        totalDownloads={totals.totalDownloads}
+        totalListeningTime={totals.totalListeningTime}
+      />
       <EpisodeAnalyticsChart
         selectedMetric={selectedMetric}
         timeRange={timeRange}
