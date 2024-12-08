@@ -6,11 +6,8 @@ import { Button } from "@/components/ui/button";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { EpisodeInformation } from "@/components/episode/EpisodeInformation";
-import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
-import { EpisodeStats } from "@/components/episode/EpisodeStats";
 import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
-import { DateRange } from "react-day-picker";
-import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
+import { EpisodeAnalyticsSection } from "@/components/episode/EpisodeAnalyticsSection";
 import { UUID_REGEX } from "@/lib/utils";
 
 const EpisodeDetails = () => {
@@ -18,9 +15,6 @@ const EpisodeDetails = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
-  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
-  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   // Validate UUID format
   const isValidEpisodeId = episodeId && UUID_REGEX.test(episodeId);
@@ -50,64 +44,10 @@ const EpisodeDetails = () => {
       return {
         ...data,
         coverImage: data.podcasts.cover_image_url,
-        totalListens: 500, // Placeholder data
-        totalDownloads: 300, // Placeholder data
-        totalListeningTime: 25000, // Placeholder data
-        analytics: {
-          views: [
-            { date: "2024-01", value: 100 },
-            { date: "2024-02", value: 200 },
-            { date: "2024-03", value: 500 },
-          ],
-          downloads: [
-            { date: "2024-01", value: 50 },
-            { date: "2024-02", value: 150 },
-            { date: "2024-03", value: 300 },
-          ],
-          listeningTime: [
-            { date: "2024-01", value: 5000 },
-            { date: "2024-02", value: 10000 },
-            { date: "2024-03", value: 25000 },
-          ],
-        },
       };
     },
-    enabled: isValidEpisodeId, // Only run query if we have a valid episode ID
+    enabled: isValidEpisodeId,
   });
-
-  const getFilteredData = () => {
-    if (!episode) return [];
-    
-    const today = startOfDay(new Date());
-    const yesterday = subDays(today, 1);
-    
-    if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
-      return episode.analytics[selectedMetric].filter(item => {
-        const itemDate = new Date(item.date);
-        return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
-      });
-    }
-
-    let startDate;
-    switch (timeRange) {
-      case 'week':
-        startDate = subDays(yesterday, 6);
-        break;
-      case '30days':
-        startDate = subDays(today, 30);
-        break;
-      case '3months':
-        startDate = subMonths(today, 3);
-        break;
-      default:
-        return episode.analytics[selectedMetric];
-    }
-
-    return episode.analytics[selectedMetric].filter(item => {
-      const itemDate = new Date(item.date);
-      return itemDate >= startDate && itemDate <= yesterday;
-    });
-  };
 
   const handleDelete = async () => {
     try {
@@ -203,21 +143,8 @@ const EpisodeDetails = () => {
 
         <EpisodeInformation episode={episodeInfo} />
 
-        <EpisodeStats
-          totalListens={episode.totalListens}
-          totalDownloads={episode.totalDownloads}
-          totalListeningTime={episode.totalListeningTime}
-        />
+        {episodeId && <EpisodeAnalyticsSection episodeId={episodeId} />}
       </div>
-
-      <EpisodeAnalyticsChart
-        selectedMetric={selectedMetric}
-        timeRange={timeRange}
-        setTimeRange={setTimeRange}
-        dateRange={dateRange}
-        setDateRange={setDateRange}
-        data={getFilteredData()}
-      />
 
       <DeleteConfirmationDialog
         isOpen={isDeleteDialogOpen}
