@@ -18,6 +18,17 @@ const PodcastDetails = () => {
   const { data: podcast, isLoading, error } = useQuery({
     queryKey: ["podcast", publisherSlug, podcastSlug],
     queryFn: async () => {
+      // First get the publisher by slug
+      const { data: publisher, error: publisherError } = await supabase
+        .from('publishers')
+        .select('id, name')
+        .eq('name', publisherSlug)
+        .single();
+
+      if (publisherError) throw publisherError;
+      if (!publisher) throw new Error('Publisher not found');
+
+      // Then get the podcast using publisher ID and podcast slug
       const { data: podcasts, error } = await supabase
         .from('podcasts')
         .select(`
@@ -27,8 +38,8 @@ const PodcastDetails = () => {
             name
           )
         `)
-        .eq('publishers.name->slug', publisherSlug)
-        .eq('title->slug', podcastSlug)
+        .eq('publisher_id', publisher.id)
+        .eq('title', podcastSlug)
         .single();
 
       if (error) throw error;
