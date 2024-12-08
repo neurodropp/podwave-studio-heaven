@@ -5,7 +5,7 @@ import { PodcastGrid } from "@/components/podcast/PodcastGrid";
 import { DashboardAnalytics } from "./DashboardAnalytics";
 import { PodcastSearch } from "../podcast/PodcastSearch";
 import { usePodcastsList } from "@/hooks/usePodcastsList";
-import { UUID_REGEX } from "@/lib/utils";
+import { slugify } from "@/lib/utils";
 
 export const PodcastsSection = () => {
   const navigate = useNavigate();
@@ -19,16 +19,34 @@ export const PodcastsSection = () => {
     podcast.description.toLowerCase().includes(podcastSearch.toLowerCase())
   );
 
-  const handlePodcastClick = (podcastId: string) => {
-    if (!UUID_REGEX.test(podcastId)) {
+  const handlePodcastClick = async (podcastId: string) => {
+    try {
+      const { data: podcast } = await supabase
+        .from('podcasts')
+        .select(`
+          *,
+          publishers (
+            name
+          )
+        `)
+        .eq('id', podcastId)
+        .single();
+
+      if (!podcast) {
+        throw new Error('Podcast not found');
+      }
+
+      const publisherSlug = slugify(podcast.publishers.name);
+      const podcastSlug = slugify(podcast.title);
+      
+      navigate(`/podcast/${publisherSlug}/${podcastSlug}`);
+    } catch (error) {
       toast({
         title: "Error",
-        description: "Invalid podcast ID format. Please try again or contact support.",
+        description: "Failed to load podcast details. Please try again.",
         variant: "destructive",
       });
-      return;
     }
-    navigate(`/podcast/${podcastId}`);
   };
 
   if (isLoading) {

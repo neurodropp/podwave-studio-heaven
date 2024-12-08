@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, slugify } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 
 export const EpisodesSection = () => {
@@ -25,7 +25,10 @@ export const EpisodesSection = () => {
           podcasts (
             id,
             title,
-            cover_image_url
+            cover_image_url,
+            publishers (
+              name
+            )
           )
         `)
         .order('publish_date', { ascending: false });
@@ -44,7 +47,12 @@ export const EpisodesSection = () => {
         podcastTitle: episode.podcasts.title,
         podcastId: episode.podcasts.id,
         coverImage: episode.podcasts.cover_image_url,
-        onClick: () => navigate(`/podcast/${episode.podcasts.id}/episode/${episode.id}`)
+        onClick: () => {
+          const publisherSlug = slugify(episode.podcasts.publishers.name);
+          const podcastSlug = slugify(episode.podcasts.title);
+          const episodeSlug = slugify(episode.title);
+          navigate(`/podcast/${publisherSlug}/${podcastSlug}/${episodeSlug}`);
+        }
       })) || [];
     }
   });

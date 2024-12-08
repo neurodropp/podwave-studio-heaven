@@ -55,9 +55,9 @@ const App = () => {
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Home />} />
-            <Route path="/p/podcast/:id" element={<PublicPodcast />} />
-            <Route path="/p/episode/:id" element={<PublicEpisode />} />
-            <Route path="/p/publisher/:id" element={<PublicPublisher />} />
+            <Route path="/p/:publisherSlug/:podcastSlug" element={<PublicPodcast />} />
+            <Route path="/p/:publisherSlug/:podcastSlug/:episodeSlug" element={<PublicEpisode />} />
+            <Route path="/p/:publisherSlug" element={<PublicPublisher />} />
             
             {/* Auth Routes */}
             <Route path="/login" element={<Login />} />
@@ -72,14 +72,14 @@ const App = () => {
               <Route path="/dashboard" element={<Index />} />
               <Route path="/knowledge-base" element={<KnowledgeBase />} />
               <Route path="/new-podcast" element={<NewPodcast />} />
-              <Route path="/edit-podcast/:id" element={<EditPodcast />} />
+              <Route path="/edit-podcast/:publisherSlug/:podcastSlug" element={<EditPodcast />} />
               <Route path="/new-episode" element={<NewEpisode />} />
-              <Route path="/podcast/:id" element={<PodcastDetails />} />
-              <Route path="/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
-              <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
+              <Route path="/podcast/:publisherSlug/:podcastSlug" element={<PodcastDetails />} />
+              <Route path="/podcast/:publisherSlug/:podcastSlug/:episodeSlug" element={<EpisodeDetails />} />
+              <Route path="/edit-episode/:publisherSlug/:podcastSlug/:episodeSlug" element={<EditEpisode />} />
               <Route path="/publisher/new" element={<NewPublisher />} />
-              <Route path="/publisher/:id" element={<PublisherDetails />} />
-              <Route path="/publisher/:id/edit" element={<EditPublisher />} />
+              <Route path="/publisher/:publisherSlug" element={<PublisherDetails />} />
+              <Route path="/publisher/:publisherSlug/edit" element={<EditPublisher />} />
               <Route path="/account" element={<UserAccount />} />
             </Route>
 

@@ -3,92 +3,71 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
-import { useToast } from "@/components/ui/use-toast";
 import { EpisodeInformation } from "@/components/episode/EpisodeInformation";
 import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
 import { EpisodeAnalyticsSection } from "@/components/episode/EpisodeAnalyticsSection";
-import { UUID_REGEX } from "@/lib/utils";
+import { slugify } from "@/lib/utils";
 
 const EpisodeDetails = () => {
-  const { id: podcastId, episodeId } = useParams();
+  const { publisherSlug, podcastSlug, episodeSlug } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  // Validate UUID format
-  const isValidEpisodeId = episodeId && UUID_REGEX.test(episodeId);
-
   const { data: episode, isLoading, error } = useQuery({
-    queryKey: ['episode', episodeId],
+    queryKey: ['episode', publisherSlug, podcastSlug, episodeSlug],
     queryFn: async () => {
-      if (!isValidEpisodeId) {
-        throw new Error('Invalid episode ID format');
-      }
-      
-      const { data, error } = await supabase
+      const { data: episodes, error } = await supabase
         .from('episodes')
         .select(`
           *,
           podcasts (
+            id,
             title,
-            cover_image_url
+            publishers (
+              name
+            )
           )
         `)
-        .eq('id', episodeId)
+        .eq('podcasts.publishers.name->slug', publisherSlug)
+        .eq('podcasts.title->slug', podcastSlug)
+        .eq('title->slug', episodeSlug)
         .single();
 
       if (error) throw error;
-      if (!data) throw new Error('Episode not found');
+      if (!episodes) throw new Error('Episode not found');
 
-      return {
-        ...data,
-        coverImage: data.podcasts.cover_image_url,
-      };
+      return episodes;
     },
-    enabled: isValidEpisodeId,
   });
 
   const handleDelete = async () => {
     try {
+      if (!episode?.id) return;
+
       const { error } = await supabase
         .from('episodes')
         .delete()
-        .eq('id', episodeId);
+        .eq('id', episode.id);
 
       if (error) throw error;
 
       toast({
         title: "Success",
-        description: "Episode has been deleted successfully!",
+        description: "Episode deleted successfully",
       });
-      navigate(`/podcast/${podcastId}`);
+
+      navigate(`/podcast/${publisherSlug}/${podcastSlug}`);
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to delete episode. Please try again.",
+        description: "Failed to delete episode",
         variant: "destructive",
       });
     }
   };
-
-  if (!isValidEpisodeId) {
-    return (
-      <div className="min-h-screen bg-gray-50 p-8">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Invalid Episode ID</h1>
-          <p className="text-gray-600 mb-6">The episode ID format is invalid.</p>
-          <Button
-            onClick={() => navigate("/dashboard")}
-            variant="link"
-            className="text-blue-600 hover:text-blue-800"
-          >
-            Return to Dashboard
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -114,45 +93,37 @@ const EpisodeDetails = () => {
     );
   }
 
-  const episodeInfo = {
-    title: episode.title,
-    description: episode.description,
-    imageUrl: episode.image_url,
-    coverImage: episode.coverImage,
-    author: episode.author,
-    publisherName: episode.publisher_name,
-    type: episode.type,
-    season: episode.season_number,
-    episodeNumber: episode.episode_number,
-    duration: episode.duration,
-    publishDate: episode.publish_date,
-  };
-
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mb-8">
+      <div className="mx-auto max-w-3xl">
+        <Button
+          variant="ghost"
+          onClick={() => navigate(`/podcast/${publisherSlug}/${podcastSlug}`)}
+          className="mb-6"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Podcast
+        </Button>
+
         <EpisodeHeader
           title={episode.title}
-          onBack={() => navigate(`/podcast/${podcastId}`)}
-          onEdit={() => {
-            if (!podcastId || !episodeId) return;
-            navigate(`/edit-episode/${podcastId}/${episodeId}`);
-          }}
+          onBack={() => navigate(`/podcast/${publisherSlug}/${podcastSlug}`)}
+          onEdit={() => navigate(`/edit-episode/${publisherSlug}/${podcastSlug}/${episodeSlug}`)}
           onDelete={() => setIsDeleteDialogOpen(true)}
         />
 
-        <EpisodeInformation episode={episodeInfo} />
+        <EpisodeInformation episode={episode} />
 
-        {episodeId && <EpisodeAnalyticsSection episodeId={episodeId} />}
+        <EpisodeAnalyticsSection episodeId={episode.id} />
+
+        <DeleteConfirmationDialog
+          isOpen={isDeleteDialogOpen}
+          onClose={() => setIsDeleteDialogOpen(false)}
+          onConfirm={handleDelete}
+          title="Delete Episode"
+          description="Are you sure you want to delete this episode? This action cannot be undone."
+        />
       </div>
-
-      <DeleteConfirmationDialog
-        isOpen={isDeleteDialogOpen}
-        onClose={() => setIsDeleteDialogOpen(false)}
-        onConfirm={handleDelete}
-        title="Delete Episode"
-        description="Are you sure you want to delete this episode? This action cannot be undone."
-      />
     </div>
   );
 };

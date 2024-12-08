@@ -1,26 +1,59 @@
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+type Tables = Database['public']['Tables'];
+
+export function slugify(text: string): string {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')        // Replace spaces with -
+    .replace(/[^\w\-]+/g, '')    // Remove all non-word chars
+    .replace(/\-\-+/g, '-')      // Replace multiple - with single -
+    .replace(/^-+/, '')          // Trim - from start of text
+    .replace(/-+$/, '');         // Trim - from end of text
 }
 
-export function formatBytes(bytes: number, decimals = 2) {
-  if (bytes === 0) return '0 Bytes';
+export const createEpisode = async (episodeData: Omit<Tables['episodes']['Insert'], 'id' | 'created_at' | 'updated_at'>) => {
+  const { data, error } = await supabase
+    .from('episodes')
+    .insert(episodeData)
+    .select()
+    .single();
+  
+  if (error) throw error;
+  return data;
+};
 
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+export const getEpisodesByPodcastId = async (podcastId: string) => {
+  const { data, error } = await supabase
+    .from('episodes')
+    .select('*')
+    .eq('podcast_id', podcastId)
+    .order('publish_date', { ascending: false });
+  
+  if (error) throw error;
+  return data;
+};
 
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
+export const updateEpisode = async (id: string, episodeData: Partial<Tables['episodes']['Update']>) => {
+  const { data, error } = await supabase
+    .from('episodes')
+    .update(episodeData)
+    .eq('id', id)
+    .select()
+    .single();
+  
+  if (error) throw error;
+  return data;
+};
 
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
-}
-
-export function formatListeningTime(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  return `${hours}h ${remainingMinutes}m`;
-}
-
-export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const deleteEpisode = async (id: string) => {
+  const { error } = await supabase
+    .from('episodes')
+    .delete()
+    .eq('id', id);
+  
+  if (error) throw error;
+};
