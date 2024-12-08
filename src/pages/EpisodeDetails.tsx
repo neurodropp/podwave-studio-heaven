@@ -9,6 +9,7 @@ import { EpisodeInformation } from "@/components/episode/EpisodeInformation";
 import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
 import { EpisodeAnalyticsSection } from "@/components/episode/EpisodeAnalyticsSection";
 import { slugify } from "@/lib/utils";
+import { ArrowLeft } from "lucide-react";
 
 const EpisodeDetails = () => {
   const { publisherSlug, podcastSlug, episodeSlug } = useParams();
@@ -93,6 +94,20 @@ const EpisodeDetails = () => {
     );
   }
 
+  const episodeInfo = {
+    title: episode.title,
+    description: episode.description,
+    imageUrl: episode.image_url,
+    coverImage: episode.podcasts.cover_image_url,
+    author: episode.author,
+    publisherName: episode.podcasts.publishers.name,
+    type: episode.type,
+    season: episode.season_number,
+    episodeNumber: episode.episode_number,
+    duration: episode.duration,
+    publishDate: episode.publish_date
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-3xl">
@@ -112,7 +127,7 @@ const EpisodeDetails = () => {
           onDelete={() => setIsDeleteDialogOpen(true)}
         />
 
-        <EpisodeInformation episode={episode} />
+        <EpisodeInformation episode={episodeInfo} />
 
         <EpisodeAnalyticsSection episodeId={episode.id} />
 
