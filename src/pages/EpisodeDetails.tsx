@@ -11,6 +11,15 @@ import { EpisodeAnalyticsSection } from "@/components/episode/EpisodeAnalyticsSe
 import { slugify } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 
+interface PodcastData {
+  id: string;
+  title: string;
+  cover_image_url: string | null;
+  publishers: {
+    name: string;
+  };
+}
+
 const EpisodeDetails = () => {
   const { publisherSlug, podcastSlug, episodeSlug } = useParams();
   const navigate = useNavigate();
@@ -27,6 +36,7 @@ const EpisodeDetails = () => {
           podcasts (
             id,
             title,
+            cover_image_url,
             publishers (
               name
             )

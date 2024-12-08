@@ -6,6 +6,7 @@ import { DashboardAnalytics } from "./DashboardAnalytics";
 import { PodcastSearch } from "../podcast/PodcastSearch";
 import { usePodcastsList } from "@/hooks/usePodcastsList";
 import { slugify } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 export const PodcastsSection = () => {
   const navigate = useNavigate();
