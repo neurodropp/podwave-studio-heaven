@@ -5,47 +5,39 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PodcastErrorState } from "@/components/podcast/PodcastErrorState";
 import { PodcastDetailsContent } from "@/components/podcast/PodcastDetailsContent";
-import { slugify } from "@/lib/utils";
+import { UUID_REGEX } from "@/lib/utils";
 
 const PodcastDetails = () => {
-  const { publisherSlug, podcastSlug } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('publishDate');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
+  // Validate UUID format
+  const isValidUUID = id && UUID_REGEX.test(id);
+
   const { data: podcast, isLoading, error } = useQuery({
-    queryKey: ["podcast", publisherSlug, podcastSlug],
+    queryKey: ["podcast", id],
     queryFn: async () => {
-      // First get the publisher by slug
-      const { data: publisher, error: publisherError } = await supabase
-        .from('publishers')
-        .select('id, name')
-        .eq('name', publisherSlug)
-        .single();
+      if (!isValidUUID) {
+        throw new Error('Invalid podcast ID format');
+      }
 
-      if (publisherError) throw publisherError;
-      if (!publisher) throw new Error('Publisher not found');
-
-      // Then get the podcast using publisher ID and podcast slug
-      const { data: podcasts, error } = await supabase
+      const { data, error } = await supabase
         .from('podcasts')
         .select(`
           *,
-          episodes (*),
-          publishers (
-            name
-          )
+          episodes (*)
         `)
-        .eq('publisher_id', publisher.id)
-        .eq('title', podcastSlug)
+        .eq('id', id)
         .single();
 
       if (error) throw error;
-      if (!podcasts) throw new Error('Podcast not found');
+      if (!data) throw new Error('Podcast not found');
 
-      const episodes = podcasts.episodes?.map((episode: any) => ({
+      const episodes = data.episodes?.map((episode: any) => ({
         id: episode.id,
         title: episode.title,
         episodeNumber: episode.episode_number,
@@ -53,24 +45,34 @@ const PodcastDetails = () => {
         listens: 0,
         downloads: 0,
         listeningTime: episode.duration,
-        publishDate: episode.publish_date,
-        onClick: () => {
-          const episodeSlug = slugify(episode.title);
-          navigate(`/dashboard/podcast/${publisherSlug}/${podcastSlug}/${episodeSlug}`);
-        }
+        publishDate: episode.publish_date
       })) || [];
 
-      const platforms = Array.isArray(podcasts.platforms) 
-        ? podcasts.platforms.map((platform: any) => ({
+      // Transform platforms data to match Platform interface
+      const platforms = Array.isArray(data.platforms) 
+        ? data.platforms.map((platform: any) => ({
             name: String(platform.name || ''),
             icon: String(platform.icon || 'default')
           })).filter(p => p.name && p.icon)
         : [];
 
       return {
-        ...podcasts,
+        id: data.id,
+        title: data.title,
+        description: data.description,
+        coverImage: data.cover_image_url || '/placeholder.svg',
+        totalListens: 0,
+        totalDownloads: 0,
+        totalListeningTime: data.episodes?.reduce((acc: number, episode: any) => 
+          acc + (episode.duration || 0), 0) || 0,
         episodes,
         platforms,
+        author: data.author,
+        category: data.category,
+        language: data.language,
+        explicit: data.explicit,
+        copyright: data.copyright,
+        website: data.website,
         analytics: {
           views: [
             { date: "2024-01", value: 0 },
@@ -90,16 +92,17 @@ const PodcastDetails = () => {
         },
       };
     },
+    enabled: !!id,
   });
 
   const handleDelete = async () => {
     try {
-      if (!podcast?.id) return;
+      if (!id || !isValidUUID) return;
       
       const { error } = await supabase
         .from('podcasts')
         .delete()
-        .eq('id', podcast.id);
+        .eq('id', id);
 
       if (error) throw error;
 
@@ -116,6 +119,15 @@ const PodcastDetails = () => {
       });
     }
   };
+
+  if (!isValidUUID) {
+    return (
+      <PodcastErrorState 
+        title="Invalid Podcast ID"
+        message="The podcast ID format is invalid."
+      />
+    );
+  }
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -142,7 +154,7 @@ const PodcastDetails = () => {
   return (
     <PodcastDetailsContent
       podcast={podcast}
-      id={podcast.id}
+      id={id}
       isDeleteDialogOpen={isDeleteDialogOpen}
       setIsDeleteDialogOpen={setIsDeleteDialogOpen}
       handleDelete={handleDelete}

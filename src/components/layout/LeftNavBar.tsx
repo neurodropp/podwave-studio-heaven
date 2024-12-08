@@ -81,7 +81,7 @@ export const LeftNavBar = () => {
           <Button
             variant="ghost"
             className={buttonClasses}
-            onClick={() => navigate("/dashboard/account")}
+            onClick={() => navigate("/account")}
           >
             <User className="h-4 w-4 min-w-4" />
             {!isCollapsed && "My Account"}
@@ -90,7 +90,7 @@ export const LeftNavBar = () => {
           <Button
             variant="ghost"
             className={buttonClasses}
-            onClick={() => navigate("/dashboard/knowledge-base")}
+            onClick={() => navigate("/knowledge-base")}
           >
             <BookOpen className="h-4 w-4 min-w-4" />
             {!isCollapsed && "Learn"}
