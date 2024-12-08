@@ -40,7 +40,7 @@ export const PodcastsSection = () => {
       const publisherSlug = slugify(podcast.publishers.name);
       const podcastSlug = slugify(podcast.title);
       
-      navigate(`/podcast/${publisherSlug}/${podcastSlug}`);
+      navigate(`/dashboard/podcast/${publisherSlug}/${podcastSlug}`);
     } catch (error) {
       toast({
         title: "Error",

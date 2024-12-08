@@ -45,7 +45,7 @@ const PodcastDetails = () => {
         publishDate: episode.publish_date,
         onClick: () => {
           const episodeSlug = slugify(episode.title);
-          navigate(`/podcast/${publisherSlug}/${podcastSlug}/${episodeSlug}`);
+          navigate(`/dashboard/podcast/${publisherSlug}/${podcastSlug}/${episodeSlug}`);
         }
       })) || [];
 
