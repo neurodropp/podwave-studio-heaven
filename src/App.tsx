@@ -28,7 +28,7 @@ import KnowledgeBase from "./pages/KnowledgeBase";
 import Wizard from "./pages/Wizard";
 import PublishGuide from "./pages/PublishGuide";
 
-// Import public pages
+// Import new public pages
 import Home from "./pages/public/Home";
 import PublicPodcast from "./pages/public/PublicPodcast";
 import PublicEpisode from "./pages/public/PublicEpisode";
@@ -70,24 +70,21 @@ const App = () => {
             {/* Protected Routes */}
             <Route element={<AuthWrapper><Outlet /></AuthWrapper>}>
               <Route path="/dashboard" element={<Index />} />
-              <Route path="/dashboard/knowledge-base" element={<KnowledgeBase />} />
-              <Route path="/dashboard/new-podcast" element={<NewPodcast />} />
-              <Route path="/dashboard/edit-podcast/:id" element={<EditPodcast />} />
-              <Route path="/dashboard/new-episode" element={<NewEpisode />} />
-              <Route path="/dashboard/podcast/:id" element={<PodcastDetails />} />
-              <Route path="/dashboard/podcast/:podcastId/episode/:episodeId" element={<EpisodeDetails />} />
-              <Route path="/dashboard/edit-episode/:podcastId/:episodeId" element={<EditEpisode />} />
-              <Route path="/dashboard/publisher/new" element={<NewPublisher />} />
-              <Route path="/dashboard/publisher/:id" element={<PublisherDetails />} />
-              <Route path="/dashboard/publisher/:id/edit" element={<EditPublisher />} />
-              <Route path="/dashboard/account" element={<UserAccount />} />
+              <Route path="/knowledge-base" element={<KnowledgeBase />} />
+              <Route path="/new-podcast" element={<NewPodcast />} />
+              <Route path="/edit-podcast/:id" element={<EditPodcast />} />
+              <Route path="/new-episode" element={<NewEpisode />} />
+              <Route path="/podcast/:id" element={<PodcastDetails />} />
+              <Route path="/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
+              <Route path="/edit-episode/:id/:episodeId" element={<EditEpisode />} />
+              <Route path="/publisher/new" element={<NewPublisher />} />
+              <Route path="/publisher/:id" element={<PublisherDetails />} />
+              <Route path="/publisher/:id/edit" element={<EditPublisher />} />
+              <Route path="/account" element={<UserAccount />} />
             </Route>
 
             {/* RSS Feed Route */}
             <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
-
-            {/* Redirect all other routes to dashboard */}
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
           
         </TooltipProvider>

@@ -28,7 +28,7 @@ export const PodcastsSection = () => {
       });
       return;
     }
-    navigate(`/dashboard/podcast/${podcastId}`);
+    navigate(`/podcast/${podcastId}`);
   };
 
   if (isLoading) {
