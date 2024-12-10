@@ -44,7 +44,7 @@ export const EpisodesSection = () => {
         podcastTitle: episode.podcasts.title,
         podcastId: episode.podcasts.id,
         coverImage: episode.podcasts.cover_image_url,
-        onClick: () => navigate(`/podcast/${episode.podcasts.id}/episode/${episode.id}`)
+        onClick: () => navigate(`/dashboard/podcast/${episode.podcasts.id}/episode/${episode.id}`)
       })) || [];
     }
   });
