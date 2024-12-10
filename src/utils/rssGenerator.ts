@@ -80,7 +80,6 @@ const escapeXml = (unsafe: string): string => {
   }) ?? '';
 };
 
-// RFC2822 date format function to replace the removed formatRFC2822
 const formatRFC2822Date = (date: Date): string => {
   return format(date, 'EEE, dd MMM yyyy HH:mm:ss xxxx');
 };
