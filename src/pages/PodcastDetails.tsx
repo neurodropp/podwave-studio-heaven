@@ -1,133 +1,41 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { PodcastErrorState } from "@/components/podcast/PodcastErrorState";
-import { PodcastDetailsContent } from "@/components/podcast/PodcastDetailsContent";
-import { UUID_REGEX } from "@/lib/utils";
+import { useToast } from "@/components/ui/use-toast";
 
 const PodcastDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('publishDate');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-
-  // Validate UUID format
-  const isValidUUID = id && UUID_REGEX.test(id);
 
   const { data: podcast, isLoading, error } = useQuery({
     queryKey: ["podcast", id],
     queryFn: async () => {
-      if (!isValidUUID) {
-        throw new Error('Invalid podcast ID format');
-      }
-
+      console.log('Fetching podcast details for ID:', id);
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
           *,
-          episodes (*)
+          episodes (*),
+          publishers (name)
         `)
         .eq('id', id)
         .single();
 
-      if (error) throw error;
-      if (!data) throw new Error('Podcast not found');
+      if (error) {
+        console.error('Error fetching podcast:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load podcast details",
+          variant: "destructive",
+        });
+        throw error;
+      }
 
-      const episodes = data.episodes?.map((episode: any) => ({
-        id: episode.id,
-        title: episode.title,
-        episodeNumber: episode.episode_number,
-        duration: episode.duration,
-        listens: 0,
-        downloads: 0,
-        listeningTime: episode.duration,
-        publishDate: episode.publish_date
-      })) || [];
-
-      // Transform platforms data to match Platform interface
-      const platforms = Array.isArray(data.platforms) 
-        ? data.platforms.map((platform: any) => ({
-            name: String(platform.name || ''),
-            icon: String(platform.icon || 'default')
-          })).filter(p => p.name && p.icon)
-        : [];
-
-      return {
-        id: data.id,
-        title: data.title,
-        description: data.description,
-        coverImage: data.cover_image_url || '/placeholder.svg',
-        totalListens: 0,
-        totalDownloads: 0,
-        totalListeningTime: data.episodes?.reduce((acc: number, episode: any) => 
-          acc + (episode.duration || 0), 0) || 0,
-        episodes,
-        platforms,
-        author: data.author,
-        category: data.category,
-        language: data.language,
-        explicit: data.explicit,
-        copyright: data.copyright,
-        website: data.website,
-        analytics: {
-          views: [
-            { date: "2024-01", value: 0 },
-            { date: "2024-02", value: 0 },
-            { date: "2024-03", value: 0 },
-          ],
-          downloads: [
-            { date: "2024-01", value: 0 },
-            { date: "2024-02", value: 0 },
-            { date: "2024-03", value: 0 },
-          ],
-          listeningTime: [
-            { date: "2024-01", value: 0 },
-            { date: "2024-02", value: 0 },
-            { date: "2024-03", value: 0 },
-          ],
-        },
-      };
+      console.log('Podcast data:', data);
+      return data;
     },
-    enabled: !!id,
   });
-
-  const handleDelete = async () => {
-    try {
-      if (!id || !isValidUUID) return;
-      
-      const { error } = await supabase
-        .from('podcasts')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-
-      toast({
-        title: "Success",
-        description: "Podcast has been deleted successfully!",
-      });
-      navigate("/dashboard");
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete podcast. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  if (!isValidUUID) {
-    return (
-      <PodcastErrorState 
-        title="Invalid Podcast ID"
-        message="The podcast ID format is invalid."
-      />
-    );
-  }
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -135,40 +43,70 @@ const PodcastDetails = () => {
 
   if (error) {
     return (
-      <PodcastErrorState 
-        title="Error Loading Podcast"
-        message={error instanceof Error ? error.message : 'An unexpected error occurred'}
-      />
+      <div className="text-center py-8">
+        <h3 className="text-lg font-semibold text-red-600">Failed to load podcast</h3>
+        <p className="text-gray-600 mt-2">Please try again later or contact support.</p>
+      </div>
     );
   }
 
   if (!podcast) {
     return (
-      <PodcastErrorState 
-        title="Podcast Not Found"
-        message="The podcast you're looking for doesn't exist."
-      />
+      <div className="text-center py-8">
+        <h3 className="text-lg font-semibold">Podcast not found</h3>
+        <p className="text-gray-600 mt-2">The podcast you're looking for doesn't exist.</p>
+      </div>
     );
   }
 
   return (
-    <PodcastDetailsContent
-      podcast={podcast}
-      id={id}
-      isDeleteDialogOpen={isDeleteDialogOpen}
-      setIsDeleteDialogOpen={setIsDeleteDialogOpen}
-      handleDelete={handleDelete}
-      sortField={sortField}
-      sortDirection={sortDirection}
-      onSort={(field) => {
-        if (field === sortField) {
-          setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-        } else {
-          setSortField(field);
-          setSortDirection('desc');
-        }
-      }}
-    />
+    <div className="container mx-auto px-4 py-8">
+      <div className="mb-6">
+        <button
+          onClick={() => navigate('/dashboard')}
+          className="text-blue-600 hover:text-blue-800 flex items-center"
+        >
+          ← Back to Dashboard
+        </button>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-8">
+        <div className="md:w-1/3">
+          <img
+            src={podcast.cover_image_url || '/placeholder.svg'}
+            alt={podcast.title}
+            className="w-full rounded-lg shadow-lg"
+          />
+        </div>
+
+        <div className="md:w-2/3">
+          <h1 className="text-3xl font-bold mb-4">{podcast.title}</h1>
+          <p className="text-gray-600 mb-6">{podcast.description}</p>
+
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-xl font-semibold mb-3">Episodes</h2>
+              {podcast.episodes && podcast.episodes.length > 0 ? (
+                <div className="space-y-4">
+                  {podcast.episodes.map((episode: any) => (
+                    <div
+                      key={episode.id}
+                      className="p-4 border rounded-lg cursor-pointer hover:bg-gray-50"
+                      onClick={() => navigate(`/dashboard/podcast/${podcast.id}/episode/${episode.id}`)}
+                    >
+                      <h3 className="font-medium">{episode.title}</h3>
+                      <p className="text-sm text-gray-600">{episode.description}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500">No episodes yet.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 
