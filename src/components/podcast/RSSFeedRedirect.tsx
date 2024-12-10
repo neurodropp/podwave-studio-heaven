@@ -9,7 +9,7 @@ export const RSSFeedRedirect = () => {
   const { toast } = useToast();
   
   useEffect(() => {
-    const generateAndDownloadRSS = async () => {
+    const generateAndDisplayRSS = async () => {
       if (!podcastId) {
         toast({
           title: "Error",
@@ -60,19 +60,22 @@ export const RSSFeedRedirect = () => {
           }))
         });
 
-        // Create blob and download
+        // Create blob and display in browser
         const blob = new Blob([rssXml], { type: 'application/xml' });
         const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `podcast-${podcastId}-feed.xml`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
+        
+        // Set the document content type to XML
+        document.documentElement.innerHTML = '';
+        document.documentElement.appendChild(document.createElement('pre')).textContent = rssXml;
+        
+        // Set proper XML content type
+        const meta = document.createElement('meta');
+        meta.setAttribute('http-equiv', 'Content-Type');
+        meta.setAttribute('content', 'application/xml');
+        document.head.appendChild(meta);
 
-        // Close the window/tab
-        window.close();
+        // Clean up the blob URL
+        window.URL.revokeObjectURL(url);
       } catch (error) {
         console.error('Error generating RSS feed:', error);
         toast({
@@ -83,7 +86,7 @@ export const RSSFeedRedirect = () => {
       }
     };
 
-    generateAndDownloadRSS();
+    generateAndDisplayRSS();
   }, [podcastId, toast]);
 
   return null;
