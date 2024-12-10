@@ -18,6 +18,7 @@ export const EpisodesSection = () => {
   const { data: episodes = [], isLoading } = useQuery({
     queryKey: ['episodes'],
     queryFn: async () => {
+      console.log('Fetching episodes...');
       const { data, error } = await supabase
         .from('episodes')
         .select(`
@@ -30,8 +31,12 @@ export const EpisodesSection = () => {
         `)
         .order('publish_date', { ascending: false });
       
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching episodes:', error);
+        throw error;
+      }
 
+      console.log('Episodes data:', data);
       return data?.map(episode => ({
         id: episode.id,
         title: episode.title,
@@ -44,7 +49,10 @@ export const EpisodesSection = () => {
         podcastTitle: episode.podcasts.title,
         podcastId: episode.podcasts.id,
         coverImage: episode.podcasts.cover_image_url,
-        onClick: () => navigate(`/dashboard/podcast/${episode.podcasts.id}/episode/${episode.id}`)
+        onClick: () => {
+          console.log('Navigating to episode:', episode.id, 'in podcast:', episode.podcasts.id);
+          navigate(`/dashboard/podcast/${episode.podcasts.id}/episode/${episode.id}`);
+        }
       })) || [];
     }
   });

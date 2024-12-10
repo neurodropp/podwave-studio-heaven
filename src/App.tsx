@@ -75,8 +75,8 @@ const App = () => {
               <Route path="/dashboard/edit-podcast/:id" element={<EditPodcast />} />
               <Route path="/dashboard/new-episode" element={<NewEpisode />} />
               <Route path="/dashboard/podcast/:id" element={<PodcastDetails />} />
-              <Route path="/dashboard/podcast/:id/episode/:episodeId" element={<EpisodeDetails />} />
-              <Route path="/dashboard/edit-episode/:id/:episodeId" element={<EditEpisode />} />
+              <Route path="/dashboard/podcast/:podcastId/episode/:episodeId" element={<EpisodeDetails />} />
+              <Route path="/dashboard/edit-episode/:podcastId/:episodeId" element={<EditEpisode />} />
               <Route path="/dashboard/publisher/new" element={<NewPublisher />} />
               <Route path="/dashboard/publisher/:id" element={<PublisherDetails />} />
               <Route path="/dashboard/publisher/:id/edit" element={<EditPublisher />} />
