@@ -7,6 +7,7 @@ import { EpisodeFormValues } from "@/pages/NewEpisode";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
+import { EpisodePublishDateTime } from "./EpisodePublishDateTime";
 
 interface EpisodeBasicInfoProps {
   form: UseFormReturn<EpisodeFormValues>;
@@ -151,6 +152,8 @@ export function EpisodeBasicInfo({ form }: EpisodeBasicInfoProps) {
           )}
         />
       </div>
+
+      <EpisodePublishDateTime form={form} />
     </div>
   );
 }

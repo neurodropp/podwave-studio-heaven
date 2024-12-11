@@ -96,7 +96,7 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
             <div className="flex gap-2">
               <Button
                 variant="outline"
-                onClick={() => navigate(`/episode/${episodeId}/edit`)}
+                onClick={() => navigate(`/edit-episode/${episodeId}`)}
               >
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
@@ -157,7 +157,10 @@ export function EpisodeDetails({ episodeId }: EpisodeDetailsProps) {
               <div>
                 <h3 className="font-medium">Publish Date</h3>
                 <p className="text-gray-600">
-                  {new Date(episode.publish_date).toLocaleDateString()}
+                  {new Date(episode.publish_date).toLocaleString(undefined, {
+                    dateStyle: 'full',
+                    timeStyle: 'short'
+                  })}
                 </p>
               </div>
             </div>
