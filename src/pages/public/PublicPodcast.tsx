@@ -40,6 +40,13 @@ const PublicPodcast = () => {
     );
   }
 
+  // Filter episodes to only show those with publish dates in the past
+  const publishedEpisodes = podcast.episodes?.filter(episode => {
+    const publishDate = new Date(episode.publish_date);
+    const now = new Date();
+    return publishDate <= now;
+  }) || [];
+
   return (
     <PublicLayout>
       <div className="max-w-4xl mx-auto">
@@ -55,7 +62,7 @@ const PublicPodcast = () => {
 
         <div className="space-y-6">
           <h2 className="text-2xl font-semibold">Episodes</h2>
-          {podcast.episodes?.map((episode) => (
+          {publishedEpisodes.map((episode) => (
             <div key={episode.id} className="border rounded-lg p-4">
               <h3 className="text-xl font-medium mb-2">{episode.title}</h3>
               <p className="text-gray-600 mb-4">{episode.description}</p>

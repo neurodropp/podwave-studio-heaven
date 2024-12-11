@@ -29,6 +29,13 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
+  // Filter episodes to only show those with publish dates in the past
+  const publishedEpisodes = podcast.episodes?.filter((episode: any) => {
+    const publishDate = new Date(episode.publish_date);
+    const now = new Date();
+    return publishDate <= now;
+  }) || [];
+
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
       <div className="mb-12">
@@ -58,7 +65,7 @@ export const PodcastDetailsContent = ({
       <div className="mt-8">
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
         <EpisodeList
-          episodes={podcast.episodes}
+          episodes={publishedEpisodes}
           podcastId={id}
           sortField={sortField}
           sortDirection={sortDirection}
