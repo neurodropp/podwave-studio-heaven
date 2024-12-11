@@ -43,9 +43,9 @@ export const episodeSchema = z.object({
   duration: z.number().optional(),
   fileSize: z.number().optional(),
   publishDate: z.string().optional(),
+  publishTime: z.string().optional(), // Added this field
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
-  // New fields
   host: z.string().optional(),
   editor: z.string().optional(),
   producer: z.string().optional(),

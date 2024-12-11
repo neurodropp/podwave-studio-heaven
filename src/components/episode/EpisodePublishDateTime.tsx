@@ -65,7 +65,7 @@ export function EpisodePublishDateTime({ form }: EpisodePublishDateTimeProps) {
 
       <FormField
         control={form.control}
-        name="publishTime"
+        name="publishDate"
         render={({ field }) => (
           <FormItem>
             <FormLabel>Publish Time</FormLabel>
@@ -74,14 +74,14 @@ export function EpisodePublishDateTime({ form }: EpisodePublishDateTimeProps) {
                 type="time"
                 onChange={(e) => {
                   const [hours, minutes] = e.target.value.split(':').map(Number);
-                  const currentDate = form.getValues('publishDate') 
-                    ? new Date(form.getValues('publishDate'))
+                  const currentDate = field.value 
+                    ? new Date(field.value)
                     : new Date();
                   currentDate.setHours(hours);
                   currentDate.setMinutes(minutes);
                   form.setValue('publishDate', currentDate.toISOString());
                 }}
-                value={field.value || '00:00'}
+                value={field.value ? format(new Date(field.value), 'HH:mm') : '00:00'}
               />
             </FormControl>
             <FormMessage />
