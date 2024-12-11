@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { AudioPlayer } from "@/components/player/AudioPlayer";
+import { filterPublishedEpisodes } from "@/utils/dateFilters";
 
 const PublicPodcast = () => {
   const { id } = useParams();
@@ -41,11 +42,7 @@ const PublicPodcast = () => {
   }
 
   // Filter episodes to only show those with publish dates in the past
-  const publishedEpisodes = podcast.episodes?.filter(episode => {
-    const publishDate = new Date(episode.publish_date);
-    const now = new Date();
-    return publishDate <= now;
-  }) || [];
+  const publishedEpisodes = filterPublishedEpisodes(podcast.episodes);
 
   return (
     <PublicLayout>

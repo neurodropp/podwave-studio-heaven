@@ -5,6 +5,7 @@ import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
 import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { useNavigate } from "react-router-dom";
+import { filterPublishedEpisodes } from "@/utils/dateFilters";
 
 interface PodcastDetailsContentProps {
   podcast: any;
@@ -30,11 +31,7 @@ export const PodcastDetailsContent = ({
   const navigate = useNavigate();
 
   // Filter episodes to only show those with publish dates in the past
-  const publishedEpisodes = podcast.episodes?.filter((episode: any) => {
-    const publishDate = new Date(episode.publish_date);
-    const now = new Date();
-    return publishDate <= now;
-  }) || [];
+  const publishedEpisodes = filterPublishedEpisodes(podcast.episodes);
 
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
