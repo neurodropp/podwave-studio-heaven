@@ -31,8 +31,22 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
+  // Transform episodes data to match the required Episode type and include publish_date
+  const transformedEpisodes = podcast.episodes?.map((episode: any) => ({
+    id: episode.id,
+    title: episode.title,
+    episodeNumber: episode.episode_number,
+    duration: episode.duration,
+    listens: episode.view_count || 0,
+    downloads: 0, // Default value since it's not in the database
+    listeningTime: episode.duration || 0,
+    publishDate: episode.publish_date,
+    publish_date: episode.publish_date, // Add this for filterPublishedEpisodes
+    podcastId: episode.podcast_id
+  })) || [];
+
   // Filter episodes to only show those with publish dates in the past
-  const publishedEpisodes = filterPublishedEpisodes<Episode>(podcast.episodes || []);
+  const publishedEpisodes = filterPublishedEpisodes<Episode>(transformedEpisodes);
 
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
