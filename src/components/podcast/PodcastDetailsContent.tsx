@@ -42,7 +42,17 @@ export const PodcastDetailsContent = ({
     listeningTime: episode.duration || 0,
     publishDate: episode.publish_date,
     publish_date: episode.publish_date, // Add this for filterPublishedEpisodes
-    podcastId: episode.podcast_id
+    podcastId: episode.podcast_id,
+    type: episode.type || 'full',
+    description: episode.description || '',
+    explicit: episode.explicit ? 'true' : 'false',
+    host: episode.host,
+    editor: episode.editor,
+    producer: episode.producer,
+    guest: episode.guest,
+    scriptwriter: episode.scriptwriter,
+    soundDesigner: episode.sound_designer,
+    soundEngineer: episode.sound_engineer
   })) || [];
 
   // Filter episodes to only show those with publish dates in the past
