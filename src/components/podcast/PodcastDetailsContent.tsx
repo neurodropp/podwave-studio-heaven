@@ -38,10 +38,10 @@ export const PodcastDetailsContent = ({
     episodeNumber: episode.episode_number,
     duration: episode.duration,
     listens: episode.view_count || 0,
-    downloads: 0, // Default value since it's not in the database
+    downloads: episode.downloads || 0,
     listeningTime: episode.duration || 0,
     publishDate: episode.publish_date,
-    publish_date: episode.publish_date, // Add this for filterPublishedEpisodes
+    publish_date: episode.publish_date, // Required for filterPublishedEpisodes
     podcastId: episode.podcast_id,
     type: episode.type || 'full',
     description: episode.description || '',
@@ -52,7 +52,14 @@ export const PodcastDetailsContent = ({
     guest: episode.guest,
     scriptwriter: episode.scriptwriter,
     soundDesigner: episode.sound_designer,
-    soundEngineer: episode.sound_engineer
+    soundEngineer: episode.sound_engineer,
+    season: episode.season_number,
+    imageUrl: episode.image_url,
+    author: episode.author,
+    publisherName: episode.publisher_name,
+    keywords: '',
+    audioFile: null,
+    fileSize: 0
   })) || [];
 
   // Filter episodes to only show those with publish dates in the past
