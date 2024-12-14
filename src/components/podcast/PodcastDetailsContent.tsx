@@ -31,7 +31,7 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  // Transform episodes data to match the required Episode type and include publish_date
+  // Transform episodes data to match the required Episode type
   const transformedEpisodes: Episode[] = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
