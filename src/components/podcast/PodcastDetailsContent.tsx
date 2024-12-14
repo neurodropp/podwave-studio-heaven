@@ -41,7 +41,7 @@ export const PodcastDetailsContent = ({
     downloads: episode.downloads || 0,
     listeningTime: episode.duration || 0,
     publishDate: episode.publish_date,
-    publish_date: episode.publish_date, // Add this for filterPublishedEpisodes
+    publish_date: episode.publish_date, // Required for filterPublishedEpisodes
     podcastId: episode.podcast_id,
     type: episode.type || 'full',
     description: episode.description || '',
