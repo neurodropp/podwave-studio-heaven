@@ -31,7 +31,6 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  // Transform episodes data to match the required Episode type
   const transformedEpisodes: Episode[] = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
@@ -41,7 +40,7 @@ export const PodcastDetailsContent = ({
     downloads: episode.downloads || 0,
     listeningTime: episode.duration || 0,
     publishDate: episode.publish_date,
-    publish_date: episode.publish_date, // Required for filterPublishedEpisodes
+    publish_date: episode.publish_date,
     podcastId: episode.podcast_id,
     type: episode.type || 'full',
     description: episode.description || '',
@@ -60,10 +59,11 @@ export const PodcastDetailsContent = ({
     keywords: '',
     audioFile: null,
     fileSize: 0,
+    created_at: episode.created_at,
+    updated_at: episode.updated_at,
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  // Filter episodes to only show those with publish dates in the past
   const publishedEpisodes = filterPublishedEpisodes<Episode>(transformedEpisodes);
 
   return (

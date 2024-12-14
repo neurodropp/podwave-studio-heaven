@@ -1,8 +1,25 @@
 import { z } from "zod";
 
+// Core schemas
+const baseSchema = {
+  id: z.string().optional(),
+  created_at: z.string().optional(),
+  updated_at: z.string().optional(),
+};
+
+// Team member schemas
+const teamSchema = {
+  host: z.string().optional(),
+  editor: z.string().optional(),
+  producer: z.string().optional(),
+  scriptwriter: z.string().optional(),
+  sound_designer: z.string().optional(),
+  sound_engineer: z.string().optional(),
+};
+
 // Podcast Schema
 export const podcastSchema = z.object({
-  id: z.string().optional(),
+  ...baseSchema,
   title: z.string().min(1, "Title is required").max(100),
   description: z.string().min(10, "Description must be at least 10 characters").max(4000),
   shortDescription: z.string().min(10, "Short description must be at least 10 characters").max(150),
@@ -16,20 +33,12 @@ export const podcastSchema = z.object({
   website: z.string().url("Must be a valid URL").optional(),
   coverImageUrl: z.any().optional(),
   publisherId: z.string().min(1, "Publisher is required"),
-  createdAt: z.string().optional(),
-  updatedAt: z.string().optional(),
-  // Team fields
-  host: z.string().optional(),
-  editor: z.string().optional(),
-  producer: z.string().optional(),
-  sound_designer: z.string().optional(),
-  sound_engineer: z.string().optional(),
-  scriptwriter: z.string().optional(),
+  ...teamSchema,
 });
 
 // Episode Schema
 export const episodeSchema = z.object({
-  id: z.string().optional(),
+  ...baseSchema,
   podcastId: z.string().min(1, "Please select a podcast"),
   title: z.string().min(1, "Title is required").max(100),
   description: z.string().min(10, "Description must be at least 10 characters").max(4000),
@@ -42,30 +51,24 @@ export const episodeSchema = z.object({
   imageUrl: z.string().optional(),
   duration: z.number().optional(),
   fileSize: z.number().optional(),
-  publishDate: z.string().optional(),
-  publishTime: z.string().optional(), // Added this field
-  createdAt: z.string().optional(),
-  updatedAt: z.string().optional(),
-  host: z.string().optional(),
-  editor: z.string().optional(),
-  producer: z.string().optional(),
+  publishDate: z.string(),
+  publish_date: z.string(),
+  listens: z.number().default(0),
+  downloads: z.number().default(0),
+  listeningTime: z.number().default(0),
+  ...teamSchema,
   guest: z.string().optional(),
-  soundDesigner: z.string().optional(),
-  soundEngineer: z.string().optional(),
-  scriptwriter: z.string().optional(),
 });
 
 // Analytics Schema
 export const analyticsSchema = z.object({
-  id: z.string().optional(),
+  ...baseSchema,
   podcastId: z.string().optional(),
   episodeId: z.string().optional(),
   listens: z.number().default(0),
   downloads: z.number().default(0),
   listeningTime: z.number().default(0),
   date: z.string(),
-  createdAt: z.string().optional(),
-  updatedAt: z.string().optional(),
 });
 
 export const contactLinkSchema = z.object({
@@ -75,7 +78,7 @@ export const contactLinkSchema = z.object({
 });
 
 export const publisherSchema = z.object({
-  id: z.string().optional(),
+  ...baseSchema,
   name: z.string().min(1, "Name is required"),
   description: z.string().min(10, "Description must be at least 10 characters"),
   website: z.string().url("Must be a valid URL"),
@@ -85,22 +88,21 @@ export const publisherSchema = z.object({
   contactLinks: z.array(contactLinkSchema).optional(),
 });
 
-// Platform type definition
-export interface Platform {
-  name: string;
-  icon: string;
-}
-
+// Type definitions
 export type PodcastFormValues = z.infer<typeof podcastSchema>;
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 export type AnalyticsValues = z.infer<typeof analyticsSchema>;
 export type ContactLink = z.infer<typeof contactLinkSchema>;
 export type Publisher = z.infer<typeof publisherSchema>;
-
-// Database table types
-export type Podcast = z.infer<typeof podcastSchema>;
 export type Episode = z.infer<typeof episodeSchema>;
+export type Podcast = z.infer<typeof podcastSchema>;
 export type Analytics = z.infer<typeof analyticsSchema>;
+
+// Platform interface
+export interface Platform {
+  name: string;
+  icon: string;
+}
 
 // Database relationships
 export interface PodcastWithEpisodes extends Podcast {
@@ -115,4 +117,3 @@ export interface PodcastWithEpisodesAndAnalytics extends Podcast {
   episodes?: EpisodeWithAnalytics[];
   analytics?: Analytics[];
 }
-
