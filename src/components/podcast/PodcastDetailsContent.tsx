@@ -59,7 +59,8 @@ export const PodcastDetailsContent = ({
     publisherName: episode.publisher_name,
     keywords: '',
     audioFile: null,
-    fileSize: 0
+    fileSize: 0,
+    onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
   // Filter episodes to only show those with publish dates in the past

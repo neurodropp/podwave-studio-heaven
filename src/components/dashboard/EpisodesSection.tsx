@@ -41,6 +41,7 @@ export const EpisodesSection = () => {
         downloads: 0,
         listeningTime: episode.duration,
         publishDate: episode.publish_date,
+        publish_date: episode.publish_date,
         podcastTitle: episode.podcasts.title,
         podcastId: episode.podcasts.id,
         coverImage: episode.podcasts.cover_image_url,
