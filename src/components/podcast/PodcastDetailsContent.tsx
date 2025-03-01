@@ -7,7 +7,6 @@ import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { useNavigate } from "react-router-dom";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
-import { Episode } from "@/types/podcast";
 
 interface PodcastDetailsContentProps {
   podcast: any;
@@ -32,86 +31,22 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  // Define a complete type with all required fields for episodes
-  interface TransformedEpisode {
-    id: string;
-    title: string;
-    episodeNumber: number;
-    duration: number;
-    listens: number;
-    downloads: number;
-    listeningTime: number;
-    publishDate: string;
-    publish_date: string;
-    podcastId: string;
-    type: string;
-    description: string;
-    explicit: string;
-    host?: string;
-    editor?: string;
-    producer?: string;
-    guest?: string;
-    scriptwriter?: string;
-    sound_designer?: string;
-    sound_engineer?: string;
-    season?: number;
-    imageUrl?: string;
-    author?: string;
-    publisherName?: string;
-    keywords: string;
-    audioFile: null;
-    fileSize: number;
-    created_at?: string;
-    updated_at?: string;
-    onClick: () => void;
-  }
-
-  const transformedEpisodes: TransformedEpisode[] = podcast.episodes?.map((episode: any) => ({
+  // Transform episodes to the format needed by EpisodeList
+  const transformedEpisodes = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
-    episodeNumber: episode.episode_number,
+    episodeNumber: episode.episodeNumber || episode.episode_number,
     duration: episode.duration,
-    listens: episode.view_count || 0,
+    listens: episode.listens || episode.view_count || 0,
     downloads: episode.downloads || 0,
-    listeningTime: episode.duration || 0,
-    publishDate: episode.publish_date,
-    publish_date: episode.publish_date,
-    podcastId: episode.podcast_id,
-    type: episode.type || 'full',
-    description: episode.description || '',
-    explicit: episode.explicit ? 'true' : 'false',
-    host: episode.host,
-    editor: episode.editor,
-    producer: episode.producer,
-    guest: episode.guest,
-    scriptwriter: episode.scriptwriter,
-    sound_designer: episode.sound_designer,
-    sound_engineer: episode.sound_engineer,
-    season: episode.season_number,
-    imageUrl: episode.image_url,
-    author: episode.author,
-    publisherName: episode.publisher_name,
-    keywords: '',
-    audioFile: null,
-    fileSize: 0,
-    created_at: episode.created_at,
-    updated_at: episode.updated_at,
+    listeningTime: episode.listeningTime || episode.duration || 0,
+    publishDate: episode.publishDate || episode.publish_date,
+    podcastId: episode.podcastId || episode.podcast_id || id,
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  // Create an array that matches the expected Episode interface from EpisodeList
-  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes).map(episode => ({
-    id: episode.id,
-    title: episode.title,
-    episodeNumber: episode.episodeNumber,
-    duration: episode.duration,
-    listens: episode.listens,
-    downloads: episode.downloads,
-    listeningTime: episode.listeningTime,
-    publishDate: episode.publishDate,
-    podcastId: episode.podcastId,
-    onClick: episode.onClick
-  }));
+  // Filter episodes that have been published
+  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes);
 
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
@@ -148,13 +83,17 @@ export const PodcastDetailsContent = ({
 
       <div className="mt-8">
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
-        <EpisodeList
-          episodes={publishedEpisodes}
-          podcastId={id}
-          sortField={sortField}
-          sortDirection={sortDirection}
-          onSort={onSort}
-        />
+        {publishedEpisodes.length > 0 ? (
+          <EpisodeList
+            episodes={publishedEpisodes}
+            podcastId={id}
+            sortField={sortField}
+            sortDirection={sortDirection}
+            onSort={onSort}
+          />
+        ) : (
+          <p className="text-gray-500">No published episodes yet.</p>
+        )}
       </div>
 
       <DeleteConfirmationDialog

@@ -1,3 +1,4 @@
+
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -37,16 +38,18 @@ const PodcastDetails = () => {
       if (error) throw error;
       if (!data) throw new Error('Podcast not found');
 
-      const episodes = data.episodes?.map((episode: any) => ({
+      // Ensure episodes data is properly formatted
+      const episodes = data.episodes ? data.episodes.map((episode: any) => ({
         id: episode.id,
         title: episode.title,
         episodeNumber: episode.episode_number,
         duration: episode.duration,
-        listens: 0,
-        downloads: 0,
-        listeningTime: episode.duration,
-        publishDate: episode.publish_date
-      })) || [];
+        listens: episode.view_count || 0,
+        downloads: episode.downloads || 0,
+        listeningTime: episode.duration || 0,
+        publishDate: episode.publish_date,
+        podcast_id: episode.podcast_id
+      })) : [];
 
       // Transform platforms data to match Platform interface
       const platforms = Array.isArray(data.platforms) 
