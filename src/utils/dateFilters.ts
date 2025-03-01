@@ -1,4 +1,3 @@
-
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { DateRange } from "react-day-picker";
 
@@ -43,41 +42,53 @@ export const filterPublishedEpisodes = <T extends { publish_date: string }>(epis
  * @param dateField - Name of the date field in data objects (default: 'date')
  * @returns filtered array of data points
  */
-export const getFilteredDataByDateRange = (
-  data: any[],
+export function getFilteredDataByDateRange<T extends { date: string }>(
+  data: T[],
   timeRange: TimeRange,
-  dateRange?: DateRange,
-  dateField: string = 'date'
-) => {
-  if (!data.length) return [];
-  
-  const today = startOfDay(new Date());
-  const yesterday = subDays(today, 1);
-  
-  if (timeRange === 'custom' && dateRange?.from && dateRange?.to) {
-    return data.filter(item => {
-      const itemDate = new Date(item[dateField]);
-      return isWithinInterval(itemDate, { start: dateRange.from!, end: dateRange.to! });
+  dateRange?: { from?: Date; to?: Date },
+  dateField: keyof T = 'date'
+): T[] {
+  if (!data || data.length === 0) return [];
+
+  const now = new Date();
+  let from: Date | undefined;
+  let to: Date | undefined;
+
+  // Custom date range has priority
+  if (timeRange === 'custom' && dateRange) {
+    from = dateRange.from;
+    to = dateRange.to;
+  } else {
+    // Apply predefined time ranges
+    const ranges = {
+      week: { from: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7), to: now },
+      '30days': { from: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30), to: now },
+      '3months': { from: new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()), to: now },
+      all: { from: undefined, to: undefined },
+    };
+
+    from = ranges[timeRange].from;
+    to = ranges[timeRange].to;
+  }
+
+  // If no time range filter is applied, return all data
+  if (timeRange === 'all' && !dateRange) {
+    return [...data].sort((a, b) => {
+      const dateA = new Date(a[dateField] as string).getTime();
+      const dateB = new Date(b[dateField] as string).getTime();
+      return dateA - dateB;
     });
   }
 
-  let startDate;
-  switch (timeRange) {
-    case 'week':
-      startDate = subDays(yesterday, 6);
-      break;
-    case '30days':
-      startDate = subDays(today, 30);
-      break;
-    case '3months':
-      startDate = subMonths(today, 3);
-      break;
-    default:
-      return data;
-  }
-
-  return data.filter(item => {
-    const itemDate = new Date(item[dateField]);
-    return itemDate >= startDate && itemDate <= yesterday;
+  // Filter data based on date range
+  return data.filter((item) => {
+    const itemDate = new Date(item[dateField] as string);
+    const isAfterFrom = !from || itemDate >= from;
+    const isBeforeTo = !to || itemDate <= to;
+    return isAfterFrom && isBeforeTo;
+  }).sort((a, b) => {
+    const dateA = new Date(a[dateField] as string).getTime();
+    const dateB = new Date(b[dateField] as string).getTime();
+    return dateA - dateB;
   });
-};
+}

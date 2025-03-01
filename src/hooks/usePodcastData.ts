@@ -70,6 +70,24 @@ export const usePodcastData = (id: string | undefined) => {
           // Sort analytics by date
           analyticsData.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
         }
+        
+        // Get episode view counts and listening time as a fallback
+        if (totalListens === 0) {
+          const { data: episodes, error: episodesError } = await supabase
+            .from('episodes')
+            .select('view_count, duration')
+            .in('id', episodeIds);
+            
+          if (!episodesError && episodes) {
+            episodes.forEach(episode => {
+              totalListens += episode.view_count || 0;
+              // Use duration as a proxy for listening time if no analytics data
+              if (totalListeningTime === 0) {
+                totalListeningTime += episode.duration || 0;
+              }
+            });
+          }
+        }
       }
       
       return {

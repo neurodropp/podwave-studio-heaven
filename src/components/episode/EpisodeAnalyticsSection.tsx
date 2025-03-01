@@ -3,7 +3,7 @@ import { EpisodeAnalyticsChart } from "./EpisodeAnalyticsChart";
 import { EpisodeStats } from "./EpisodeStats";
 import { EpisodeRetentionChart } from "./EpisodeRetentionChart";
 import { EpisodeCompletionStats } from "./EpisodeCompletionStats";
-import { useEpisodeAnalytics, useEpisodeCompletionStats } from "@/hooks/useEpisodeAnalytics";
+import { useEpisodeAnalytics, useEpisodeCompletionStats, AnalyticsDataPoint } from "@/hooks/useEpisodeAnalytics";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { TimeRange } from "@/utils/dateFilters";
@@ -12,13 +12,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface EpisodeAnalyticsSectionProps {
   episodeId: string;
-}
-
-interface AnalyticsDataPoint {
-  date: string;
-  views: number;
-  downloads: number;
-  listeningTime: number;
 }
 
 export const EpisodeAnalyticsSection = ({ episodeId }: EpisodeAnalyticsSectionProps) => {
@@ -34,6 +27,7 @@ export const EpisodeAnalyticsSection = ({ episodeId }: EpisodeAnalyticsSectionPr
     return <div>Loading analytics...</div>;
   }
 
+  // Type assertion with the correct interface
   const filteredData = getFilteredDataByDateRange(analytics as AnalyticsDataPoint[], timeRange, dateRange);
 
   // Calculate totals with proper typing

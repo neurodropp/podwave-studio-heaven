@@ -50,9 +50,11 @@ const generateRandomContact = () => {
 
 const generateRandomPlatforms = () => {
   const platforms = [
-    { name: 'Spotify', url: 'https://open.spotify.com/show/example' },
-    { name: 'Apple Podcasts', url: 'https://podcasts.apple.com/podcast/example' },
-    { name: 'Google Podcasts', url: 'https://podcasts.google.com/feed/example' }
+    { name: 'Spotify', url: 'https://open.spotify.com/show/example', icon: 'spotify' },
+    { name: 'Apple Podcasts', url: 'https://podcasts.apple.com/podcast/example', icon: 'apple' },
+    { name: 'Google Podcasts', url: 'https://podcasts.google.com/feed/example', icon: 'google' },
+    { name: 'Amazon Music', url: 'https://music.amazon.com/podcasts/example', icon: 'amazon' },
+    { name: 'Stitcher', url: 'https://www.stitcher.com/show/example', icon: 'stitcher' }
   ];
   
   return platforms.filter(() => Math.random() > 0.3);
@@ -70,6 +72,32 @@ const generateNames = () => {
     firstName: firstNames[Math.floor(Math.random() * firstNames.length)],
     lastName: lastNames[Math.floor(Math.random() * lastNames.length)]
   };
+};
+
+// Generate daily analytics data points for the past 90 days
+const generateDailyAnalyticsData = (episodeId: string, publishDate: Date) => {
+  const analyticsEntries = [];
+  const today = new Date();
+  const maxDays = Math.min(90, Math.floor((today.getTime() - publishDate.getTime()) / (24 * 60 * 60 * 1000)));
+  
+  for (let i = 0; i < maxDays; i++) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - i);
+    
+    // Generate random analytics data with some variance but trending down for older dates
+    const ageFactor = 1 - (i / maxDays); // Newer dates have higher values
+    
+    analyticsEntries.push({
+      episode_id: episodeId,
+      date: date.toISOString().split('T')[0],
+      play_count: Math.floor(Math.random() * 50 * ageFactor) + 1,
+      total_listening_time: Math.floor(Math.random() * 3600 * ageFactor) + 60,
+      unique_listeners: Math.floor(Math.random() * 30 * ageFactor) + 1,
+      average_completion: Math.random() * 100 * ageFactor
+    });
+  }
+  
+  return analyticsEntries;
 };
 
 export const seedDatabase = async () => {
@@ -144,10 +172,13 @@ export const seedDatabase = async () => {
     // Step 3: Create episodes for each podcast
     for (const podcast of podcasts) {
       const episodesToCreate = [];
+      const analyticsToCreate = [];
+      
       for (let i = 1; i <= 6; i++) {
         const pubDate = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000);
         const duration = Math.floor(Math.random() * 3600) + 600;
         const guest = Math.random() > 0.5 ? `${generateNames().firstName} ${generateNames().lastName}` : null;
+        const viewCount = Math.floor(Math.random() * 5000);
         
         episodesToCreate.push({
           podcast_id: podcast.id,
@@ -170,16 +201,31 @@ export const seedDatabase = async () => {
           sound_designer: podcast.sound_designer,
           sound_engineer: podcast.sound_engineer,
           scriptwriter: podcast.scriptwriter,
-          view_count: Math.floor(Math.random() * 5000),
+          view_count: viewCount,
           trending_score: Math.random() * 100
         });
       }
 
-      const { error: episodesError } = await supabase
+      const { data: episodes, error: episodesError } = await supabase
         .from('episodes')
-        .insert(episodesToCreate);
+        .insert(episodesToCreate)
+        .select();
 
       if (episodesError) throw episodesError;
+      
+      // Generate analytics data for each episode
+      for (const episode of episodes) {
+        const pubDate = new Date(episode.publish_date);
+        const dailyAnalytics = generateDailyAnalyticsData(episode.id, pubDate);
+        
+        if (dailyAnalytics.length > 0) {
+          const { error: analyticsError } = await supabase
+            .from('daily_episode_analytics')
+            .insert(dailyAnalytics);
+            
+          if (analyticsError) throw analyticsError;
+        }
+      }
     }
 
     return { success: true };

@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-interface AnalyticsDataPoint {
+export interface AnalyticsDataPoint {
   date: string;
   views: number;
   downloads: number;
@@ -27,9 +27,9 @@ export const useEpisodeAnalytics = (episodeId: string | undefined) => {
         // Convert to the format expected by existing components
         return dailyAnalytics.map(day => ({
           date: day.date,
-          views: day.play_count,
+          views: day.play_count || 0,
           downloads: 0, // We don't track downloads in the new system yet
-          listeningTime: day.total_listening_time
+          listeningTime: day.total_listening_time || 0
         }));
       }
 
@@ -42,7 +42,7 @@ export const useEpisodeAnalytics = (episodeId: string | undefined) => {
       if (error) throw error;
 
       // Group analytics by date
-      const groupedData = (analytics || []).reduce((acc: any, curr) => {
+      const groupedData = (analytics || []).reduce((acc: Record<string, AnalyticsDataPoint>, curr) => {
         const date = new Date(curr.created_at || '').toISOString().split('T')[0];
         if (!acc[date]) {
           acc[date] = {
@@ -56,6 +56,25 @@ export const useEpisodeAnalytics = (episodeId: string | undefined) => {
         acc[date].listeningTime += curr.listening_time || 0;
         return acc;
       }, {});
+
+      // If no analytics data is found, provide a basic structure based on episode data
+      if (Object.keys(groupedData).length === 0) {
+        const { data: episode, error: episodeError } = await supabase
+          .from('episodes')
+          .select('view_count, duration, publish_date')
+          .eq('id', episodeId)
+          .single();
+          
+        if (!episodeError && episode) {
+          const publishDate = new Date(episode.publish_date).toISOString().split('T')[0];
+          groupedData[publishDate] = {
+            date: publishDate,
+            views: episode.view_count || 0,
+            downloads: 0,
+            listeningTime: episode.duration || 0
+          };
+        }
+      }
 
       return Object.values(groupedData);
     },
@@ -92,7 +111,7 @@ export const useEpisodeCompletionStats = (episodeId: string | undefined) => {
       // Get the episode duration first
       const { data: episode, error: episodeError } = await supabase
         .from('episodes')
-        .select('duration')
+        .select('duration, view_count')
         .eq('id', episodeId)
         .single();
 
@@ -101,7 +120,7 @@ export const useEpisodeCompletionStats = (episodeId: string | undefined) => {
       // Get completion data from playback sessions
       const { data, error } = await supabase
         .from('playback_sessions')
-        .select('last_position')
+        .select('last_position, session_id, user_id')
         .eq('episode_id', episodeId)
         .not('ended_at', 'is', null);
 
@@ -120,8 +139,9 @@ export const useEpisodeCompletionStats = (episodeId: string | undefined) => {
             '50-75%': 0,
             '75-100%': 0
           },
-          uniqueListeners: 0,
-          totalSessions
+          // If no playback data, at least use the view count as a proxy for unique listeners
+          uniqueListeners: episode?.view_count || 0,
+          totalSessions: totalSessions || episode?.view_count || 0
         };
       }
 
@@ -143,28 +163,21 @@ export const useEpisodeCompletionStats = (episodeId: string | undefined) => {
       };
 
       // Count unique listeners
-      const { data: uniqueData, error: uniqueError } = await supabase
-        .from('playback_sessions')
-        .select('user_id, session_id')
-        .eq('episode_id', episodeId)
-        .not('ended_at', 'is', null);
-
-      if (uniqueError) throw uniqueError;
-
-      // Count unique by user_id or session_id
-      const uniqueListeners = new Set();
-      uniqueData?.forEach(session => {
+      const uniqueIdentifiers = new Set();
+      data?.forEach(session => {
         if (session.user_id) {
-          uniqueListeners.add(session.user_id);
-        } else {
-          uniqueListeners.add(session.session_id);
+          uniqueIdentifiers.add(session.user_id);
+        } else if (session.session_id) {
+          uniqueIdentifiers.add(session.session_id);
         }
       });
+
+      const uniqueListeners = uniqueIdentifiers.size || episode?.view_count || 0;
 
       return {
         averageCompletion,
         completionDistribution,
-        uniqueListeners: uniqueListeners.size,
+        uniqueListeners,
         totalSessions
       };
     },

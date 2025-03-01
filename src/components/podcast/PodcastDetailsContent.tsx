@@ -7,7 +7,6 @@ import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { useNavigate } from "react-router-dom";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
-import { Episode } from "@/types/podcast";
 import { Button } from "@/components/ui/button";
 import { Rss } from "lucide-react";
 
@@ -22,8 +21,23 @@ interface PodcastDetailsContentProps {
   onSort: (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => void;
 }
 
-// Create a modified Episode type that includes the onClick property
-interface EpisodeWithClick extends Episode {
+// Define a local Episode interface that matches exactly what EpisodeList expects
+interface EpisodeWithClick {
+  id: string;
+  title: string;
+  episodeNumber: number;
+  duration: number;
+  listens: number;
+  downloads: number;
+  listeningTime: number;
+  publishDate: string;
+  publish_date: string;
+  podcastId: string;
+  type: string;
+  explicit: string;
+  description: string;
+  audioFile: null;
+  season: number;
   onClick: () => void;
 }
 
@@ -87,7 +101,7 @@ export const PodcastDetailsContent = ({
       <div className="grid gap-8 md:grid-cols-[300px_1fr]">
         <div>
           <img
-            src={podcast.coverImage}
+            src={podcast.coverImage || podcast.coverImageUrl}
             alt={podcast.title}
             className="aspect-square w-full rounded-lg object-cover shadow-lg"
           />
@@ -110,7 +124,7 @@ export const PodcastDetailsContent = ({
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
         {publishedEpisodes.length > 0 ? (
           <EpisodeList
-            episodes={publishedEpisodes as Episode[]}
+            episodes={publishedEpisodes}
             podcastId={id}
             sortField={sortField}
             sortDirection={sortDirection}
