@@ -26,6 +26,7 @@ const NewEpisode = () => {
     defaultValues: {
       type: "full",
       explicit: "false",
+      publishDate: new Date().toISOString(),
     },
   });
 

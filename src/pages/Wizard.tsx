@@ -78,7 +78,8 @@ const Wizard = () => {
     defaultValues: {
       type: "full",
       explicit: "false",
-      podcastId: selectedPodcastId || undefined
+      podcastId: selectedPodcastId || undefined,
+      publishDate: new Date().toISOString(),
     }
   });
 

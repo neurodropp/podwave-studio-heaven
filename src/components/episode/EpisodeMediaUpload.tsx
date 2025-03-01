@@ -10,6 +10,15 @@ import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import * as musicMetadata from 'music-metadata-browser';
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 interface EpisodeMediaUploadProps {
   form: UseFormReturn<EpisodeFormValues>;
@@ -23,10 +32,71 @@ const ACCEPTED_FILE_TYPES = [
   "audio/mp4"      // .m4a alternative mime type
 ];
 
+interface PodcastOption {
+  id: string;
+  title: string;
+  publisher_id: string;
+  publisher_name?: string;
+}
+
 export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [metadataMessage, setMetadataMessage] = useState<string | null>(null);
+  const [showPodcastSelector, setShowPodcastSelector] = useState(false);
+
+  // Fetch podcasts for dropdown selector
+  const { data: podcasts = [] } = useQuery({
+    queryKey: ['podcasts'],
+    queryFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        throw new Error('Not authenticated');
+      }
+
+      const { data, error } = await supabase
+        .from('podcasts')
+        .select(`
+          id,
+          title,
+          publisher_id,
+          publishers(name)
+        `);
+      
+      if (error) throw error;
+      
+      return data?.map(podcast => ({
+        id: podcast.id,
+        title: podcast.title,
+        publisher_id: podcast.publisher_id,
+        publisher_name: podcast.publishers?.name
+      })) || [];
+    }
+  });
+
+  const parseDate = (dateStr: string | undefined): Date | null => {
+    if (!dateStr) return null;
+    
+    // Try to parse various date formats
+    const date = new Date(dateStr);
+    if (!isNaN(date.getTime())) {
+      return date;
+    }
+    
+    // Try to parse DD/MM/YYYY format
+    const parts = dateStr.split('/');
+    if (parts.length === 3) {
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1; // Months are 0-indexed
+      const year = parseInt(parts[2], 10);
+      const newDate = new Date(year, month, day);
+      if (!isNaN(newDate.getTime())) {
+        return newDate;
+      }
+    }
+    
+    return null;
+  };
 
   const extractMetadata = async (file: File) => {
     try {
@@ -36,27 +106,76 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
       // Extract common metadata
       const { common, format } = metadata;
       
-      // Set basic episode info if available and form fields are empty
-      if (common.title && !form.getValues('title')) {
+      // Map ID3 tags according to the specified format
+      // title = podcast episode name
+      if (common.title) {
         form.setValue('title', common.title);
       }
       
-      if (common.album && !form.getValues('description')) {
-        form.setValue('description', `From album: ${common.album}`);
+      // artist = podcast name
+      // Try to find matching podcast in the database
+      let podcastFound = false;
+      if (common.artist) {
+        const matchingPodcast = podcasts.find(p => 
+          p.title.toLowerCase() === common.artist?.toLowerCase()
+        );
+        
+        if (matchingPodcast) {
+          form.setValue('podcastId', matchingPodcast.id);
+          podcastFound = true;
+        } else {
+          // If podcast not found in database, offer selection
+          setShowPodcastSelector(true);
+        }
       }
-
-      // Extract other useful metadata
+      
+      // album = season number (2 digits)
+      if (common.album) {
+        // Try to extract season number from album
+        const seasonMatch = common.album.match(/(\d{1,2})/);
+        if (seasonMatch) {
+          form.setValue('season', parseInt(seasonMatch[1], 10));
+        }
+      }
+      
+      // track number = episode number (3 digits)
+      if (common.track.no) {
+        form.setValue('episodeNumber', common.track.no);
+      }
+      
+      // Handle publish date from date created or copyright
+      let publishDate = null;
+      if (common.date) {
+        publishDate = parseDate(common.date);
+      }
+      
+      // Fall back to copyright date if date not found
+      if (!publishDate && common.copyright) {
+        // Extract year from copyright string (e.g., "© 2023")
+        const yearMatch = common.copyright.match(/\d{4}/);
+        if (yearMatch) {
+          const year = parseInt(yearMatch[0], 10);
+          publishDate = new Date(year, 0, 1); // Default to January 1st
+        }
+      }
+      
+      if (publishDate) {
+        form.setValue('publishDate', publishDate.toISOString());
+      }
+      
+      // Build metadata info for display
       let metadataInfo = [];
-      if (common.artist) metadataInfo.push(`Artist: ${common.artist}`);
-      if (common.album) metadataInfo.push(`Album: ${common.album}`);
-      if (common.genre && common.genre.length > 0) metadataInfo.push(`Genre: ${common.genre.join(', ')}`);
-      if (common.year) metadataInfo.push(`Year: ${common.year}`);
+      if (common.title) metadataInfo.push(`Title: ${common.title}`);
+      if (common.artist) metadataInfo.push(`Podcast: ${common.artist}`);
+      if (common.album) metadataInfo.push(`Season: ${common.album}`);
+      if (common.track.no) metadataInfo.push(`Episode: ${common.track.no}`);
+      if (publishDate) metadataInfo.push(`Date: ${publishDate.toLocaleDateString()}`);
       
       if (metadataInfo.length > 0) {
         setMetadataMessage(`Metadata extracted: ${metadataInfo.join(' | ')}`);
       }
       
-      return true;
+      return podcastFound;
     } catch (error) {
       console.error('Error extracting metadata:', error);
       return false;
@@ -77,13 +196,14 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
 
     setIsLoading(true);
     setMetadataMessage(null);
+    setShowPodcastSelector(false);
 
     // Create audio element to get duration
     const audio = new Audio();
     const objectUrl = URL.createObjectURL(file);
     
     // Try to extract metadata
-    const metadataExtracted = await extractMetadata(file);
+    const podcastFound = await extractMetadata(file);
     
     audio.addEventListener('loadedmetadata', () => {
       // Set duration in seconds
@@ -95,9 +215,7 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
       
       toast({
         title: "File Uploaded Successfully",
-        description: metadataExtracted 
-          ? "Audio file processed and metadata extracted." 
-          : "Audio file has been processed.",
+        description: "Audio file processed and metadata extracted.",
       });
     });
 
@@ -120,6 +238,22 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
     form.setValue('duration', undefined);
     form.setValue('fileSize', undefined);
     setMetadataMessage(null);
+    setShowPodcastSelector(false);
+  };
+  
+  const handlePodcastSelect = (podcastId: string) => {
+    form.setValue('podcastId', podcastId);
+    
+    // Find the selected podcast
+    const selectedPodcast = podcasts.find(p => p.id === podcastId);
+    if (selectedPodcast) {
+      toast({
+        title: "Podcast Selected",
+        description: `Selected podcast: ${selectedPodcast.title}`,
+      });
+    }
+    
+    setShowPodcastSelector(false);
   };
 
   const audioFile = form.watch('audioFile');
@@ -190,6 +324,28 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
+                    
+                    {showPodcastSelector && (
+                      <div className="mt-4 pt-4 border-t border-gray-200">
+                        <p className="text-sm font-medium mb-2">Select Podcast</p>
+                        <p className="text-xs text-gray-500 mb-2">
+                          The podcast name from the audio file metadata couldn't be matched.
+                          Please select the correct podcast:
+                        </p>
+                        <Select onValueChange={handlePodcastSelect}>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select a podcast" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {podcasts.map((podcast) => (
+                              <SelectItem key={podcast.id} value={podcast.id}>
+                                {podcast.title} {podcast.publisher_name ? `(${podcast.publisher_name})` : ''}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                 )}
 
