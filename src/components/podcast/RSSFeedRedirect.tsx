@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
@@ -25,7 +26,8 @@ export const RSSFeedRedirect = () => {
           .from('podcasts')
           .select(`
             *,
-            episodes (*)
+            episodes (*),
+            publishers!inner (name, email)
           `)
           .eq('id', podcastId)
           .single();
@@ -34,18 +36,32 @@ export const RSSFeedRedirect = () => {
           throw new Error(podcastError?.message || 'Podcast not found');
         }
 
+        // Get the publisher info for owner details
+        const publisherName = podcast.publishers?.name;
+        const publisherEmail = podcast.publishers?.email;
+
+        // Map categories
+        const category = podcast.category;
+        const category2 = podcast.category_2;
+        const category3 = podcast.category_3;
+
         // Generate RSS XML
         const rssXml = generateRSSFeed({
           id: podcast.id,
           title: podcast.title,
           description: podcast.description,
+          subtitle: podcast.short_description,
           author: podcast.author,
           coverImageUrl: podcast.cover_image_url,
           category: podcast.category,
+          category2: podcast.category_2,
+          category3: podcast.category_3,
           language: podcast.language,
           explicit: podcast.explicit,
           copyright: podcast.copyright,
           website: podcast.website,
+          ownerName: publisherName,
+          ownerEmail: publisherEmail,
           episodes: podcast.episodes.map((episode: any) => ({
             title: episode.title,
             description: episode.description,
@@ -56,7 +72,11 @@ export const RSSFeedRedirect = () => {
             season: episode.season_number,
             type: episode.type,
             explicit: episode.explicit,
-            imageUrl: episode.image_url
+            imageUrl: episode.image_url,
+            author: episode.author || podcast.author,
+            subtitle: episode.short_description || '',
+            summary: episode.description,
+            guid: `${podcast.id}_${episode.id}`
           }))
         });
 

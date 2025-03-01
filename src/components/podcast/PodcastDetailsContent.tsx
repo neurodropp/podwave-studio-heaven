@@ -8,6 +8,8 @@ import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { useNavigate } from "react-router-dom";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
 import { Episode } from "@/types/podcast";
+import { Button } from "@/components/ui/button";
+import { Rss } from "lucide-react";
 
 interface PodcastDetailsContentProps {
   podcast: any;
@@ -21,8 +23,7 @@ interface PodcastDetailsContentProps {
 }
 
 // Create a modified Episode type that includes the onClick property
-interface EpisodeWithClick extends Omit<Episode, 'id'> {
-  id: string; // Make sure id is required
+interface EpisodeWithClick extends Episode {
   onClick: () => void;
 }
 
@@ -58,7 +59,7 @@ export const PodcastDetailsContent = ({
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  // Filter episodes that have been published - ensure type compatibility
+  // Filter episodes that have been published
   const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
 
   return (
@@ -70,6 +71,17 @@ export const PodcastDetailsContent = ({
           onBack={() => navigate('/dashboard')}
           onDelete={() => setIsDeleteDialogOpen(true)}
         />
+        <div className="flex justify-end mt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
+            onClick={() => window.open(`/podcast/${id}/rss`, '_blank')}
+          >
+            <Rss className="h-4 w-4" />
+            View RSS Feed
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-8 md:grid-cols-[300px_1fr]">
@@ -98,7 +110,7 @@ export const PodcastDetailsContent = ({
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
         {publishedEpisodes.length > 0 ? (
           <EpisodeList
-            episodes={publishedEpisodes as unknown as Episode[]}
+            episodes={publishedEpisodes as Episode[]}
             podcastId={id}
             sortField={sortField}
             sortDirection={sortDirection}
