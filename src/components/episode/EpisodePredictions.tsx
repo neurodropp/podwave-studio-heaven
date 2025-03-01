@@ -178,9 +178,7 @@ export function EpisodePredictions({ episodeId }: EpisodePredictionsProps) {
               <Legend />
               <Bar dataKey="predicted" fill="#8884d8" name="Predicted" />
               {metric === 'plays' && <Bar dataKey="actual" fill="#82ca9d" name="Actual" />}
-              <ReferenceLine y={avgPredicted} stroke="red" strokeDasharray="3 3">
-                <Label value="Average" position="insideBottomRight" />
-              </ReferenceLine>
+              <ReferenceLine y={avgPredicted} stroke="red" strokeDasharray="3 3" />
             </BarChart>
           </ResponsiveContainer>
         </div>
