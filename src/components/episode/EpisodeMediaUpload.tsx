@@ -1,22 +1,12 @@
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
-import { Loader2, Upload, X } from "lucide-react";
 import { EpisodeFormValues } from "@/pages/NewEpisode";
 import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { formatBytes } from "@/lib/utils";
-import { cn } from "@/lib/utils";
-import * as musicMetadata from 'music-metadata-browser';
-import { 
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select";
+import { extractAudioMetadata } from "./upload/AudioMetadataExtractor";
+import { UploadDropzone } from "./upload/UploadDropzone";
+import { MetadataDisplay } from "./upload/MetadataDisplay";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -76,114 +66,6 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
     }
   });
 
-  const parseDate = (dateStr: string | undefined): Date | null => {
-    if (!dateStr) return null;
-    
-    // Try to parse various date formats
-    const date = new Date(dateStr);
-    if (!isNaN(date.getTime())) {
-      return date;
-    }
-    
-    // Try to parse DD/MM/YYYY format
-    const parts = dateStr.split('/');
-    if (parts.length === 3) {
-      const day = parseInt(parts[0], 10);
-      const month = parseInt(parts[1], 10) - 1; // Months are 0-indexed
-      const year = parseInt(parts[2], 10);
-      const newDate = new Date(year, month, day);
-      if (!isNaN(newDate.getTime())) {
-        return newDate;
-      }
-    }
-    
-    return null;
-  };
-
-  const extractMetadata = async (file: File) => {
-    try {
-      const metadata = await musicMetadata.parseBlob(file);
-      console.log('Extracted metadata:', metadata);
-      
-      // Extract common metadata
-      const { common, format } = metadata;
-      
-      // Map ID3 tags according to the specified format
-      // title = podcast episode name
-      if (common.title) {
-        form.setValue('title', common.title);
-      }
-      
-      // artist = podcast name
-      // Try to find matching podcast in the database
-      let podcastFound = false;
-      if (common.artist) {
-        const matchingPodcast = podcasts.find(p => 
-          p.title.toLowerCase() === common.artist?.toLowerCase()
-        );
-        
-        if (matchingPodcast) {
-          form.setValue('podcastId', matchingPodcast.id);
-          podcastFound = true;
-        } else {
-          // If podcast not found in database, offer selection
-          setShowPodcastSelector(true);
-        }
-      }
-      
-      // album = season number (2 digits)
-      if (common.album) {
-        // Try to extract season number from album
-        const seasonMatch = common.album.match(/(\d{1,2})/);
-        if (seasonMatch) {
-          form.setValue('season', parseInt(seasonMatch[1], 10));
-        }
-      }
-      
-      // track number = episode number (3 digits)
-      if (common.track.no) {
-        form.setValue('episodeNumber', common.track.no);
-      }
-      
-      // Handle publish date from date created or copyright
-      let publishDate = null;
-      if (common.date) {
-        publishDate = parseDate(common.date);
-      }
-      
-      // Fall back to copyright date if date not found
-      if (!publishDate && common.copyright) {
-        // Extract year from copyright string (e.g., "© 2023")
-        const yearMatch = common.copyright.match(/\d{4}/);
-        if (yearMatch) {
-          const year = parseInt(yearMatch[0], 10);
-          publishDate = new Date(year, 0, 1); // Default to January 1st
-        }
-      }
-      
-      if (publishDate) {
-        form.setValue('publishDate', publishDate.toISOString());
-      }
-      
-      // Build metadata info for display
-      let metadataInfo = [];
-      if (common.title) metadataInfo.push(`Title: ${common.title}`);
-      if (common.artist) metadataInfo.push(`Podcast: ${common.artist}`);
-      if (common.album) metadataInfo.push(`Season: ${common.album}`);
-      if (common.track.no) metadataInfo.push(`Episode: ${common.track.no}`);
-      if (publishDate) metadataInfo.push(`Date: ${publishDate.toLocaleDateString()}`);
-      
-      if (metadataInfo.length > 0) {
-        setMetadataMessage(`Metadata extracted: ${metadataInfo.join(' | ')}`);
-      }
-      
-      return podcastFound;
-    } catch (error) {
-      console.error('Error extracting metadata:', error);
-      return false;
-    }
-  };
-
   const handleFileUpload = async (file: File) => {
     if (!file) return;
 
@@ -205,7 +87,59 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
     const objectUrl = URL.createObjectURL(file);
     
     // Try to extract metadata
-    const podcastFound = await extractMetadata(file);
+    const metadata = await extractAudioMetadata(file);
+    let podcastFound = false;
+    
+    // Map metadata to form values
+    if (metadata.title) {
+      form.setValue('title', metadata.title);
+    }
+    
+    // Try to find matching podcast in the database
+    if (metadata.artist) {
+      const matchingPodcast = podcasts.find(p => 
+        p.title.toLowerCase() === metadata.artist?.toLowerCase()
+      );
+      
+      if (matchingPodcast) {
+        form.setValue('podcastId', matchingPodcast.id);
+        podcastFound = true;
+      } else {
+        // If podcast not found in database, offer selection
+        setShowPodcastSelector(true);
+      }
+    }
+    
+    // Season from album field
+    if (metadata.album) {
+      // Try to extract season number from album
+      const seasonMatch = metadata.album.match(/(\d{1,2})/);
+      if (seasonMatch) {
+        form.setValue('season', parseInt(seasonMatch[1], 10));
+      }
+    }
+    
+    // Episode number from track number
+    if (metadata.trackNumber) {
+      form.setValue('episodeNumber', metadata.trackNumber);
+    }
+    
+    // Set publish date if found
+    if (metadata.publishDate) {
+      form.setValue('publishDate', metadata.publishDate.toISOString());
+    }
+    
+    // Build metadata info for display
+    let metadataInfo = [];
+    if (metadata.title) metadataInfo.push(`Title: ${metadata.title}`);
+    if (metadata.artist) metadataInfo.push(`Podcast: ${metadata.artist}`);
+    if (metadata.album) metadataInfo.push(`Season: ${metadata.album}`);
+    if (metadata.trackNumber) metadataInfo.push(`Episode: ${metadata.trackNumber}`);
+    if (metadata.publishDate) metadataInfo.push(`Date: ${metadata.publishDate.toLocaleDateString()}`);
+    
+    if (metadataInfo.length > 0) {
+      setMetadataMessage(`Metadata extracted: ${metadataInfo.join(' | ')}`);
+    }
     
     audio.addEventListener('loadedmetadata', () => {
       // Set duration in seconds
@@ -272,98 +206,24 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
             <FormLabel>Audio File</FormLabel>
             <FormControl>
               <div className="space-y-4">
-                <label 
-                  className={cn(
-                    "flex h-32 w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors",
-                    value && "border-primary"
-                  )}
-                  htmlFor="audio-upload"
-                >
-                  <div className="text-center">
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mx-auto h-8 w-8 text-gray-400 animate-spin" />
-                        <p className="mt-2 text-sm text-gray-500">
-                          Processing audio file...
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="mx-auto h-8 w-8 text-gray-400" />
-                        <p className="mt-2 text-sm text-gray-500">
-                          Upload MP3, WAV, or M4A file (max 200MB)
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </label>
+                <UploadDropzone 
+                  isLoading={isLoading} 
+                  value={value} 
+                  onFileSelect={handleFileUpload} 
+                />
 
                 {audioFile && !isLoading && (
-                  <div className="rounded-lg border bg-card p-4">
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <p className="text-sm font-medium">File Information</p>
-                        <p className="text-sm text-gray-500">Name: {audioFile.name}</p>
-                        {duration && (
-                          <p className="text-sm text-gray-500">
-                            Duration: {Math.floor(duration / 60)}:{(duration % 60).toString().padStart(2, '0')}
-                          </p>
-                        )}
-                        {fileSize && (
-                          <p className="text-sm text-gray-500">Size: {formatBytes(fileSize)}</p>
-                        )}
-                        {metadataMessage && (
-                          <p className="text-sm text-emerald-600">{metadataMessage}</p>
-                        )}
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleDeleteFile}
-                        className="h-8 w-8"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    
-                    {showPodcastSelector && (
-                      <div className="mt-4 pt-4 border-t border-gray-200">
-                        <p className="text-sm font-medium mb-2">Select Podcast</p>
-                        <p className="text-xs text-gray-500 mb-2">
-                          The podcast name from the audio file metadata couldn't be matched.
-                          Please select the correct podcast:
-                        </p>
-                        <Select onValueChange={handlePodcastSelect}>
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a podcast" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {podcasts.map((podcast) => (
-                              <SelectItem key={podcast.id} value={podcast.id}>
-                                {podcast.title} {podcast.publisher_name ? `(${podcast.publisher_name})` : ''}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-                  </div>
+                  <MetadataDisplay
+                    audioFile={audioFile}
+                    duration={duration}
+                    fileSize={fileSize}
+                    metadataMessage={metadataMessage}
+                    onDeleteFile={handleDeleteFile}
+                    showPodcastSelector={showPodcastSelector}
+                    onPodcastSelect={handlePodcastSelect}
+                    podcasts={podcasts}
+                  />
                 )}
-
-                <Input
-                  id="audio-upload"
-                  type="file"
-                  accept=".mp3,.wav,.m4a"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      handleFileUpload(file);
-                    }
-                  }}
-                  {...field}
-                />
               </div>
             </FormControl>
             <FormMessage />
