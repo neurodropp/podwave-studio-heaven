@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect, useCallback } from "react";
 
 export interface UseAudioPlayerProps {
@@ -97,8 +96,8 @@ export const useAudioPlayer = ({
       audio.removeEventListener('error', handleError);
       window.removeEventListener('keydown', handleKeyPress);
       
-      if (audio.currentTime > 0 && onPlaybackEnd) {
-        onPlaybackEnd(Math.floor(audio.currentTime), Math.floor(audio.duration));
+      if (audioRef.current?.currentTime > 0 && onPlaybackEnd) {
+        onPlaybackEnd(Math.floor(audioRef.current.currentTime), Math.floor(audioRef.current.duration));
       }
     };
   }, [playbackRate, volume, onPlaybackEnd]);

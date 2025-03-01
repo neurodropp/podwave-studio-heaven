@@ -8,14 +8,19 @@ export const trackPlaybackStart = async (episodeId: string): Promise<void> => {
     // Get anonymous session ID from localStorage
     const sessionId = getSessionId();
     
-    // Create a new playback session
-    const { error } = await supabase
-      .from('playback_sessions')
-      .insert({
-        episode_id: episodeId,
-        session_id: sessionId,
-        progress_points: [],
-      });
+    // Get user ID if authenticated
+    const { data: { session } } = await supabase.auth.getSession();
+    const userId = session?.user?.id;
+    
+    // Send event to analytics endpoint
+    const { error } = await supabase.functions.invoke("track-analytics", {
+      body: {
+        eventType: 'playback_start',
+        episodeId,
+        sessionId,
+        userId
+      }
+    });
     
     if (error) {
       console.error("Error tracking playback start:", error);
@@ -34,42 +39,24 @@ export const trackPlaybackProgress = async (
   try {
     const sessionId = getSessionId();
     
-    // Get the latest session for this episode and session ID
-    const { data, error } = await supabase
-      .from('playback_sessions')
-      .select('id, progress_points')
-      .eq('episode_id', episodeId)
-      .eq('session_id', sessionId)
-      .is('ended_at', null)
-      .order('started_at', { ascending: false })
-      .limit(1);
+    // Get user ID if authenticated
+    const { data: { session } } = await supabase.auth.getSession();
+    const userId = session?.user?.id;
+    
+    // Send progress event to analytics endpoint
+    const { error } = await supabase.functions.invoke("track-analytics", {
+      body: {
+        eventType: 'playback_progress',
+        episodeId,
+        sessionId,
+        userId,
+        position,
+        duration
+      }
+    });
     
     if (error) {
-      console.error("Error retrieving playback session:", error);
-      return;
-    }
-    
-    if (data && data.length > 0) {
-      const sessionId = data[0].id;
-      const existingPoints = data[0].progress_points || [];
-      
-      // Add new progress point
-      const newPoint = {
-        position: position,
-        timestamp: new Date().toISOString()
-      };
-      
-      const updatedPoints = [...existingPoints, newPoint];
-      
-      // Update the session with the new progress point and last position
-      await supabase
-        .from('playback_sessions')
-        .update({
-          progress_points: updatedPoints,
-          last_position: position,
-          duration: Math.max(position, 0) // Ensure we record at least some duration
-        })
-        .eq('id', sessionId);
+      console.error("Error tracking playback progress:", error);
     }
   } catch (err) {
     console.error("Failed to track playback progress:", err);
@@ -85,35 +72,24 @@ export const trackPlaybackEnd = async (
   try {
     const sessionId = getSessionId();
     
-    // Find the open session
-    const { data, error } = await supabase
-      .from('playback_sessions')
-      .select('id')
-      .eq('episode_id', episodeId)
-      .eq('session_id', sessionId)
-      .is('ended_at', null)
-      .order('started_at', { ascending: false })
-      .limit(1);
+    // Get user ID if authenticated
+    const { data: { session } } = await supabase.auth.getSession();
+    const userId = session?.user?.id;
+    
+    // Send end event to analytics endpoint
+    const { error } = await supabase.functions.invoke("track-analytics", {
+      body: {
+        eventType: 'playback_end',
+        episodeId,
+        sessionId,
+        userId,
+        position,
+        duration
+      }
+    });
     
     if (error) {
-      console.error("Error retrieving session for end:", error);
-      return;
-    }
-    
-    if (data && data.length > 0) {
-      // Calculate completion percentage
-      const completionPercentage = duration > 0 ? (position / duration) * 100 : 0;
-      
-      // Mark session as ended
-      await supabase
-        .from('playback_sessions')
-        .update({
-          ended_at: new Date().toISOString(),
-          last_position: position,
-          duration: Math.max(position, 0),
-          completion_percentage: completionPercentage
-        })
-        .eq('id', data[0].id);
+      console.error("Error tracking playback end:", error);
     }
   } catch (err) {
     console.error("Failed to track playback end:", err);
