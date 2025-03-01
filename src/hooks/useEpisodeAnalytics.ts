@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -15,50 +14,25 @@ export const useEpisodeAnalytics = (episodeId: string | undefined) => {
     queryFn: async () => {
       if (!episodeId) throw new Error('Episode ID is required');
 
-      // First try to get data from daily_episode_analytics (new system)
+      // Get data from daily_episode_analytics
       const { data: dailyAnalytics, error: dailyError } = await supabase
         .from('daily_episode_analytics')
         .select('*')
         .eq('episode_id', episodeId)
         .order('date', { ascending: true });
 
-      // If new analytics exist, use them
-      if (dailyAnalytics && dailyAnalytics.length > 0) {
-        // Convert to the format expected by existing components
-        return dailyAnalytics.map(day => ({
-          date: day.date,
-          views: day.play_count || 0,
-          downloads: 0, // We don't track downloads in the new system yet
-          listeningTime: day.total_listening_time || 0
-        }));
-      }
+      if (dailyError) throw dailyError;
 
-      // Fallback to legacy analytics
-      const { data: analytics, error } = await supabase
-        .from('episode_analytics')
-        .select('*')
-        .eq('episode_id', episodeId);
-
-      if (error) throw error;
-
-      // Group analytics by date
-      const groupedData = (analytics || []).reduce((acc: Record<string, AnalyticsDataPoint>, curr) => {
-        const date = new Date(curr.created_at || '').toISOString().split('T')[0];
-        if (!acc[date]) {
-          acc[date] = {
-            date,
-            views: 0,
-            downloads: 0,
-            listeningTime: 0
-          };
-        }
-        acc[date].views += curr.view_count || 0;
-        acc[date].listeningTime += curr.listening_time || 0;
-        return acc;
-      }, {});
+      // Convert to the format expected by existing components
+      let analyticsData = (dailyAnalytics || []).map(day => ({
+        date: day.date,
+        views: day.play_count || 0,
+        downloads: 0, // We don't track downloads in the system yet
+        listeningTime: day.total_listening_time || 0
+      }));
 
       // If no analytics data is found, provide a basic structure based on episode data
-      if (Object.keys(groupedData).length === 0) {
+      if (analyticsData.length === 0) {
         const { data: episode, error: episodeError } = await supabase
           .from('episodes')
           .select('view_count, duration, publish_date')
@@ -67,16 +41,16 @@ export const useEpisodeAnalytics = (episodeId: string | undefined) => {
           
         if (!episodeError && episode) {
           const publishDate = new Date(episode.publish_date).toISOString().split('T')[0];
-          groupedData[publishDate] = {
+          analyticsData = [{
             date: publishDate,
             views: episode.view_count || 0,
             downloads: 0,
             listeningTime: episode.duration || 0
-          };
+          }];
         }
       }
 
-      return Object.values(groupedData);
+      return analyticsData;
     },
     enabled: !!episodeId,
   });
