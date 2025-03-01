@@ -1,7 +1,9 @@
+
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { EpisodeAnalyticsChart } from "@/components/episode/EpisodeAnalyticsChart";
+import { TimeRange, getFilteredDataByDateRange } from "@/utils/dateFilters";
 
 interface PodcastAnalyticsProps {
   podcast: {
@@ -15,7 +17,7 @@ interface PodcastAnalyticsProps {
 
 export const PodcastAnalytics = ({ podcast }: PodcastAnalyticsProps) => {
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
-  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
+  const [timeRange, setTimeRange] = useState<TimeRange>('all');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   // Default empty analytics if none exist
@@ -26,6 +28,14 @@ export const PodcastAnalytics = ({ podcast }: PodcastAnalyticsProps) => {
   };
 
   const analytics = podcast.analytics || defaultAnalytics;
+  
+  // Apply date range filtering
+  const filteredData = getFilteredDataByDateRange(
+    analytics[selectedMetric],
+    timeRange,
+    dateRange,
+    'date'
+  );
 
   return (
     <div className="mt-8 space-y-4">
@@ -56,7 +66,7 @@ export const PodcastAnalytics = ({ podcast }: PodcastAnalyticsProps) => {
         setTimeRange={setTimeRange}
         dateRange={dateRange}
         setDateRange={setDateRange}
-        data={analytics[selectedMetric]}
+        data={filteredData}
       />
     </div>
   );

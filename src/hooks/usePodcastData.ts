@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -16,17 +17,60 @@ export const usePodcastData = (id: string | undefined) => {
         throw new Error('Not authenticated');
       }
 
+      // Get the podcast data
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
           *,
-          publisher:publishers(id, name)
+          publisher:publishers(id, name),
+          episodes(id)
         `)
         .eq('id', id)
         .single();
       
       if (error) throw error;
       if (!data) throw new Error('Podcast not found');
+      
+      // Get the IDs of all episodes in this podcast
+      const episodeIds = data.episodes.map((episode: { id: string }) => episode.id);
+      
+      // Get analytics data for all episodes
+      let totalListens = 0;
+      let totalDownloads = 0;
+      let totalListeningTime = 0;
+      let analyticsData: { date: string; views: number; downloads: number; listeningTime: number }[] = [];
+      
+      if (episodeIds.length > 0) {
+        // Get aggregated analytics from daily_episode_analytics table
+        const { data: dailyAnalytics, error: analyticsError } = await supabase
+          .from('daily_episode_analytics')
+          .select('date, play_count, total_listening_time')
+          .in('episode_id', episodeIds);
+        
+        if (!analyticsError && dailyAnalytics) {
+          // Calculate totals
+          dailyAnalytics.forEach(day => {
+            totalListens += day.play_count || 0;
+            totalListeningTime += day.total_listening_time || 0;
+          });
+          
+          // Group analytics by date for the chart
+          const groupedAnalytics = dailyAnalytics.reduce((acc: any, curr) => {
+            const date = curr.date;
+            if (!acc[date]) {
+              acc[date] = { date, views: 0, downloads: 0, listeningTime: 0 };
+            }
+            acc[date].views += curr.play_count || 0;
+            acc[date].listeningTime += curr.total_listening_time || 0;
+            return acc;
+          }, {});
+          
+          analyticsData = Object.values(groupedAnalytics);
+          
+          // Sort analytics by date
+          analyticsData.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        }
+      }
       
       return {
         ...data,
@@ -35,7 +79,16 @@ export const usePodcastData = (id: string | undefined) => {
         coverImageUrl: data.cover_image_url,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
-        shortDescription: data.short_description
+        shortDescription: data.short_description,
+        // Include analytics data
+        totalListens,
+        totalDownloads,
+        totalListeningTime,
+        analytics: {
+          views: analyticsData.map(day => ({ date: day.date, value: day.views })),
+          downloads: analyticsData.map(day => ({ date: day.date, value: day.downloads })),
+          listeningTime: analyticsData.map(day => ({ date: day.date, value: day.listeningTime }))
+        }
       };
     },
     enabled: isValidUUID,

@@ -133,7 +133,14 @@ export const PodcastDetailsContent = ({
           />
         </div>
 
-        <PodcastMainContent podcast={podcast} />
+        <PodcastMainContent 
+          podcast={{
+            ...podcast,
+            totalListens: podcast.totalListens || 0,
+            totalDownloads: podcast.totalDownloads || 0,
+            totalListeningTime: podcast.totalListeningTime || 0
+          }} 
+        />
       </div>
 
       <PodcastAnalytics podcast={podcast} />
