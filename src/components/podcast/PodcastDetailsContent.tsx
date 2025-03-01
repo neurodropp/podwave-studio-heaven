@@ -1,3 +1,4 @@
+
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
@@ -6,9 +7,28 @@ import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { useNavigate } from "react-router-dom";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
-import { Episode } from "@/types/podcast";
 import { Button } from "@/components/ui/button";
 import { Rss } from "lucide-react";
+
+// Define the Episode interface here to avoid conflicts with imported types
+interface Episode {
+  id: string;
+  title: string;
+  episodeNumber: number;
+  duration: number;
+  listens: number;
+  downloads: number;
+  listeningTime: number;
+  publishDate: string;
+  publish_date: string;
+  podcastId: string;
+  type: string;
+  explicit: string;
+  description: string;
+  audioFile: any;
+  season: number;
+  onClick?: () => void;
+}
 
 interface PodcastDetailsContentProps {
   podcast: any;
@@ -106,7 +126,7 @@ export const PodcastDetailsContent = ({
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
         {publishedEpisodes.length > 0 ? (
           <EpisodeList
-            episodes={publishedEpisodes as Episode[]}
+            episodes={publishedEpisodes as any}
             podcastId={id}
             sortField={sortField}
             sortDirection={sortDirection}

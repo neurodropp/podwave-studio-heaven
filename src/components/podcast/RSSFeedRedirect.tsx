@@ -12,7 +12,7 @@ import 'highlight.js/styles/atom-one-dark.css';
 hljs.registerLanguage('xml', xml);
 
 export const RSSFeedRedirect = () => {
-  const { podcastId } = useParams();
+  const { podcastId } = useParams<{ podcastId: string }>();
   const { toast } = useToast();
   
   useEffect(() => {

@@ -1,14 +1,15 @@
+
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { Dashboard } from './components/Dashboard';
-import { PodcastDetails } from './components/podcast/PodcastDetails';
-import { EpisodeDetails } from './components/episode/EpisodeDetails';
-import { CreatePodcast } from './components/podcast/CreatePodcast';
-import { CreateEpisode } from './components/episode/CreateEpisode';
+import Dashboard from './pages/Dashboard';
+import PodcastDetails from './pages/PodcastDetails';
+import EpisodeDetails from './pages/EpisodeDetails';
+import CreatePodcast from './pages/NewPodcast';
+import CreateEpisode from './pages/NewEpisode';
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from './integrations/supabase/client';
-import { Account } from './components/Account';
+import Account from './pages/UserAccount';
 import { RSSFeedRedirect } from './components/podcast/RSSFeedRedirect';
 
 function App() {
@@ -33,7 +34,7 @@ function App() {
             element={<PodcastDetails />}
           />
           <Route
-            path="/podcast/:podcastId/episode/:id"
+            path="/podcast/:podcastId/episode/:episodeId"
             element={<EpisodeDetails />}
           />
           <Route
@@ -44,7 +45,7 @@ function App() {
             path="/podcast/:podcastId/create-episode"
             element={<CreateEpisode />}
           />
-          {/* Add this route inside your Routes component */}
+          {/* RSS Feed redirect route */}
           <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
         </Routes>
       </div>
