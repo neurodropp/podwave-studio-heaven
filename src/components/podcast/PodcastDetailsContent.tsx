@@ -32,8 +32,13 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  // Transform episodes to the format needed by EpisodeList and ensure they match the Episode type
-  const transformedEpisodes = podcast.episodes?.map((episode: any): Episode => ({
+  // Create an interface extending Episode to include onClick function
+  interface EpisodeWithClick extends Episode {
+    onClick: () => void;
+  }
+
+  // Transform episodes to the format needed by EpisodeList
+  const transformedEpisodes = podcast.episodes?.map((episode: any): EpisodeWithClick => ({
     id: episode.id,
     title: episode.title,
     episodeNumber: episode.episodeNumber || episode.episode_number,
