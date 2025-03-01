@@ -8,12 +8,7 @@ import { UserAccountForm } from "@/components/user/UserAccountForm";
 import { ArrowLeft } from "lucide-react";
 import { CleanDatabase } from "@/components/database/CleanDatabase";
 import { seedDatabase } from "@/utils/seedDatabase";
-import { 
-  Slider, 
-  SliderTrack, 
-  SliderRange, 
-  SliderThumb 
-} from "@/components/ui/slider";
+import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 
 const UserAccount = () => {
