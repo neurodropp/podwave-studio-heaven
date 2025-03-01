@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -64,14 +65,18 @@ const Home = () => {
       if (error) throw error;
 
       return data.map(episode => {
+        // Ensure podcastData is always an object with default values
         const podcastData = episode.podcasts || {};
         
         return {
           id: episode.id,
           title: episode.title,
           description: episode.description,
-          coverImage: episode.image_url || podcastData.cover_image_url || '/placeholder.svg',
-          podcastTitle: podcastData.title || '',
+          // Use optional chaining and nullish coalescing to safely access properties
+          coverImage: episode.image_url || 
+                     (podcastData && podcastData.cover_image_url) || 
+                     '/placeholder.svg',
+          podcastTitle: (podcastData && podcastData.title) || '',
           views: episode.view_count || 0
         };
       });

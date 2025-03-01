@@ -1,3 +1,4 @@
+
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
@@ -31,7 +32,14 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  type TransformedEpisode = Episode & { id: string };
+  // Define a more complete type with required fields for the transformed episodes
+  interface TransformedEpisode extends Episode {
+    id: string;
+    title: string;
+    description: string;
+    publishDate: string;
+    onClick: () => void;
+  }
 
   const transformedEpisodes: TransformedEpisode[] = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
@@ -66,7 +74,7 @@ export const PodcastDetailsContent = ({
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes) as TransformedEpisode[];
+  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes);
 
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
