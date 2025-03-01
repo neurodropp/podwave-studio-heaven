@@ -1,3 +1,4 @@
+
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
@@ -8,6 +9,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import * as musicMetadata from 'music-metadata-browser';
 
 interface EpisodeMediaUploadProps {
   form: UseFormReturn<EpisodeFormValues>;
@@ -24,6 +26,42 @@ const ACCEPTED_FILE_TYPES = [
 export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [metadataMessage, setMetadataMessage] = useState<string | null>(null);
+
+  const extractMetadata = async (file: File) => {
+    try {
+      const metadata = await musicMetadata.parseBlob(file);
+      console.log('Extracted metadata:', metadata);
+      
+      // Extract common metadata
+      const { common, format } = metadata;
+      
+      // Set basic episode info if available and form fields are empty
+      if (common.title && !form.getValues('title')) {
+        form.setValue('title', common.title);
+      }
+      
+      if (common.album && !form.getValues('description')) {
+        form.setValue('description', `From album: ${common.album}`);
+      }
+
+      // Extract other useful metadata
+      let metadataInfo = [];
+      if (common.artist) metadataInfo.push(`Artist: ${common.artist}`);
+      if (common.album) metadataInfo.push(`Album: ${common.album}`);
+      if (common.genre && common.genre.length > 0) metadataInfo.push(`Genre: ${common.genre.join(', ')}`);
+      if (common.year) metadataInfo.push(`Year: ${common.year}`);
+      
+      if (metadataInfo.length > 0) {
+        setMetadataMessage(`Metadata extracted: ${metadataInfo.join(' | ')}`);
+      }
+      
+      return true;
+    } catch (error) {
+      console.error('Error extracting metadata:', error);
+      return false;
+    }
+  };
 
   const handleFileUpload = async (file: File) => {
     if (!file) return;
@@ -38,10 +76,14 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
     }
 
     setIsLoading(true);
+    setMetadataMessage(null);
 
     // Create audio element to get duration
     const audio = new Audio();
     const objectUrl = URL.createObjectURL(file);
+    
+    // Try to extract metadata
+    const metadataExtracted = await extractMetadata(file);
     
     audio.addEventListener('loadedmetadata', () => {
       // Set duration in seconds
@@ -53,7 +95,9 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
       
       toast({
         title: "File Uploaded Successfully",
-        description: "Audio file has been processed.",
+        description: metadataExtracted 
+          ? "Audio file processed and metadata extracted." 
+          : "Audio file has been processed.",
       });
     });
 
@@ -75,6 +119,7 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
     form.setValue('audioFile', null);
     form.setValue('duration', undefined);
     form.setValue('fileSize', undefined);
+    setMetadataMessage(null);
   };
 
   const audioFile = form.watch('audioFile');
@@ -130,6 +175,9 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
                         )}
                         {fileSize && (
                           <p className="text-sm text-gray-500">Size: {formatBytes(fileSize)}</p>
+                        )}
+                        {metadataMessage && (
+                          <p className="text-sm text-emerald-600">{metadataMessage}</p>
                         )}
                       </div>
                       <Button
