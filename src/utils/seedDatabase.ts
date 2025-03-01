@@ -1,3 +1,4 @@
+
 import { supabase } from '@/integrations/supabase/client';
 
 const animals = [
@@ -27,8 +28,49 @@ const generateRandomDescription = () => {
   return `${intros[Math.floor(Math.random() * intros.length)]} the world of ${subject} ${outros[Math.floor(Math.random() * outros.length)]}`;
 };
 
+const generateRandomImageUrl = () => {
+  const imageId = Math.floor(Math.random() * 1000);
+  return `https://picsum.photos/seed/${imageId}/500/500`;
+};
+
+const generateRandomContact = () => {
+  return [
+    {
+      type: 'twitter',
+      url: `https://twitter.com/${animals[Math.floor(Math.random() * animals.length)].toLowerCase()}`,
+      display: `@${animals[Math.floor(Math.random() * animals.length)].toLowerCase()}`
+    },
+    {
+      type: 'instagram',
+      url: `https://instagram.com/${fruits[Math.floor(Math.random() * fruits.length)].toLowerCase()}`,
+      display: `@${fruits[Math.floor(Math.random() * fruits.length)].toLowerCase()}`
+    }
+  ];
+};
+
+const generateRandomPlatforms = () => {
+  const platforms = [
+    { name: 'Spotify', url: 'https://open.spotify.com/show/example' },
+    { name: 'Apple Podcasts', url: 'https://podcasts.apple.com/podcast/example' },
+    { name: 'Google Podcasts', url: 'https://podcasts.google.com/feed/example' }
+  ];
+  
+  return platforms.filter(() => Math.random() > 0.3);
+};
+
 const categories = ['Technology', 'Business', 'Education', 'Entertainment', 'Science', 'Arts'];
 const languages = ['en', 'es', 'fr', 'de', 'it'];
+const types = ['full', 'trailer', 'bonus'];
+
+const generateNames = () => {
+  const firstNames = ['John', 'Sarah', 'Michael', 'Emma', 'David', 'Sophie', 'James', 'Olivia'];
+  const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis'];
+  
+  return {
+    firstName: firstNames[Math.floor(Math.random() * firstNames.length)],
+    lastName: lastNames[Math.floor(Math.random() * lastNames.length)]
+  };
+};
 
 export const seedDatabase = async () => {
   try {
@@ -45,7 +87,10 @@ export const seedDatabase = async () => {
           name: `${generateRandomTitle('Media')} ${i}`,
           description: generateRandomDescription(),
           website: `https://publisher${i}.example.com`,
-          email: `publisher${i}@example.com`
+          email: `publisher${i}@example.com`,
+          logo_url: generateRandomImageUrl(),
+          profile_image_url: generateRandomImageUrl(),
+          contact_links: generateRandomContact()
         })
         .select()
         .single();
@@ -59,6 +104,9 @@ export const seedDatabase = async () => {
     for (const publisher of publishers) {
       for (let i = 1; i <= 2; i++) {
         const description = generateRandomDescription();
+        const host = `${generateNames().firstName} ${generateNames().lastName}`;
+        const editor = `${generateNames().firstName} ${generateNames().lastName}`;
+        const producer = `${generateNames().firstName} ${generateNames().lastName}`;
         const { data: podcast, error: podcastError } = await supabase
           .from('podcasts')
           .insert({
@@ -67,10 +115,23 @@ export const seedDatabase = async () => {
             description: description,
             short_description: description.substring(0, 150),
             author: `${publisher.name} Team`,
+            cover_image_url: generateRandomImageUrl(),
             category: categories[Math.floor(Math.random() * categories.length)],
+            category_2: Math.random() > 0.5 ? categories[Math.floor(Math.random() * categories.length)] : null,
+            category_3: Math.random() > 0.7 ? categories[Math.floor(Math.random() * categories.length)] : null,
             language: languages[Math.floor(Math.random() * languages.length)],
             explicit: Math.random() > 0.5,
-            website: `https://podcast${i}.${publisher.website?.split('//')[1]}`
+            copyright: `© ${new Date().getFullYear()} ${publisher.name}`,
+            website: `https://podcast${i}.${publisher.website?.split('//')[1]}`,
+            host: host,
+            editor: editor,
+            producer: producer,
+            sound_designer: Math.random() > 0.5 ? `${generateNames().firstName} ${generateNames().lastName}` : null,
+            sound_engineer: Math.random() > 0.5 ? `${generateNames().firstName} ${generateNames().lastName}` : null,
+            scriptwriter: Math.random() > 0.5 ? `${generateNames().firstName} ${generateNames().lastName}` : null,
+            platforms: generateRandomPlatforms(),
+            view_count: Math.floor(Math.random() * 10000),
+            trending_score: Math.random() * 100
           })
           .select()
           .single();
@@ -80,21 +141,37 @@ export const seedDatabase = async () => {
       }
     }
 
-    // Step 3: Create 2 episodes for each podcast
+    // Step 3: Create episodes for each podcast
     for (const podcast of podcasts) {
       const episodesToCreate = [];
-      for (let i = 1; i <= 2; i++) {
+      for (let i = 1; i <= 6; i++) {
+        const pubDate = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000);
+        const duration = Math.floor(Math.random() * 3600) + 600;
+        const guest = Math.random() > 0.5 ? `${generateNames().firstName} ${generateNames().lastName}` : null;
+        
         episodesToCreate.push({
           podcast_id: podcast.id,
           title: generateRandomTitle('Episode'),
           description: generateRandomDescription(),
           audio_url: `https://example.com/audio/${podcast.id}/episode${i}.mp3`,
-          duration: Math.floor(Math.random() * 3600) + 600,
+          duration: duration,
           episode_number: i,
-          season_number: 1,
-          publish_date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString(),
-          type: 'full',
-          explicit: Math.random() > 0.5
+          season_number: Math.ceil(i / 3),
+          publish_date: pubDate.toISOString(),
+          type: types[Math.floor(Math.random() * types.length)],
+          explicit: Math.random() > 0.5,
+          image_url: Math.random() > 0.5 ? generateRandomImageUrl() : null,
+          author: Math.random() > 0.5 ? podcast.author : null,
+          publisher_name: podcast.title,
+          host: podcast.host,
+          editor: podcast.editor,
+          producer: podcast.producer,
+          guest: guest,
+          sound_designer: podcast.sound_designer,
+          sound_engineer: podcast.sound_engineer,
+          scriptwriter: podcast.scriptwriter,
+          view_count: Math.floor(Math.random() * 5000),
+          trending_score: Math.random() * 100
         });
       }
 
