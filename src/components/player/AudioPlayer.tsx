@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,9 +16,19 @@ interface AudioPlayerProps {
   audioUrl: string;
   episodeId: string;
   onPlay?: () => void;
+  onPlaybackStart?: (episodeId: string) => void;
+  onPlaybackProgress?: (position: number, duration: number) => void;
+  onPlaybackEnd?: (position: number, duration: number) => void;
 }
 
-export const AudioPlayer = ({ audioUrl, episodeId, onPlay }: AudioPlayerProps) => {
+export const AudioPlayer = ({ 
+  audioUrl, 
+  episodeId, 
+  onPlay,
+  onPlaybackStart,
+  onPlaybackProgress,
+  onPlaybackEnd
+}: AudioPlayerProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -40,7 +49,6 @@ export const AudioPlayer = ({ audioUrl, episodeId, onPlay }: AudioPlayerProps) =
   } = useAudioAnalytics(episodeId);
   const playbackRates = [0.5, 0.75, 1, 1.25, 1.5, 2];
   
-  // Track progress points every 60 seconds
   useEffect(() => {
     if (isPlaying && hasActiveSession) {
       const interval = setInterval(() => {
@@ -48,12 +56,16 @@ export const AudioPlayer = ({ audioUrl, episodeId, onPlay }: AudioPlayerProps) =
           const currentPosition = Math.floor(audioRef.current.currentTime);
           recordProgressPoint(currentPosition);
           updatePlaybackProgress(currentPosition);
+          
+          if (onPlaybackProgress) {
+            onPlaybackProgress(currentPosition, duration);
+          }
         }
       }, 60000); // Every minute
       
       return () => clearInterval(interval);
     }
-  }, [isPlaying, hasActiveSession, recordProgressPoint, updatePlaybackProgress]);
+  }, [isPlaying, hasActiveSession, recordProgressPoint, updatePlaybackProgress, onPlaybackProgress, duration]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -75,9 +87,12 @@ export const AudioPlayer = ({ audioUrl, episodeId, onPlay }: AudioPlayerProps) =
     const handleEnded = async () => {
       setIsPlaying(false);
       setCurrentTime(0);
-      // End the playback session when the audio ends
       if (hasActiveSession) {
         await endPlaybackSession(Math.floor(audio.duration));
+      }
+      
+      if (onPlaybackEnd) {
+        onPlaybackEnd(Math.floor(audio.currentTime), Math.floor(audio.duration));
       }
     };
 
@@ -122,26 +137,31 @@ export const AudioPlayer = ({ audioUrl, episodeId, onPlay }: AudioPlayerProps) =
       audio.removeEventListener('error', handleError);
       window.removeEventListener('keydown', handleKeyPress);
       
-      // Clean up any active session when component unmounts
       if (hasActiveSession && audio.currentTime > 0) {
         endPlaybackSession(Math.floor(audio.currentTime));
+        
+        if (onPlaybackEnd && audio.currentTime > 0) {
+          onPlaybackEnd(Math.floor(audio.currentTime), Math.floor(audio.duration));
+        }
       }
     };
-  }, [playbackRate, volume, hasActiveSession, endPlaybackSession]);
+  }, [playbackRate, volume, hasActiveSession, endPlaybackSession, onPlaybackEnd]);
 
   const togglePlay = useCallback(async () => {
     if (!audioRef.current) return;
 
     if (isPlaying) {
       audioRef.current.pause();
-      // Update progress when pausing
       if (hasActiveSession) {
         await updatePlaybackProgress(Math.floor(audioRef.current.currentTime));
       }
     } else {
-      // Start a new session if none is active
       if (!hasActiveSession) {
         await startPlaybackSession();
+        
+        if (onPlaybackStart) {
+          onPlaybackStart(episodeId);
+        }
       }
       
       audioRef.current.playbackRate = playbackRate;
@@ -152,13 +172,12 @@ export const AudioPlayer = ({ audioUrl, episodeId, onPlay }: AudioPlayerProps) =
       onPlay?.();
     }
     setIsPlaying(!isPlaying);
-  }, [isPlaying, playbackRate, onPlay, hasActiveSession, startPlaybackSession, updatePlaybackProgress]);
+  }, [isPlaying, playbackRate, onPlay, hasActiveSession, startPlaybackSession, updatePlaybackProgress, episodeId, onPlaybackStart]);
 
   const skip = useCallback((seconds: number) => {
     if (!audioRef.current) return;
     audioRef.current.currentTime = Math.max(0, Math.min(audioRef.current.currentTime + seconds, duration));
     
-    // Record skip action in analytics
     if (hasActiveSession) {
       recordProgressPoint(Math.floor(audioRef.current.currentTime));
     }
@@ -170,7 +189,6 @@ export const AudioPlayer = ({ audioUrl, episodeId, onPlay }: AudioPlayerProps) =
     audioRef.current.currentTime = newTime;
     setCurrentTime(newTime);
     
-    // Record seek action in analytics
     if (hasActiveSession) {
       recordProgressPoint(newTime);
     }

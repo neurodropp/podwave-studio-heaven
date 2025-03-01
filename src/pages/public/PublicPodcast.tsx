@@ -190,11 +190,11 @@ const PublicPodcast = () => {
                 audioUrl={episode.audio_url} 
                 episodeId={episode.id}
                 onPlaybackStart={() => handlePlaybackStart(episode.id)}
-                onPlaybackProgress={(position) => 
-                  handlePlaybackProgress(episode.id, position, episode.duration)
+                onPlaybackProgress={(position, duration) => 
+                  handlePlaybackProgress(episode.id, position, duration)
                 }
-                onPlaybackEnd={(position) => 
-                  handlePlaybackEnd(episode.id, position, episode.duration)
+                onPlaybackEnd={(position, duration) => 
+                  handlePlaybackEnd(episode.id, position, duration)
                 }
               />
             </div>
