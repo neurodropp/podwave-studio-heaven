@@ -68,15 +68,21 @@ const Home = () => {
         // Create a safe object to avoid null/undefined issues
         const podcastData = episode.podcasts || {};
         
+        // Type assertion to ensure TypeScript recognizes the fields
+        const typedPodcastData = podcastData as { 
+          title?: string; 
+          cover_image_url?: string; 
+        };
+        
         return {
           id: episode.id,
           title: episode.title,
           description: episode.description,
           // Use nullish coalescing to safely access properties
           coverImage: episode.image_url || 
-                     podcastData.cover_image_url || 
+                     typedPodcastData.cover_image_url || 
                      '/placeholder.svg',
-          podcastTitle: podcastData.title || '',
+          podcastTitle: typedPodcastData.title || '',
           views: episode.view_count || 0
         };
       });

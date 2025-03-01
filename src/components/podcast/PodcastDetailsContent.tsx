@@ -99,8 +99,19 @@ export const PodcastDetailsContent = ({
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  // Use type assertion to match the expected type in EpisodeList component
-  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes) as unknown as Episode[];
+  // Create an array that matches the expected Episode interface from EpisodeList
+  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes).map(episode => ({
+    id: episode.id,
+    title: episode.title,
+    episodeNumber: episode.episodeNumber,
+    duration: episode.duration,
+    listens: episode.listens,
+    downloads: episode.downloads,
+    listeningTime: episode.listeningTime,
+    publishDate: episode.publishDate,
+    podcastId: episode.podcastId,
+    onClick: episode.onClick
+  }));
 
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
