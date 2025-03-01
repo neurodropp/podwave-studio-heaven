@@ -15,7 +15,7 @@ export function UploadDropzone({
   onFileSelect 
 }: UploadDropzoneProps) {
   return (
-    <>
+    <div className="space-y-2">
       <label 
         className={cn(
           "flex h-32 w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors",
@@ -54,6 +54,6 @@ export function UploadDropzone({
           }
         }}
       />
-    </>
+    </div>
   );
 }

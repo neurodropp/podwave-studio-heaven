@@ -1,6 +1,7 @@
 
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 interface CompleteStepProps {
   onViewEpisode: () => void;
@@ -9,24 +10,26 @@ interface CompleteStepProps {
 
 export function CompleteStep({ onViewEpisode, onReturnToDashboard }: CompleteStepProps) {
   return (
-    <div className="p-6 bg-white rounded-lg shadow space-y-6 text-center">
-      <div className="flex flex-col items-center justify-center py-6">
+    <Card className="shadow-md">
+      <CardHeader className="flex flex-col items-center justify-center py-6 pb-2">
         <CheckCircle2 className="w-16 h-16 text-green-500 mb-4" />
         <h2 className="text-2xl font-bold">Content Created Successfully!</h2>
         <p className="text-gray-600 mt-2">Your episode has been created and is ready to publish.</p>
-      </div>
+      </CardHeader>
       
-      <div className="flex justify-center space-x-4">
-        <Button
-          variant="outline"
-          onClick={onReturnToDashboard}
-        >
-          Return to Dashboard
-        </Button>
-        <Button onClick={onViewEpisode}>
-          View Episode
-        </Button>
-      </div>
-    </div>
+      <CardContent className="py-6">
+        <div className="flex justify-center space-x-4">
+          <Button
+            variant="outline"
+            onClick={onReturnToDashboard}
+          >
+            Return to Dashboard
+          </Button>
+          <Button onClick={onViewEpisode}>
+            View Episode
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
