@@ -3,6 +3,7 @@ import { EpisodeAnalyticsChart } from "./EpisodeAnalyticsChart";
 import { EpisodeStats } from "./EpisodeStats";
 import { EpisodeRetentionChart } from "./EpisodeRetentionChart";
 import { EpisodeCompletionStats } from "./EpisodeCompletionStats";
+import { EpisodeAdvancedAnalytics } from "./EpisodeAdvancedAnalytics";
 import { useEpisodeAnalytics, useEpisodeCompletionStats, AnalyticsDataPoint } from "@/hooks/useEpisodeAnalytics";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
@@ -57,11 +58,12 @@ export const EpisodeAnalyticsSection = ({ episodeId }: EpisodeAnalyticsSectionPr
       />
       
       <div className="mt-6">
-        <Tabs defaultValue="overview" onValueChange={setActiveTab}>
+        <Tabs defaultValue="overview" onValueChange={setActiveTab} value={activeTab}>
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="audience">Audience Retention</TabsTrigger>
             <TabsTrigger value="completion">Completion Metrics</TabsTrigger>
+            <TabsTrigger value="advanced">Advanced Analytics</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
@@ -81,6 +83,10 @@ export const EpisodeAnalyticsSection = ({ episodeId }: EpisodeAnalyticsSectionPr
 
           <TabsContent value="completion">
             <EpisodeCompletionStats episodeId={episodeId} />
+          </TabsContent>
+          
+          <TabsContent value="advanced">
+            <EpisodeAdvancedAnalytics episodeId={episodeId} />
           </TabsContent>
         </Tabs>
       </div>

@@ -95,3 +95,36 @@ export const trackPlaybackEnd = async (
     console.error("Failed to track playback end:", err);
   }
 };
+
+// Track engagement metrics (such as clicking or scrubbing)
+export const trackEngagementEvent = async (
+  episodeId: string,
+  eventType: 'seek' | 'rate_change' | 'volume_change' | 'play_pause' | 'share' | 'download',
+  details?: Record<string, any>
+): Promise<void> => {
+  try {
+    const sessionId = getSessionId();
+    
+    // Get user ID if authenticated
+    const { data: { session } } = await supabase.auth.getSession();
+    const userId = session?.user?.id;
+    
+    // Send engagement event to analytics endpoint
+    const { error } = await supabase.functions.invoke("track-analytics", {
+      body: {
+        eventType: 'engagement',
+        engagementType: eventType,
+        episodeId,
+        sessionId,
+        userId,
+        details
+      }
+    });
+    
+    if (error) {
+      console.error(`Error tracking ${eventType} event:`, error);
+    }
+  } catch (err) {
+    console.error(`Failed to track ${eventType} event:`, err);
+  }
+};

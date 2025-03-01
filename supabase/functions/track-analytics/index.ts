@@ -1,276 +1,235 @@
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.46.1'
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { corsHeaders } from '../_shared/cors.ts'
 
-// Define CORS headers for browser requests
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+console.log('Analytics tracking function started')
 
-// Define types for our analytics events
-type PlaybackEvent = {
-  eventType: 'playback_start' | 'playback_progress' | 'playback_end';
-  episodeId: string;
-  sessionId: string;
-  userId?: string;
-  position?: number;
-  duration?: number;
-}
+// Set up Supabase client
+const supabaseUrl = Deno.env.get('SUPABASE_URL') || ''
+const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || ''
+const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-// Create a Supabase client using environment variables
-const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const supabase = createClient(supabaseUrl, supabaseKey);
-
-// Rate limiting map to prevent abuse (simple in-memory implementation)
-const rateLimits = new Map<string, { count: number, timestamp: number }>();
-const RATE_LIMIT = 10; // Max events per minute per session
-const RATE_WINDOW = 60 * 1000; // 1 minute in milliseconds
-
-async function handlePlaybackStart(event: PlaybackEvent) {
-  try {
-    console.log(`Processing playback start for episode ${event.episodeId}`);
-    
-    // First, increment the view count for this episode
-    await supabase.rpc('increment_episode_view_count', {
-      p_episode_id: event.episodeId
-    });
-    
-    // Create a new playback session
-    const { error } = await supabase
-      .from('playback_sessions')
-      .insert({
-        episode_id: event.episodeId,
-        session_id: event.sessionId,
-        user_id: event.userId,
-        started_at: new Date().toISOString(),
-        last_position: 0,
-        progress_points: [],
-        duration: 0,
-      });
-    
-    if (error) throw error;
-    
-    return { success: true, message: 'Playback session started' };
-  } catch (error) {
-    console.error('Error handling playback start:', error);
-    return { success: false, error: error.message };
+serve(async (req) => {
+  // Handle CORS
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
   }
-}
 
-async function handlePlaybackProgress(event: PlaybackEvent) {
   try {
-    if (event.position === undefined) {
-      throw new Error('Position is required for playback progress events');
-    }
-    
-    console.log(`Processing playback progress for episode ${event.episodeId} at position ${event.position}`);
-    
-    // Update existing session with new position and add to progress points
-    const { data, error } = await supabase
-      .from('playback_sessions')
-      .update({
-        last_position: event.position,
-        duration: supabase.rpc('greatest', { 
-          x: event.position - 0, // Calculate time spent
-          y: 0 
-        }),
-        progress_points: supabase.raw('progress_points || ?', [JSON.stringify([{
-          position: event.position,
-          timestamp: new Date().toISOString()
-        }])]),
-        updated_at: new Date().toISOString()
-      })
-      .eq('episode_id', event.episodeId)
-      .eq('session_id', event.sessionId)
-      .is('ended_at', null) // Only update active sessions
-      .select()
-      .single();
-    
-    if (error) throw error;
-    
-    if (!data) {
-      // If no existing session, create a new one (session might have expired)
-      return await handlePlaybackStart(event);
-    }
-    
-    return { success: true, message: 'Playback progress updated' };
-  } catch (error) {
-    console.error('Error handling playback progress:', error);
-    return { success: false, error: error.message };
-  }
-}
+    const { 
+      eventType, 
+      episodeId, 
+      sessionId, 
+      userId, 
+      position,
+      duration,
+      engagementType,
+      details
+    } = await req.json()
 
-async function handlePlaybackEnd(event: PlaybackEvent) {
-  try {
-    if (event.position === undefined) {
-      throw new Error('Position is required for playback end events');
+    // Validate required fields based on event type
+    if (!eventType || !episodeId || !sessionId) {
+      return new Response(
+        JSON.stringify({ error: 'Missing required fields' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      )
     }
-    
-    console.log(`Processing playback end for episode ${event.episodeId} at position ${event.position}`);
-    
-    // Find the active session for this episode and session ID
-    const { data: sessionData, error: sessionError } = await supabase
-      .from('playback_sessions')
-      .select('*')
-      .eq('episode_id', event.episodeId)
-      .eq('session_id', event.sessionId)
-      .is('ended_at', null)
-      .order('started_at', { ascending: false })
-      .limit(1)
-      .single();
-    
-    if (sessionError && sessionError.code !== 'PGRST116') {
-      throw sessionError;
-    }
-    
-    if (!sessionData) {
-      console.log('No active session found for this episode and session ID');
-      // Create a completed session if none exists
-      const { error } = await supabase
+
+    // Process based on event type
+    if (eventType === 'playback_start') {
+      // Create a playback session
+      const { data: session, error: sessionError } = await supabase
         .from('playback_sessions')
         .insert({
-          episode_id: event.episodeId,
-          session_id: event.sessionId,
-          user_id: event.userId,
-          started_at: new Date(new Date().getTime() - 1000).toISOString(), // 1 second ago
-          ended_at: new Date().toISOString(),
-          last_position: event.position,
-          duration: event.position,
-          progress_points: [{ position: event.position, timestamp: new Date().toISOString() }]
-        });
-      
-      if (error) throw error;
-      
-      return { success: true, message: 'Completed session created' };
-    }
-    
-    // Update the session with end time and final position
-    const totalDuration = Math.max(
-      (event.position - sessionData.last_position) + sessionData.duration,
-      0
-    );
-    
-    const { error: updateError } = await supabase
-      .from('playback_sessions')
-      .update({
-        last_position: event.position,
-        ended_at: new Date().toISOString(),
-        duration: totalDuration,
-        progress_points: [...(sessionData.progress_points || []), {
-          position: event.position,
-          timestamp: new Date().toISOString()
-        }],
-        updated_at: new Date().toISOString()
+          episode_id: episodeId,
+          user_id: userId || null,
+          session_id: sessionId,
+          started_at: new Date().toISOString(),
+          last_position: 0,
+          progress_points: []
+        })
+        .select()
+        .single()
+
+      if (sessionError) {
+        console.error('Error creating playback session:', sessionError)
+        throw sessionError
+      }
+
+      // Increment episode view count using the safe function
+      await supabase.rpc('increment_episode_view_count', {
+        p_episode_id: episodeId
       })
-      .eq('id', sessionData.id);
-    
-    if (updateError) throw updateError;
-    
-    return { success: true, message: 'Playback session completed' };
-  } catch (error) {
-    console.error('Error handling playback end:', error);
-    return { success: false, error: error.message };
-  }
-}
 
-// Check if a session is rate limited
-function isRateLimited(sessionId: string): boolean {
-  const now = Date.now();
-  const sessionLimit = rateLimits.get(sessionId);
-  
-  if (!sessionLimit) {
-    // First request from this session
-    rateLimits.set(sessionId, { count: 1, timestamp: now });
-    return false;
-  }
-  
-  if (now - sessionLimit.timestamp > RATE_WINDOW) {
-    // Reset if outside the rate window
-    rateLimits.set(sessionId, { count: 1, timestamp: now });
-    return false;
-  }
-  
-  if (sessionLimit.count >= RATE_LIMIT) {
-    // Rate limit exceeded
-    return true;
-  }
-  
-  // Increment count
-  rateLimits.set(sessionId, { 
-    count: sessionLimit.count + 1, 
-    timestamp: sessionLimit.timestamp 
-  });
-  return false;
-}
-
-// Main handler for all requests
-Deno.serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
-  
-  try {
-    // Only allow POST requests
-    if (req.method !== 'POST') {
-      return new Response(
-        JSON.stringify({ error: 'Method not allowed' }),
-        { status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-    
-    // Parse the request body
-    const requestData: PlaybackEvent = await req.json();
-    
-    // Basic validation
-    if (!requestData.eventType || !requestData.episodeId || !requestData.sessionId) {
-      return new Response(
-        JSON.stringify({ error: 'Missing required fields: eventType, episodeId, or sessionId' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-    
-    // Check for rate limiting
-    if (isRateLimited(requestData.sessionId)) {
-      return new Response(
-        JSON.stringify({ error: 'Rate limit exceeded' }),
-        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-    
-    let result;
-    
-    // Route to the appropriate handler based on event type
-    switch (requestData.eventType) {
-      case 'playback_start':
-        result = await handlePlaybackStart(requestData);
-        break;
-      case 'playback_progress':
-        result = await handlePlaybackProgress(requestData);
-        break;
-      case 'playback_end':
-        result = await handlePlaybackEnd(requestData);
-        break;
-      default:
+      console.log('Playback session started:', session.id)
+    } 
+    else if (eventType === 'playback_progress') {
+      if (position === undefined) {
         return new Response(
-          JSON.stringify({ error: 'Invalid event type' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+          JSON.stringify({ error: 'Missing position for progress event' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+        )
+      }
+
+      // Find active session
+      const { data: sessions, error: sessionError } = await supabase
+        .from('playback_sessions')
+        .select('*')
+        .eq('episode_id', episodeId)
+        .eq('session_id', sessionId)
+        .is('ended_at', null)
+        .order('started_at', { ascending: false })
+        .limit(1)
+
+      if (sessionError) {
+        console.error('Error finding playback session:', sessionError)
+        throw sessionError
+      }
+
+      if (sessions && sessions.length > 0) {
+        const session = sessions[0]
+        const progressPoints = session.progress_points || []
+
+        // Add current position to progress points
+        progressPoints.push({
+          position,
+          timestamp: new Date().toISOString()
+        })
+
+        // Update session with current position and progress
+        const { error: updateError } = await supabase
+          .from('playback_sessions')
+          .update({
+            last_position: position,
+            progress_points: progressPoints,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', session.id)
+
+        if (updateError) {
+          console.error('Error updating playback session:', updateError)
+          throw updateError
+        }
+
+        console.log('Playback progress updated:', session.id, 'position:', position)
+      } else {
+        console.log('No active session found for progress update')
+      }
+    } 
+    else if (eventType === 'playback_end') {
+      if (position === undefined) {
+        return new Response(
+          JSON.stringify({ error: 'Missing position for end event' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+        )
+      }
+
+      // Find active session
+      const { data: sessions, error: sessionError } = await supabase
+        .from('playback_sessions')
+        .select('*')
+        .eq('episode_id', episodeId)
+        .eq('session_id', sessionId)
+        .is('ended_at', null)
+        .order('started_at', { ascending: false })
+        .limit(1)
+
+      if (sessionError) {
+        console.error('Error finding playback session:', sessionError)
+        throw sessionError
+      }
+
+      if (sessions && sessions.length > 0) {
+        const session = sessions[0]
+        const startedAt = new Date(session.started_at)
+        const endedAt = new Date()
+        const durationInSeconds = Math.floor((endedAt.getTime() - startedAt.getTime()) / 1000)
+
+        // Calculate completion percentage
+        const episodeDuration = duration || 0
+        const completionPercentage = episodeDuration > 0 
+          ? Math.min(100, (position / episodeDuration) * 100) 
+          : 0
+
+        // Update session with end information
+        const { error: updateError } = await supabase
+          .from('playback_sessions')
+          .update({
+            ended_at: endedAt.toISOString(),
+            last_position: position,
+            duration: durationInSeconds,
+            completion_percentage: completionPercentage,
+            updated_at: endedAt.toISOString()
+          })
+          .eq('id', session.id)
+
+        if (updateError) {
+          console.error('Error updating playback session:', updateError)
+          throw updateError
+        }
+
+        console.log('Playback session ended:', session.id, 'position:', position, 'duration:', durationInSeconds)
+      } else {
+        console.log('No active session found for end event')
+      }
     }
-    
-    // Return the result
+    else if (eventType === 'engagement') {
+      if (!engagementType) {
+        return new Response(
+          JSON.stringify({ error: 'Missing engagement type' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+        )
+      }
+      
+      // Find active session for this episode
+      const { data: sessions, error: sessionError } = await supabase
+        .from('playback_sessions')
+        .select('id')
+        .eq('episode_id', episodeId)
+        .eq('session_id', sessionId)
+        .order('started_at', { ascending: false })
+        .limit(1)
+
+      if (sessionError) {
+        console.error('Error finding session for engagement:', sessionError)
+        throw sessionError
+      }
+      
+      const sessionId = sessions && sessions.length > 0 ? sessions[0].id : null
+      
+      // Log the engagement event
+      const { error: engagementError } = await supabase
+        .from('episode_engagement_events')
+        .insert({
+          episode_id: episodeId,
+          user_id: userId || null,
+          session_id: sessionId,
+          playback_session_id: sessionId,
+          event_type: engagementType,
+          event_details: details || {},
+          event_timestamp: new Date().toISOString()
+        })
+      
+      if (engagementError) {
+        console.error('Error logging engagement event:', engagementError)
+        throw engagementError
+      }
+      
+      console.log('Engagement event logged:', engagementType, 'for episode:', episodeId)
+    }
+
+    // Return success response
     return new Response(
-      JSON.stringify(result),
-      { status: result.success ? 200 : 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-    
+      JSON.stringify({ success: true }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
+    )
   } catch (error) {
-    console.error('Unexpected error processing analytics event:', error);
+    console.error('Error processing analytics:', error)
     
     return new Response(
       JSON.stringify({ error: 'Internal server error', details: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+    )
   }
-});
+})
