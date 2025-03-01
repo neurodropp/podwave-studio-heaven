@@ -56,54 +56,6 @@ export type Database = {
           },
         ]
       }
-      episode_analytics: {
-        Row: {
-          created_at: string | null
-          episode_id: string
-          id: string
-          last_position: number | null
-          listening_time: number | null
-          updated_at: string | null
-          user_id: string | null
-          view_count: number | null
-        }
-        Insert: {
-          created_at?: string | null
-          episode_id: string
-          id?: string
-          last_position?: number | null
-          listening_time?: number | null
-          updated_at?: string | null
-          user_id?: string | null
-          view_count?: number | null
-        }
-        Update: {
-          created_at?: string | null
-          episode_id?: string
-          id?: string
-          last_position?: number | null
-          listening_time?: number | null
-          updated_at?: string | null
-          user_id?: string | null
-          view_count?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "episode_analytics_episode_id_fkey"
-            columns: ["episode_id"]
-            isOneToOne: false
-            referencedRelation: "episodes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "episode_analytics_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       episode_retention: {
         Row: {
           created_at: string | null
@@ -464,7 +416,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      migrate_legacy_analytics: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

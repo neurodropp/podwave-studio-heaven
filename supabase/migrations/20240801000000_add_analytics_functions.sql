@@ -1,4 +1,5 @@
 
+
 -- Add function to safely increment episode view count
 CREATE OR REPLACE FUNCTION increment_episode_view_count(p_episode_id UUID)
 RETURNS void
@@ -31,3 +32,23 @@ WHERE ended_at IS NULL;
 -- Add index for daily analytics queries
 CREATE INDEX IF NOT EXISTS idx_daily_episode_analytics_episode_date
 ON daily_episode_analytics(episode_id, date);
+
+-- Function to update episode view count from daily analytics
+CREATE OR REPLACE FUNCTION update_episode_view_count()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  -- Update the episode view count when daily analytics are updated
+  UPDATE episodes
+  SET view_count = (
+    SELECT COALESCE(SUM(play_count), 0)
+    FROM daily_episode_analytics
+    WHERE episode_id = NEW.episode_id
+  )
+  WHERE id = NEW.episode_id;
+  
+  RETURN NEW;
+END;
+$$;
+
