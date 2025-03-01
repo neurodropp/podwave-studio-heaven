@@ -1,6 +1,12 @@
 
 import { supabase } from '@/integrations/supabase/client';
 
+interface SeedOptions {
+  publisherCount: number;
+  podcastsPerPublisher: number;
+  episodesPerPodcast: number;
+}
+
 const animals = [
   'Lion', 'Elephant', 'Giraffe', 'Penguin', 'Dolphin', 
   'Koala', 'Panda', 'Tiger', 'Zebra', 'Kangaroo'
@@ -74,7 +80,7 @@ const generateNames = () => {
   };
 };
 
-// Generate daily analytics data points for the past 90 days
+// Generate daily analytics data points with coherent constraints
 const generateDailyAnalyticsData = (episodeId: string, publishDate: Date) => {
   const analyticsEntries = [];
   const today = new Date();
@@ -87,27 +93,181 @@ const generateDailyAnalyticsData = (episodeId: string, publishDate: Date) => {
     // Generate random analytics data with some variance but trending down for older dates
     const ageFactor = 1 - (i / maxDays); // Newer dates have higher values
     
+    // Start with unique listeners (smallest number)
+    const uniqueListeners = Math.floor(Math.random() * 30 * ageFactor) + 1;
+    
+    // Play count must be >= unique listeners
+    const playMultiplier = 1 + Math.random(); // Between 1.0 and 2.0
+    const playCount = Math.max(Math.floor(uniqueListeners * playMultiplier), uniqueListeners);
+    
+    // Average completion (as percentage)
+    const avgCompletion = Math.min(100, Math.random() * 100 * ageFactor);
+    
+    // Total listening time (in seconds) must be >= play count
+    // Average of 60s to 3600s per play
+    const avgTimePerPlay = (Math.random() * 3540) + 60; // 1 min to 60 mins
+    const totalListeningTime = Math.floor(playCount * avgTimePerPlay);
+    
     analyticsEntries.push({
       episode_id: episodeId,
       date: date.toISOString().split('T')[0],
-      play_count: Math.floor(Math.random() * 50 * ageFactor) + 1,
-      total_listening_time: Math.floor(Math.random() * 3600 * ageFactor) + 60,
-      unique_listeners: Math.floor(Math.random() * 30 * ageFactor) + 1,
-      average_completion: Math.random() * 100 * ageFactor
+      unique_listeners: uniqueListeners,
+      play_count: playCount,
+      total_listening_time: totalListeningTime,
+      average_completion: avgCompletion
     });
   }
   
   return analyticsEntries;
 };
 
-export const seedDatabase = async () => {
+// Generate retention segments data
+const generateRetentionData = (episodeId: string, duration: number) => {
+  const retentionEntries = [];
+  const segmentSize = 60; // 1 minute segments
+  const segments = Math.ceil(duration / segmentSize);
+  
+  let listenerCount = Math.floor(Math.random() * 100) + 20; // Start with random number of listeners
+  
+  for (let i = 0; i < segments; i++) {
+    const segmentStart = i * segmentSize;
+    const segmentEnd = (i + 1) * segmentSize;
+    
+    // Decrease listeners gradually as we progress through the episode
+    // But add some random variations
+    if (i > 0) {
+      const dropFactor = 0.9 + (Math.random() * 0.2); // 0.9-1.1
+      listenerCount = Math.max(1, Math.floor(listenerCount * dropFactor));
+    }
+    
+    // Calculate retention rate based on segment position
+    const retentionRate = Math.max(1, 100 - (i / segments * 100) + (Math.random() * 10 - 5));
+    
+    retentionEntries.push({
+      episode_id: episodeId,
+      segment_start: segmentStart,
+      segment_end: segmentEnd,
+      listener_count: listenerCount,
+      retention_rate: retentionRate
+    });
+  }
+  
+  return retentionEntries;
+};
+
+// Generate engagement scores
+const generateEngagementScores = (episodeId: string, publishDate: Date) => {
+  const engagementEntries = [];
+  const today = new Date();
+  const maxDays = Math.min(30, Math.floor((today.getTime() - publishDate.getTime()) / (24 * 60 * 60 * 1000)));
+  
+  for (let i = 0; i < maxDays; i++) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - i);
+    
+    // Generate engagement score with some randomness
+    // Newer episodes tend to have higher engagement
+    const ageFactor = 1 - (i / maxDays);
+    const baseScore = 50 + (Math.random() * 30);
+    const score = Math.min(95, baseScore * ageFactor);
+    
+    engagementEntries.push({
+      episode_id: episodeId,
+      date: date.toISOString().split('T')[0],
+      engagement_score: score,
+      completion_weight: 0.4,
+      interaction_weight: 0.3,
+      retention_weight: 0.3
+    });
+  }
+  
+  return engagementEntries;
+};
+
+// Generate predictions data
+const generatePredictionData = (episodeId: string, publishDate: Date) => {
+  const predictionEntries = [];
+  const today = new Date();
+  const maxDays = Math.min(14, Math.floor((today.getTime() - publishDate.getTime()) / (24 * 60 * 60 * 1000)));
+  
+  for (let i = 0; i < maxDays; i++) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - i);
+    
+    // Generate prediction with some randomness
+    const predictedPlays = Math.floor(Math.random() * 100) + 10;
+    const predictedCompletion = Math.min(95, Math.random() * 80 + 20);
+    const confidenceScore = 0.3 + (Math.random() * 0.6);
+    
+    // For older dates, we can simulate actual data
+    const actualPlays = i > 3 ? Math.floor(predictedPlays * (0.8 + Math.random() * 0.4)) : null;
+    
+    predictionEntries.push({
+      episode_id: episodeId,
+      prediction_date: date.toISOString().split('T')[0],
+      predicted_plays: predictedPlays,
+      predicted_completion: predictedCompletion,
+      confidence_score: confidenceScore,
+      actual_plays: actualPlays,
+      features: JSON.stringify({})
+    });
+  }
+  
+  return predictionEntries;
+};
+
+// Generate anomaly detection data
+const generateAnomalyData = (episodeId: string, publishDate: Date, podcastId: string) => {
+  const anomalyEntries = [];
+  const today = new Date();
+  const daysOld = Math.floor((today.getTime() - publishDate.getTime()) / (24 * 60 * 60 * 1000));
+  
+  // Only generate anomalies with 20% probability and for episodes older than 7 days
+  if (Math.random() > 0.8 && daysOld > 7) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - Math.floor(Math.random() * Math.min(daysOld, 30)));
+    
+    const anomalyTypes = ['play_count', 'average_completion', 'listening_time'];
+    const metric = anomalyTypes[Math.floor(Math.random() * anomalyTypes.length)];
+    
+    const expectedValue = Math.floor(Math.random() * 100) + 10;
+    const isPositive = Math.random() > 0.5;
+    const deviationPercentage = 25 + Math.random() * 75; // 25% to 100% deviation
+    const actualValue = isPositive 
+      ? Math.floor(expectedValue * (1 + deviationPercentage/100))
+      : Math.floor(expectedValue * (1 - deviationPercentage/100));
+    
+    const severities = ['low', 'medium', 'high', 'critical'];
+    const severity = deviationPercentage < 40 ? 'low' : 
+                    deviationPercentage < 60 ? 'medium' : 
+                    deviationPercentage < 80 ? 'high' : 'critical';
+    
+    anomalyEntries.push({
+      episode_id: episodeId,
+      podcast_id: podcastId,
+      anomaly_date: date.toISOString().split('T')[0],
+      metric_name: metric,
+      expected_value: expectedValue,
+      actual_value: actualValue,
+      deviation_percentage: deviationPercentage,
+      severity: severity,
+      is_positive: isPositive
+    });
+  }
+  
+  return anomalyEntries;
+};
+
+export const seedDatabase = async (options: SeedOptions = { publisherCount: 2, podcastsPerPublisher: 2, episodesPerPodcast: 6 }) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('No authenticated user found');
 
-    // Step 1: Create 2 publishers
+    const { publisherCount, podcastsPerPublisher, episodesPerPodcast } = options;
+
+    // Step 1: Create publishers
     const publishers = [];
-    for (let i = 1; i <= 2; i++) {
+    for (let i = 1; i <= publisherCount; i++) {
       const { data: publisher, error: publisherError } = await supabase
         .from('publishers')
         .insert({
@@ -127,10 +287,10 @@ export const seedDatabase = async () => {
       publishers.push(publisher);
     }
 
-    // Step 2: Create 2 podcasts for each publisher
+    // Step 2: Create podcasts for each publisher
     const podcasts = [];
     for (const publisher of publishers) {
-      for (let i = 1; i <= 2; i++) {
+      for (let i = 1; i <= podcastsPerPublisher; i++) {
         const description = generateRandomDescription();
         const host = `${generateNames().firstName} ${generateNames().lastName}`;
         const editor = `${generateNames().firstName} ${generateNames().lastName}`;
@@ -169,12 +329,11 @@ export const seedDatabase = async () => {
       }
     }
 
-    // Step 3: Create episodes for each podcast
+    // Step 3: Create episodes for each podcast and generate analytics
     for (const podcast of podcasts) {
       const episodesToCreate = [];
-      const analyticsToCreate = [];
       
-      for (let i = 1; i <= 6; i++) {
+      for (let i = 1; i <= episodesPerPodcast; i++) {
         const pubDate = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000);
         const duration = Math.floor(Math.random() * 3600) + 600;
         const guest = Math.random() > 0.5 ? `${generateNames().firstName} ${generateNames().lastName}` : null;
@@ -216,8 +375,9 @@ export const seedDatabase = async () => {
       // Generate analytics data for each episode
       for (const episode of episodes) {
         const pubDate = new Date(episode.publish_date);
-        const dailyAnalytics = generateDailyAnalyticsData(episode.id, pubDate);
         
+        // 1. Daily analytics data
+        const dailyAnalytics = generateDailyAnalyticsData(episode.id, pubDate);
         if (dailyAnalytics.length > 0) {
           const { error: analyticsError } = await supabase
             .from('daily_episode_analytics')
@@ -225,8 +385,51 @@ export const seedDatabase = async () => {
             
           if (analyticsError) throw analyticsError;
         }
+        
+        // 2. Episode retention data
+        const retentionData = generateRetentionData(episode.id, episode.duration);
+        if (retentionData.length > 0) {
+          const { error: retentionError } = await supabase
+            .from('episode_retention')
+            .insert(retentionData);
+            
+          if (retentionError) throw retentionError;
+        }
+        
+        // 3. Engagement scores
+        const engagementData = generateEngagementScores(episode.id, pubDate);
+        if (engagementData.length > 0) {
+          const { error: engagementError } = await supabase
+            .from('engagement_scores')
+            .insert(engagementData);
+            
+          if (engagementError) throw engagementError;
+        }
+        
+        // 4. Predictions data
+        const predictionsData = generatePredictionData(episode.id, pubDate);
+        if (predictionsData.length > 0) {
+          const { error: predictionsError } = await supabase
+            .from('episode_predictions')
+            .insert(predictionsData);
+            
+          if (predictionsError) throw predictionsError;
+        }
+        
+        // 5. Anomalies data (occasional)
+        const anomalyData = generateAnomalyData(episode.id, pubDate, episode.podcast_id);
+        if (anomalyData.length > 0) {
+          const { error: anomalyError } = await supabase
+            .from('analytics_anomalies')
+            .insert(anomalyData);
+            
+          if (anomalyError) throw anomalyError;
+        }
       }
     }
+
+    // Refresh materialized view for faster analytics
+    await supabase.rpc('refresh_performance_summary');
 
     return { success: true };
   } catch (error) {
