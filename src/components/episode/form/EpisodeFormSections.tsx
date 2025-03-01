@@ -1,5 +1,5 @@
 
-import { FormProps } from "@/types/podcast";
+import { UseFormReturn } from "react-hook-form";
 import { EpisodeBasicInfo } from "@/components/episode/EpisodeBasicInfo";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
@@ -8,7 +8,7 @@ import { EpisodeTeamForm } from "@/components/episode/EpisodeTeamForm";
 import { EpisodeFormValues } from "@/pages/NewEpisode";
 
 interface EpisodeFormSectionsProps {
-  form: FormProps<EpisodeFormValues>;
+  form: UseFormReturn<EpisodeFormValues>;
   podcastId?: string;
   inheritedValues?: {
     host?: string;
