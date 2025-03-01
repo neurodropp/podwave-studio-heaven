@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -58,14 +57,14 @@ const Index = () => {
         <div className="flex flex-row gap-4 flex-wrap md:flex-nowrap">
           <Button 
             onClick={() => navigate("/new-episode")} 
-            className="bg-pink-DEFAULT hover:bg-pink-DEFAULT/80 flex-1"
+            className="bg-green-500 hover:bg-green-600 flex-1"
           >
             <Plus className="mr-2 h-4 w-4" />
             New Episode
           </Button>
           <Button 
             onClick={() => navigate("/new-podcast")} 
-            className="bg-violet-DEFAULT hover:bg-violet-DEFAULT/80 flex-1"
+            className="bg-blue-500 hover:bg-blue-600 flex-1"
           >
             <Plus className="mr-2 h-4 w-4" />
             New Podcast

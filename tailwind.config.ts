@@ -36,7 +36,7 @@ export default {
           foreground: "#FFFFFF",
         },
         accent: {
-          DEFAULT: "#D946EF",
+          DEFAULT: "#22C55E",
           foreground: "#FFFFFF",
         },
         destructive: {
@@ -57,15 +57,6 @@ export default {
         },
         ghost: {
           hover: "#101827",
-        },
-        pink: {
-          DEFAULT: "#D946EF",
-          light: "#FFDEE2",
-        },
-        violet: {
-          DEFAULT: "#8B5CF6",
-          light: "#E5DEFF",
-          dark: "#6E59A5",
         },
       },
       keyframes: {
