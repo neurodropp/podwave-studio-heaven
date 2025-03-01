@@ -7,6 +7,7 @@ import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { useNavigate } from "react-router-dom";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
+import { Episode } from "@/types/podcast";
 
 interface PodcastDetailsContentProps {
   podcast: any;
@@ -42,6 +43,7 @@ export const PodcastDetailsContent = ({
     listeningTime: episode.listeningTime || episode.duration || 0,
     publishDate: episode.publishDate || episode.publish_date,
     podcastId: episode.podcastId || episode.podcast_id || id,
+    publish_date: episode.publishDate || episode.publish_date, // Add this property for filtering
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
