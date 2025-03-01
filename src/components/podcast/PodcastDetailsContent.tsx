@@ -7,8 +7,6 @@ import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { useNavigate } from "react-router-dom";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
-import { Button } from "@/components/ui/button";
-import { Rss } from "lucide-react";
 
 interface PodcastDetailsContentProps {
   podcast: any;
@@ -88,17 +86,7 @@ export const PodcastDetailsContent = ({
           onBack={() => navigate('/dashboard')}
           onDelete={() => setIsDeleteDialogOpen(true)}
         />
-        <div className="flex justify-end mt-4">
-          <Button
-            variant="outline"
-            size="sm"
-            className="flex items-center gap-2"
-            onClick={() => window.open(`/podcast/${id}/rss`, '_blank')}
-          >
-            <Rss className="h-4 w-4" />
-            View RSS Feed
-          </Button>
-        </div>
+        {/* RSS Feed button removed */}
       </div>
 
       <div className="grid gap-8 md:grid-cols-[300px_1fr]">
