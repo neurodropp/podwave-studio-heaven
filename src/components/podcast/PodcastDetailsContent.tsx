@@ -1,4 +1,3 @@
-
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
@@ -22,7 +21,6 @@ interface PodcastDetailsContentProps {
   onSort: (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => void;
 }
 
-// Create a modified Episode type that includes the onClick property
 interface EpisodeWithClick extends Episode {
   onClick: () => void;
 }
@@ -39,7 +37,6 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  // Transform episodes to the format needed by EpisodeList
   const transformedEpisodes: EpisodeWithClick[] = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
@@ -54,12 +51,11 @@ export const PodcastDetailsContent = ({
     type: episode.type || 'full',
     explicit: episode.explicit ? 'true' : 'false',
     description: episode.description || '',
-    audioFile: null, // Required by Episode type
+    audioFile: null,
     season: episode.season_number || episode.season || 1,
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  // Filter episodes that have been published
   const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
 
   return (
@@ -76,7 +72,7 @@ export const PodcastDetailsContent = ({
             variant="outline"
             size="sm"
             className="flex items-center gap-2"
-            onClick={() => window.open(`/podcast/${id}/rss`, '_blank')}
+            onClick={() => window.open(`/podcast/${id}/feed.xml`, '_blank')}
           >
             <Rss className="h-4 w-4" />
             View RSS Feed
