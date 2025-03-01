@@ -38,7 +38,7 @@ export const PodcastDetailsContent = ({
   }
 
   // Transform episodes to the format needed by EpisodeList
-  const transformedEpisodes = podcast.episodes?.map((episode: any): EpisodeWithClick => ({
+  const transformedEpisodes: EpisodeWithClick[] = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
     episodeNumber: episode.episodeNumber || episode.episode_number,
@@ -57,8 +57,8 @@ export const PodcastDetailsContent = ({
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  // Filter episodes that have been published
-  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes);
+  // Filter episodes that have been published - ensure type compatibility
+  const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
 
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
