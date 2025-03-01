@@ -1,9 +1,20 @@
+
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { AudioPlayer } from "@/components/player/AudioPlayer";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
+
+// Define a more complete episode type that includes all required properties
+interface CompleteEpisode {
+  id: string;
+  title: string;
+  description: string;
+  audio_url: string;
+  publish_date: string;
+  // Add other properties as needed
+}
 
 const PublicPodcast = () => {
   const { id } = useParams();
@@ -42,7 +53,8 @@ const PublicPodcast = () => {
   }
 
   // Filter episodes to only show those with publish dates in the past
-  const publishedEpisodes = filterPublishedEpisodes(podcast.episodes);
+  // Add type assertion to ensure the episodes have the expected shape
+  const publishedEpisodes = filterPublishedEpisodes<CompleteEpisode>(podcast.episodes);
 
   return (
     <PublicLayout>

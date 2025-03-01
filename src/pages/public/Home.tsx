@@ -67,8 +67,8 @@ const Home = () => {
         id: episode.id,
         title: episode.title,
         description: episode.description,
-        coverImage: episode.image_url || episode.podcasts?.cover_image_url || '/placeholder.svg',
-        podcastTitle: episode.podcasts?.title,
+        coverImage: episode.image_url || (episode.podcasts ? episode.podcasts.cover_image_url : '') || '/placeholder.svg',
+        podcastTitle: episode.podcasts ? episode.podcasts.title : '',
         views: episode.view_count || 0
       }));
     }
