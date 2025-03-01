@@ -33,7 +33,7 @@ export const PodcastDetailsContent = ({
   const navigate = useNavigate();
 
   // Transform episodes to the format needed by EpisodeList and ensure they match the Episode type
-  const transformedEpisodes = podcast.episodes?.map((episode: any) => ({
+  const transformedEpisodes = podcast.episodes?.map((episode: any): Episode => ({
     id: episode.id,
     title: episode.title,
     episodeNumber: episode.episodeNumber || episode.episode_number,
@@ -47,7 +47,7 @@ export const PodcastDetailsContent = ({
     type: episode.type || 'full',
     explicit: episode.explicit ? 'true' : 'false',
     description: episode.description || '',
-    audioFile: null, // Required by Episode type but not needed for filtering
+    audioFile: null, // Required by Episode type
     season: episode.season_number || episode.season || 1,
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
