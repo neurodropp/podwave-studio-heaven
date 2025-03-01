@@ -85,8 +85,8 @@ const NewEpisode = () => {
           editor: values.editor,
           producer: values.producer,
           guest: values.guest,
-          sound_designer: values.soundDesigner,
-          sound_engineer: values.soundEngineer,
+          sound_designer: values.sound_designer,
+          sound_engineer: values.sound_engineer,
           scriptwriter: values.scriptwriter,
         })
         .select()
@@ -182,8 +182,8 @@ const NewEpisode = () => {
                   host: podcastData?.host,
                   editor: podcastData?.editor,
                   producer: podcastData?.producer,
-                  soundDesigner: podcastData?.sound_designer,
-                  soundEngineer: podcastData?.sound_engineer,
+                  sound_designer: podcastData?.sound_designer,
+                  sound_engineer: podcastData?.sound_engineer,
                   scriptwriter: podcastData?.scriptwriter,
                 }}
               />

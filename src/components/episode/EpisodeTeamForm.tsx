@@ -1,3 +1,4 @@
+
 import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
@@ -9,8 +10,8 @@ interface EpisodeTeamFormProps {
     host?: string;
     editor?: string;
     producer?: string;
-    soundDesigner?: string;
-    soundEngineer?: string;
+    sound_designer?: string;
+    sound_engineer?: string;
     scriptwriter?: string;
   };
 }
@@ -21,8 +22,8 @@ export function EpisodeTeamForm({ form, inheritedValues }: EpisodeTeamFormProps)
     { name: 'editor' as const, label: 'Editor', inherited: inheritedValues?.editor },
     { name: 'producer' as const, label: 'Producer', inherited: inheritedValues?.producer },
     { name: 'guest' as const, label: 'Guest' },
-    { name: 'soundDesigner' as const, label: 'Sound Designer', inherited: inheritedValues?.soundDesigner },
-    { name: 'soundEngineer' as const, label: 'Sound Engineer', inherited: inheritedValues?.soundEngineer },
+    { name: 'sound_designer' as const, label: 'Sound Designer', inherited: inheritedValues?.sound_designer },
+    { name: 'sound_engineer' as const, label: 'Sound Engineer', inherited: inheritedValues?.sound_engineer },
     { name: 'scriptwriter' as const, label: 'Scriptwriter', inherited: inheritedValues?.scriptwriter },
   ];
 

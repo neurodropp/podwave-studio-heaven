@@ -94,7 +94,7 @@ export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 export type AnalyticsValues = z.infer<typeof analyticsSchema>;
 export type ContactLink = z.infer<typeof contactLinkSchema>;
 export type Publisher = z.infer<typeof publisherSchema>;
-export type Episode = z.infer<typeof episodeSchema>;
+export type Episode = z.infer<typeof episodeSchema> & { publish_date: string };
 export type Podcast = z.infer<typeof podcastSchema>;
 export type Analytics = z.infer<typeof analyticsSchema>;
 

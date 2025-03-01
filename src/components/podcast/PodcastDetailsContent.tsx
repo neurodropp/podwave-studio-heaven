@@ -1,3 +1,4 @@
+
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
@@ -50,8 +51,8 @@ export const PodcastDetailsContent = ({
     producer: episode.producer,
     guest: episode.guest,
     scriptwriter: episode.scriptwriter,
-    soundDesigner: episode.sound_designer,
-    soundEngineer: episode.sound_engineer,
+    sound_designer: episode.sound_designer,
+    sound_engineer: episode.sound_engineer,
     season: episode.season_number,
     imageUrl: episode.image_url,
     author: episode.author,

@@ -1,3 +1,4 @@
+
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
@@ -38,7 +39,7 @@ export const EpisodesSection = () => {
         episodeNumber: episode.episode_number,
         duration: episode.duration,
         listens: episode.view_count || 0,
-        downloads: episode.downloads || 0,
+        downloads: 0, // Setting a default since it might not exist in database yet
         listeningTime: episode.duration,
         publishDate: episode.publish_date,
         publish_date: episode.publish_date,
