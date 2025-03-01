@@ -51,17 +51,20 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
+  // Ensure podcast.episodes exists before trying to map it
+  const episodes = podcast.episodes || [];
+
   // Transform episodes to the format needed by EpisodeList
-  const transformedEpisodes: EpisodeWithClick[] = podcast.episodes?.map((episode: any) => ({
+  const transformedEpisodes: EpisodeWithClick[] = episodes.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
-    episodeNumber: episode.episodeNumber || episode.episode_number,
-    duration: episode.duration,
+    episodeNumber: episode.episodeNumber || episode.episode_number || 0,
+    duration: episode.duration || 0,
     listens: episode.listens || episode.view_count || 0,
     downloads: episode.downloads || 0,
     listeningTime: episode.listeningTime || episode.duration || 0,
-    publishDate: episode.publishDate || episode.publish_date,
-    publish_date: episode.publishDate || episode.publish_date,
+    publishDate: episode.publishDate || episode.publish_date || new Date().toISOString(),
+    publish_date: episode.publishDate || episode.publish_date || new Date().toISOString(),
     podcastId: episode.podcastId || episode.podcast_id || id,
     type: episode.type || 'full',
     explicit: episode.explicit ? 'true' : 'false',
@@ -69,7 +72,7 @@ export const PodcastDetailsContent = ({
     audioFile: null, // Required by Episode type
     season: episode.season_number || episode.season || 1,
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
-  })) || [];
+  }));
 
   // Filter episodes that have been published
   const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);

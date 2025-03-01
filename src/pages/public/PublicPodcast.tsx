@@ -29,7 +29,7 @@ const PublicPodcast = () => {
         .from('podcasts')
         .select(`
           *,
-          episodes (*)
+          episodes(*)
         `)
         .eq('id', id)
         .single();
@@ -55,9 +55,12 @@ const PublicPodcast = () => {
     );
   }
 
+  // Ensure podcast.episodes exists before filtering
+  const episodes = podcast.episodes || [];
+  
   // Filter episodes to only show those with publish dates in the past
   // Add type assertion to ensure the episodes have the expected shape
-  const publishedEpisodes = filterPublishedEpisodes<CompleteEpisode>(podcast.episodes);
+  const publishedEpisodes = filterPublishedEpisodes<CompleteEpisode>(episodes);
 
   return (
     <PublicLayout>

@@ -17,13 +17,13 @@ export const usePodcastData = (id: string | undefined) => {
         throw new Error('Not authenticated');
       }
 
-      // Get the podcast data
+      // Get the podcast data with all episode fields
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
           *,
           publisher:publishers(id, name),
-          episodes(id)
+          episodes(*)
         `)
         .eq('id', id)
         .single();
