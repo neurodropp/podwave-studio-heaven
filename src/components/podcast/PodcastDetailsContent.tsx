@@ -76,6 +76,9 @@ export const PodcastDetailsContent = ({
   // Filter episodes that have been published
   const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
 
+  // Ensure platforms is an array before passing it to PodcastPlatforms
+  const platforms = Array.isArray(podcast.platforms) ? podcast.platforms : [];
+
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
       <div className="mb-12">
@@ -118,7 +121,7 @@ export const PodcastDetailsContent = ({
       </div>
 
       <PodcastAnalytics podcast={podcast} />
-      <PodcastPlatforms platforms={podcast.platforms || []} />
+      <PodcastPlatforms platforms={platforms} />
 
       <div className="mt-8">
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
