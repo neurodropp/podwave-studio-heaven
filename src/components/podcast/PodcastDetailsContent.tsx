@@ -32,12 +32,37 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  // Define a more complete type with required fields for the transformed episodes
-  interface TransformedEpisode extends Episode {
+  // Define a complete type with all required fields for episodes
+  interface TransformedEpisode {
     id: string;
     title: string;
-    description: string;
+    episodeNumber: number;
+    duration: number;
+    listens: number;
+    downloads: number;
+    listeningTime: number;
     publishDate: string;
+    publish_date: string;
+    podcastId: string;
+    type: string;
+    description: string;
+    explicit: string;
+    host?: string;
+    editor?: string;
+    producer?: string;
+    guest?: string;
+    scriptwriter?: string;
+    sound_designer?: string;
+    sound_engineer?: string;
+    season?: number;
+    imageUrl?: string;
+    author?: string;
+    publisherName?: string;
+    keywords: string;
+    audioFile: null;
+    fileSize: number;
+    created_at?: string;
+    updated_at?: string;
     onClick: () => void;
   }
 
@@ -74,7 +99,8 @@ export const PodcastDetailsContent = ({
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes);
+  // Use type assertion to match the expected type in EpisodeList component
+  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes) as unknown as Episode[];
 
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">

@@ -65,18 +65,18 @@ const Home = () => {
       if (error) throw error;
 
       return data.map(episode => {
-        // Ensure podcastData is always an object with default values
+        // Create a safe object to avoid null/undefined issues
         const podcastData = episode.podcasts || {};
         
         return {
           id: episode.id,
           title: episode.title,
           description: episode.description,
-          // Use optional chaining and nullish coalescing to safely access properties
+          // Use nullish coalescing to safely access properties
           coverImage: episode.image_url || 
-                     (podcastData && podcastData.cover_image_url) || 
+                     podcastData.cover_image_url || 
                      '/placeholder.svg',
-          podcastTitle: (podcastData && podcastData.title) || '',
+          podcastTitle: podcastData.title || '',
           views: episode.view_count || 0
         };
       });
