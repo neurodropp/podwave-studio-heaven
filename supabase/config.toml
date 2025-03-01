@@ -33,17 +33,14 @@ site_url = "http://127.0.0.1:5173"
 [analytics]
 enabled = true
 
-[[functions]]
+[functions.delete-user]
 verify_jwt = false
-name = "delete-user"
 path = "supabase/functions/delete-user"
 
-[[functions]]
+[functions.rss-feed]
 verify_jwt = false
-name = "rss-feed"
 path = "supabase/functions/rss-feed"
 
-[[functions]]
+[functions.track-analytics]
 verify_jwt = false
-name = "track-analytics"
 path = "supabase/functions/track-analytics"
