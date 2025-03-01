@@ -32,8 +32,8 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  // Transform episodes to the format needed by EpisodeList
-  const transformedEpisodes = podcast.episodes?.map((episode: any) => ({
+  // Transform episodes to the format needed by EpisodeList and ensure they match the Episode type
+  const transformedEpisodes: Episode[] = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
     episodeNumber: episode.episodeNumber || episode.episode_number,
@@ -42,8 +42,13 @@ export const PodcastDetailsContent = ({
     downloads: episode.downloads || 0,
     listeningTime: episode.listeningTime || episode.duration || 0,
     publishDate: episode.publishDate || episode.publish_date,
+    publish_date: episode.publishDate || episode.publish_date,
     podcastId: episode.podcastId || episode.podcast_id || id,
-    publish_date: episode.publishDate || episode.publish_date, // Add this property for filtering
+    type: episode.type || 'full',
+    explicit: episode.explicit ? 'true' : 'false',
+    description: episode.description || '',
+    audioFile: null, // Required by Episode type but not needed for filtering
+    season: episode.season_number || episode.season || 1,
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
