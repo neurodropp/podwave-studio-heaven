@@ -31,7 +31,9 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
-  const transformedEpisodes: Episode[] = podcast.episodes?.map((episode: any) => ({
+  type TransformedEpisode = Episode & { id: string };
+
+  const transformedEpisodes: TransformedEpisode[] = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
     episodeNumber: episode.episode_number,
@@ -64,7 +66,7 @@ export const PodcastDetailsContent = ({
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
-  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes) as Episode[];
+  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes) as TransformedEpisode[];
 
   return (
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">

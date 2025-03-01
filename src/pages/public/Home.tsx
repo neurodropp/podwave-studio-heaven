@@ -63,14 +63,18 @@ const Home = () => {
 
       if (error) throw error;
 
-      return data.map(episode => ({
-        id: episode.id,
-        title: episode.title,
-        description: episode.description,
-        coverImage: episode.image_url || (episode.podcasts ? episode.podcasts.cover_image_url : '') || '/placeholder.svg',
-        podcastTitle: episode.podcasts ? episode.podcasts.title : '',
-        views: episode.view_count || 0
-      }));
+      return data.map(episode => {
+        const podcastData = episode.podcasts || {};
+        
+        return {
+          id: episode.id,
+          title: episode.title,
+          description: episode.description,
+          coverImage: episode.image_url || podcastData.cover_image_url || '/placeholder.svg',
+          podcastTitle: podcastData.title || '',
+          views: episode.view_count || 0
+        };
+      });
     }
   });
 
