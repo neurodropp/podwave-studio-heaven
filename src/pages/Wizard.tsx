@@ -31,16 +31,13 @@ import { useMutation } from "@tanstack/react-query";
 import { episodeSchema } from "@/types/podcast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-// Define the steps
 type Step = "publisher" | "podcast" | "episode" | "complete";
 
-// Schema for the publisher selection
 const publisherSelectionSchema = z.object({
   selection: z.enum(["new", "existing"]),
   publisherId: z.string().optional()
 });
 
-// Schema for the podcast selection
 const podcastSelectionSchema = z.object({
   selection: z.enum(["new", "existing"]),
   podcastId: z.string().optional()
@@ -58,7 +55,6 @@ const Wizard = () => {
   const [selectedPodcastId, setSelectedPodcastId] = useState<string | null>(null);
   const [newEpisodeId, setNewEpisodeId] = useState<string | null>(null);
 
-  // Publisher selection form
   const publisherSelectionForm = useForm<PublisherSelectionFormValues>({
     resolver: zodResolver(publisherSelectionSchema),
     defaultValues: {
@@ -66,7 +62,6 @@ const Wizard = () => {
     }
   });
 
-  // Podcast selection form
   const podcastSelectionForm = useForm<PodcastSelectionFormValues>({
     resolver: zodResolver(podcastSelectionSchema),
     defaultValues: {
@@ -74,13 +69,10 @@ const Wizard = () => {
     }
   });
 
-  // Publisher form
   const publisherForm = usePublisherForm();
 
-  // Podcast form
   const { form: podcastForm, onSubmit: submitPodcast, isSubmitting: isSubmittingPodcast } = usePodcastForm();
 
-  // Episode form
   const episodeForm = useForm<EpisodeFormValues>({
     resolver: zodResolver(episodeSchema),
     defaultValues: {
@@ -90,7 +82,6 @@ const Wizard = () => {
     }
   });
 
-  // Fetch publishers
   const { data: publishers = [], isLoading: isLoadingPublishers } = useQuery({
     queryKey: ['publishers'],
     queryFn: async () => {
@@ -107,7 +98,6 @@ const Wizard = () => {
     }
   });
 
-  // Fetch podcasts for selected publisher
   const { data: podcasts = [], isLoading: isLoadingPodcasts } = useQuery({
     queryKey: ['podcasts', selectedPublisherId],
     queryFn: async () => {
@@ -124,7 +114,6 @@ const Wizard = () => {
     enabled: !!selectedPublisherId
   });
 
-  // Create publisher mutation
   const createPublisherMutation = useMutation({
     mutationFn: async (values: any) => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -165,7 +154,6 @@ const Wizard = () => {
     },
   });
 
-  // Create episode mutation
   const createEpisodeMutation = useMutation({
     mutationFn: async (values: EpisodeFormValues) => {
       if (!values.audioFile) {
@@ -232,13 +220,11 @@ const Wizard = () => {
     },
   });
 
-  // Handlers
   const handlePublisherSelectionSubmit = (data: PublisherSelectionFormValues) => {
     if (data.selection === "existing" && data.publisherId) {
       setSelectedPublisherId(data.publisherId);
       setCurrentStep("podcast");
     } else if (data.selection === "new") {
-      // Keep current step, but show the publisher creation form
       publisherSelectionForm.setValue("selection", "new");
     }
   };
@@ -252,23 +238,18 @@ const Wizard = () => {
       setSelectedPodcastId(data.podcastId);
       setCurrentStep("episode");
     } else if (data.selection === "new") {
-      // Keep current step, but show the podcast creation form
       podcastSelectionForm.setValue("selection", "new");
     }
   };
 
   const handlePodcastSubmit = (values: any) => {
-    // Set the publisher ID in the podcast form
     values.publisherId = selectedPublisherId;
     submitPodcast(values);
-    // The podcastForm onSubmit handler will handle the redirect to the podcast page
-    // We'll update our state for the wizard though
     setSelectedPodcastId(values.id);
     setCurrentStep("episode");
   };
 
   const handleEpisodeSubmit = (values: EpisodeFormValues) => {
-    // Set the podcast ID in the episode form
     values.podcastId = selectedPodcastId || undefined;
     createEpisodeMutation.mutate(values);
   };
@@ -293,11 +274,17 @@ const Wizard = () => {
     publisherForm.setValue("contactLinks", updatedLinks);
   };
 
-  // Watch for selection values
+  const handleGoBack = () => {
+    if (currentStep === "podcast") {
+      setCurrentStep("publisher");
+    } else if (currentStep === "episode") {
+      setCurrentStep("podcast");
+    }
+  };
+
   const publisherSelection = publisherSelectionForm.watch("selection");
   const podcastSelection = podcastSelectionForm.watch("selection");
 
-  // Update podcastId in episode form when selected podcast changes
   if (selectedPodcastId && episodeForm.getValues("podcastId") !== selectedPodcastId) {
     episodeForm.setValue("podcastId", selectedPodcastId);
   }
@@ -321,7 +308,6 @@ const Wizard = () => {
           </p>
         </div>
 
-        {/* Progress steps */}
         <div className="mb-10">
           <div className="flex justify-between items-center">
             <div className="flex flex-col items-center">
@@ -363,9 +349,7 @@ const Wizard = () => {
           </div>
         </div>
 
-        {/* Step content */}
         <div className="space-y-6">
-          {/* STEP 1: Publisher Selection */}
           {currentStep === "publisher" && (
             <div className="p-6 bg-white rounded-lg shadow space-y-6">
               <h2 className="text-xl font-semibold">Select Publisher</h2>
@@ -460,7 +444,6 @@ const Wizard = () => {
             </div>
           )}
 
-          {/* STEP 2: Podcast Selection */}
           {currentStep === "podcast" && (
             <div className="p-6 bg-white rounded-lg shadow space-y-6">
               <h2 className="text-xl font-semibold">Select Podcast</h2>
@@ -540,7 +523,15 @@ const Wizard = () => {
                             <PodcastCoverArt form={podcastForm} />
                           </PodcastFormSection>
 
-                          <div className="flex justify-end">
+                          <div className="flex justify-end space-x-4">
+                            <Button 
+                              type="button"
+                              variant="outline"
+                              onClick={handleGoBack}
+                            >
+                              <ArrowLeft className="h-4 w-4 mr-2" />
+                              Back
+                            </Button>
                             <Button 
                               type="submit"
                               disabled={isSubmittingPodcast}
@@ -554,7 +545,15 @@ const Wizard = () => {
                   )}
 
                   {podcastSelection === "existing" && (
-                    <div className="flex justify-end">
+                    <div className="flex justify-end space-x-4">
+                      <Button 
+                        type="button"
+                        variant="outline"
+                        onClick={handleGoBack}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        Back
+                      </Button>
                       <Button 
                         type="submit"
                         disabled={!podcastSelectionForm.getValues("podcastId")}
@@ -568,7 +567,6 @@ const Wizard = () => {
             </div>
           )}
 
-          {/* STEP 3: Episode Creation */}
           {currentStep === "episode" && (
             <div className="p-6 bg-white rounded-lg shadow space-y-6">
               <h2 className="text-xl font-semibold">Create Episode</h2>
@@ -595,7 +593,15 @@ const Wizard = () => {
                     <EpisodeMetadata form={episodeForm} />
                   </div>
 
-                  <div className="flex justify-end">
+                  <div className="flex justify-end space-x-4">
+                    <Button 
+                      type="button"
+                      variant="outline"
+                      onClick={handleGoBack}
+                    >
+                      <ArrowLeft className="h-4 w-4 mr-2" />
+                      Back
+                    </Button>
                     <Button 
                       type="submit"
                       disabled={createEpisodeMutation.isPending}
@@ -608,7 +614,6 @@ const Wizard = () => {
             </div>
           )}
 
-          {/* STEP 4: Complete */}
           {currentStep === "complete" && (
             <div className="p-6 bg-white rounded-lg shadow space-y-6 text-center">
               <div className="flex flex-col items-center justify-center py-6">
