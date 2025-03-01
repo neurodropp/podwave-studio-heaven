@@ -69,7 +69,7 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
         id: podcast.id,
         title: podcast.title,
         publisher_id: podcast.publisher_id,
-        publisher_name: podcast.publishers?.name
+        publisher_name: podcast.publishers?.name as string | undefined
       })) || [];
     }
   });
