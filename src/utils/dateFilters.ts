@@ -1,3 +1,4 @@
+
 import { addDays, subDays, subMonths, startOfDay, isWithinInterval } from "date-fns";
 import { DateRange } from "react-day-picker";
 
@@ -46,7 +47,7 @@ export function getFilteredDataByDateRange<T extends { date: string }>(
   data: T[],
   timeRange: TimeRange,
   dateRange?: { from?: Date; to?: Date },
-  dateField: keyof T = 'date'
+  dateField: keyof T = 'date' as keyof T
 ): T[] {
   if (!data || data.length === 0) return [];
 

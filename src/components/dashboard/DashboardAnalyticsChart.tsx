@@ -1,8 +1,10 @@
+
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { formatListeningTime } from "@/lib/utils";
+import { DashboardAnalyticsDataPoint } from "@/hooks/useDashboardAnalytics";
 
 interface DashboardAnalyticsChartProps {
-  data: any[];
+  data: DashboardAnalyticsDataPoint[];
 }
 
 export const DashboardAnalyticsChart = ({ data }: DashboardAnalyticsChartProps) => {

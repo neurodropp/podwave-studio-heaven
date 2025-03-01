@@ -1,5 +1,14 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+
+// Define the type for analytics data points
+export interface DashboardAnalyticsDataPoint {
+  date: string;
+  views: number;
+  downloads: number;
+  listeningTime: number;
+}
 
 export const useDashboardAnalytics = () => {
   return useQuery({
@@ -34,7 +43,7 @@ export const useDashboardAnalytics = () => {
       if (error) throw error;
 
       // Group analytics by date
-      const groupedData = analytics.reduce((acc: any, curr) => {
+      const groupedData = analytics.reduce((acc: Record<string, DashboardAnalyticsDataPoint>, curr) => {
         const date = new Date(curr.created_at).toISOString().split('T')[0];
         if (!acc[date]) {
           acc[date] = {
@@ -49,7 +58,7 @@ export const useDashboardAnalytics = () => {
         return acc;
       }, {});
 
-      return Object.values(groupedData);
+      return Object.values(groupedData) as DashboardAnalyticsDataPoint[];
     }
   });
 };

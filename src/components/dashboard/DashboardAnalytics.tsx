@@ -1,12 +1,11 @@
+
 import { Card } from "@/components/ui/card";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { EpisodeAnalyticsDatePicker } from "../episode/EpisodeAnalyticsDatePicker";
 import { DashboardAnalyticsChart } from "./DashboardAnalyticsChart";
 import { getFilteredDataByDateRange, TimeRange } from "@/utils/dateFilters";
-import { useDashboardAnalytics } from "@/hooks/useDashboardAnalytics";
+import { useDashboardAnalytics, DashboardAnalyticsDataPoint } from "@/hooks/useDashboardAnalytics";
 
 export const DashboardAnalytics = () => {
   const [timeRange, setTimeRange] = useState<TimeRange>('all');
@@ -18,7 +17,8 @@ export const DashboardAnalytics = () => {
     return <div>Loading analytics...</div>;
   }
 
-  const filteredData = getFilteredDataByDateRange(analytics, timeRange, dateRange);
+  // Now analytics is properly typed as DashboardAnalyticsDataPoint[]
+  const filteredData = getFilteredDataByDateRange<DashboardAnalyticsDataPoint>(analytics, timeRange, dateRange);
 
   return (
     <Card className="p-6 mb-8">
