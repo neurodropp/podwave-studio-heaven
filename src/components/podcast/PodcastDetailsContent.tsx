@@ -20,6 +20,12 @@ interface PodcastDetailsContentProps {
   onSort: (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => void;
 }
 
+// Create a modified Episode type that includes the onClick property
+interface EpisodeWithClick extends Omit<Episode, 'id'> {
+  id: string; // Make sure id is required
+  onClick: () => void;
+}
+
 export const PodcastDetailsContent = ({
   podcast,
   id,
@@ -31,11 +37,6 @@ export const PodcastDetailsContent = ({
   onSort
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
-
-  // Create an interface extending Episode to include onClick function
-  interface EpisodeWithClick extends Episode {
-    onClick: () => void;
-  }
 
   // Transform episodes to the format needed by EpisodeList
   const transformedEpisodes: EpisodeWithClick[] = podcast.episodes?.map((episode: any) => ({
@@ -97,7 +98,7 @@ export const PodcastDetailsContent = ({
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
         {publishedEpisodes.length > 0 ? (
           <EpisodeList
-            episodes={publishedEpisodes}
+            episodes={publishedEpisodes as unknown as Episode[]}
             podcastId={id}
             sortField={sortField}
             sortDirection={sortDirection}
