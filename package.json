@@ -50,7 +50,6 @@
     "cmdk": "^1.0.0",
     "date-fns": "^3.6.0",
     "embla-carousel-react": "^8.3.0",
-    "highlight.js": "^11.9.0",
     "input-otp": "^1.2.4",
     "lucide-react": "^0.451.0",
     "music-metadata-browser": "^2.5.10",

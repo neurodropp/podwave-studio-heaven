@@ -7,28 +7,9 @@ import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
 import { EpisodeList } from "@/components/podcast/EpisodeList";
 import { useNavigate } from "react-router-dom";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
+import { Episode } from "@/types/podcast";
 import { Button } from "@/components/ui/button";
 import { Rss } from "lucide-react";
-
-// Define the Episode interface here to avoid conflicts with imported types
-interface Episode {
-  id: string;
-  title: string;
-  episodeNumber: number;
-  duration: number;
-  listens: number;
-  downloads: number;
-  listeningTime: number;
-  publishDate: string;
-  publish_date: string;
-  podcastId: string;
-  type: string;
-  explicit: string;
-  description: string;
-  audioFile: any;
-  season: number;
-  onClick?: () => void;
-}
 
 interface PodcastDetailsContentProps {
   podcast: any;
@@ -41,6 +22,7 @@ interface PodcastDetailsContentProps {
   onSort: (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => void;
 }
 
+// Create a modified Episode type that includes the onClick property
 interface EpisodeWithClick extends Episode {
   onClick: () => void;
 }
@@ -57,6 +39,7 @@ export const PodcastDetailsContent = ({
 }: PodcastDetailsContentProps) => {
   const navigate = useNavigate();
 
+  // Transform episodes to the format needed by EpisodeList
   const transformedEpisodes: EpisodeWithClick[] = podcast.episodes?.map((episode: any) => ({
     id: episode.id,
     title: episode.title,
@@ -71,11 +54,12 @@ export const PodcastDetailsContent = ({
     type: episode.type || 'full',
     explicit: episode.explicit ? 'true' : 'false',
     description: episode.description || '',
-    audioFile: null,
+    audioFile: null, // Required by Episode type
     season: episode.season_number || episode.season || 1,
     onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
   })) || [];
 
+  // Filter episodes that have been published
   const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
 
   return (
@@ -92,7 +76,7 @@ export const PodcastDetailsContent = ({
             variant="outline"
             size="sm"
             className="flex items-center gap-2"
-            onClick={() => window.open(`/podcast/${id}/feed.xml`, '_blank')}
+            onClick={() => window.open(`/podcast/${id}/rss`, '_blank')}
           >
             <Rss className="h-4 w-4" />
             View RSS Feed
@@ -126,7 +110,7 @@ export const PodcastDetailsContent = ({
         <h2 className="text-2xl font-semibold mb-4">Episodes</h2>
         {publishedEpisodes.length > 0 ? (
           <EpisodeList
-            episodes={publishedEpisodes as any}
+            episodes={publishedEpisodes as Episode[]}
             podcastId={id}
             sortField={sortField}
             sortDirection={sortDirection}
