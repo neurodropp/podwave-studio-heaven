@@ -34,7 +34,7 @@ export function MetadataDisplay({
               <span>• {extendedMetadata.audioBitrate} kbps</span>
             )}
             {extendedMetadata.sampleRate && (
-              <span>• {extendedMetadata.sampleRate / 1000}kHz</span>
+              <span>• {(extendedMetadata.sampleRate / 1000).toFixed(1)}kHz</span>
             )}
             {extendedMetadata.channelMode && (
               <span>• {extendedMetadata.channelMode}</span>

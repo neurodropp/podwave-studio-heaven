@@ -23,7 +23,7 @@ export function TechnicalInfoDisplay({ metadata }: TechnicalInfoDisplayProps) {
         <span>{metadata.audioBitrate ? metadata.audioBitrate + ' kbps' : 'Unknown'}</span>
         
         <span className="font-medium">Sample Rate:</span>
-        <span>{metadata.sampleRate ? (metadata.sampleRate / 1000) + ' kHz' : 'Unknown'}</span>
+        <span>{metadata.sampleRate ? (metadata.sampleRate / 1000).toFixed(1) + ' kHz' : 'Unknown'}</span>
         
         <span className="font-medium">Channels:</span>
         <span>{metadata.channelMode || 'Unknown'}</span>
