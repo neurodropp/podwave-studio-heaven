@@ -3,10 +3,11 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Upload, FileAudio, Loader2 } from "lucide-react";
+import { Upload, FileAudio, Loader2, Music, Info } from "lucide-react";
 import { extractAudioMetadata } from "@/components/metadata/AudioMetadataExtractor";
 import { MetadataDisplay } from "@/components/metadata/MetadataDisplay";
 import { ACCEPTED_FILE_TYPES } from "@/hooks/episode-upload/constants";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function MetadataViewer() {
   const [file, setFile] = useState<File | null>(null);
@@ -46,12 +47,54 @@ export default function MetadataViewer() {
     setError(null);
   };
 
+  const renderID3SpecificMetadata = () => {
+    if (!metadata.rawId3Metadata) return null;
+    
+    const id3Metadata = metadata.rawId3Metadata;
+    const id3Fields = Object.keys(id3Metadata).filter(key => 
+      typeof id3Metadata[key] !== 'object' && key !== 'allFrames'
+    );
+    
+    if (id3Fields.length === 0) return null;
+    
+    return (
+      <div className="space-y-2">
+        <h3 className="text-lg font-semibold flex items-center gap-2">
+          <Music className="h-5 w-5 text-blue-500" />
+          ID3 Metadata
+        </h3>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          {id3Fields.map(field => (
+            <React.Fragment key={field}>
+              <span className="font-medium capitalize">{field.replace(/([A-Z])/g, ' $1').trim()}:</span>
+              <span>{String(id3Metadata[field])}</span>
+            </React.Fragment>
+          ))}
+        </div>
+        
+        {id3Metadata.allFrames && Object.keys(id3Metadata.allFrames).length > 0 && (
+          <div className="mt-4">
+            <h4 className="text-md font-medium mb-2">All ID3v2 Frames</h4>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              {Object.keys(id3Metadata.allFrames).map(frameId => (
+                <React.Fragment key={frameId}>
+                  <span className="font-medium">{frameId}:</span>
+                  <span>{String(id3Metadata.allFrames[frameId])}</span>
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="container max-w-4xl py-10">
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-bold tracking-tight">Audio Metadata Viewer</h1>
         <p className="mt-2 text-muted-foreground">
-          Upload an audio file (MP3, WAV, M4A) to view its metadata
+          Upload an audio file (MP3, WAV, M4A) to view its ID3 and other metadata
         </p>
       </div>
 
@@ -118,7 +161,74 @@ export default function MetadataViewer() {
                     </div>
                   </div>
                   
-                  <MetadataDisplay audioFile={file} metadata={metadata} />
+                  <div className="bg-blue-50 p-4 rounded-md flex items-start">
+                    <Info className="h-5 w-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <div className="text-sm text-blue-700">
+                      <p className="font-medium mb-1">About ID3 Tags</p>
+                      <p>ID3 is a metadata container most commonly used in MP3 audio files. It allows information such as the title, artist, album, track number, and other information about the file to be stored in the file itself.</p>
+                    </div>
+                  </div>
+                  
+                  <Tabs defaultValue="basic" className="w-full">
+                    <TabsList className="grid grid-cols-4 mb-4">
+                      <TabsTrigger value="basic">Basic Info</TabsTrigger>
+                      <TabsTrigger value="id3">ID3 Tags</TabsTrigger>
+                      <TabsTrigger value="technical">Technical</TabsTrigger>
+                      <TabsTrigger value="raw">Raw Data</TabsTrigger>
+                    </TabsList>
+                    
+                    <TabsContent value="basic" className="space-y-4">
+                      <MetadataDisplay audioFile={file} metadata={metadata} />
+                    </TabsContent>
+                    
+                    <TabsContent value="id3" className="space-y-4">
+                      {renderID3SpecificMetadata() || (
+                        <div className="text-center py-8 text-gray-500">
+                          <Music className="h-12 w-12 mx-auto text-gray-300 mb-2" />
+                          <p>No ID3 metadata found in this file</p>
+                        </div>
+                      )}
+                    </TabsContent>
+                    
+                    <TabsContent value="technical" className="space-y-4">
+                      <div className="space-y-2">
+                        <h3 className="text-lg font-semibold">Technical Details</h3>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                          <span className="font-medium">Format:</span>
+                          <span>{metadata.fileType || 'Unknown'}</span>
+                          
+                          <span className="font-medium">File Size:</span>
+                          <span>{metadata.fileSize ? (metadata.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : 'Unknown'}</span>
+                          
+                          <span className="font-medium">Duration:</span>
+                          <span>{metadata.duration ? Math.floor(metadata.duration / 60) + ':' + String(metadata.duration % 60).padStart(2, '0') : 'Unknown'}</span>
+                          
+                          <span className="font-medium">Bit Rate:</span>
+                          <span>{metadata.audioBitrate ? metadata.audioBitrate + ' kbps' : 'Unknown'}</span>
+                          
+                          <span className="font-medium">Sample Rate:</span>
+                          <span>{metadata.sampleRate ? (metadata.sampleRate / 1000) + ' kHz' : 'Unknown'}</span>
+                          
+                          <span className="font-medium">Channels:</span>
+                          <span>{metadata.channelMode || 'Unknown'}</span>
+                          
+                          <span className="font-medium">Encoder:</span>
+                          <span>{metadata.encoderSettings || 'Unknown'}</span>
+                        </div>
+                      </div>
+                    </TabsContent>
+                    
+                    <TabsContent value="raw" className="space-y-4">
+                      <div className="space-y-4">
+                        <div>
+                          <h3 className="text-lg font-semibold mb-2">Raw Metadata</h3>
+                          <pre className="bg-gray-50 p-4 rounded-md overflow-auto text-xs max-h-[400px]">
+                            {JSON.stringify(metadata, null, 2)}
+                          </pre>
+                        </div>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
                 </>
               )}
             </div>

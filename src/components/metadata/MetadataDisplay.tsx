@@ -1,13 +1,8 @@
 
-import { Separator } from "@/components/ui/separator";
-import { 
-  Accordion, 
-  AccordionContent, 
-  AccordionItem, 
-  AccordionTrigger
-} from "@/components/ui/accordion";
-import { formatDuration } from "@/utils/dateFilters";
-import { formatFileSize } from "@/lib/utils";
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Album, Clock, FileAudio, Headphones, Info, Music, User } from "lucide-react";
 
 interface MetadataDisplayProps {
   audioFile: File;
@@ -15,141 +10,259 @@ interface MetadataDisplayProps {
 }
 
 export function MetadataDisplay({ audioFile, metadata }: MetadataDisplayProps) {
-  // Group metadata into categories
-  const basicMetadata = {
-    title: metadata.title,
-    artist: metadata.artist,
-    album: metadata.album,
-    year: metadata.year,
-    genre: metadata.genre,
-    trackNumber: metadata.trackNumber,
-    totalTracks: metadata.totalTracks,
-    composer: metadata.composer,
-    publisher: metadata.publisher,
+  // Format duration to mm:ss
+  const formatDuration = (seconds?: number) => {
+    if (!seconds) return 'Unknown';
+    const mins = Math.floor(seconds / 60);
+    const secs = String(Math.floor(seconds % 60)).padStart(2, '0');
+    return `${mins}:${secs}`;
   };
 
-  const technicalMetadata = {
-    duration: metadata.duration ? formatDuration(metadata.duration) : undefined,
-    fileSize: formatFileSize(audioFile.size),
-    fileType: audioFile.type,
-    audioBitrate: metadata.audioBitrate ? `${metadata.audioBitrate} kbps` : undefined,
-    sampleRate: metadata.sampleRate ? `${metadata.sampleRate / 1000} kHz` : undefined,
-    channelMode: metadata.channelMode,
-    encodedBy: metadata.encodedBy,
-    encoderSettings: metadata.encoderSettings,
+  // Format file size to MB
+  const formatFileSize = (bytes?: number) => {
+    if (!bytes) return 'Unknown';
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
-
-  const dateMetadata = {
-    publishDate: metadata.publishDate ? new Date(metadata.publishDate).toLocaleString() : undefined,
-    createDate: metadata.createDate ? new Date(metadata.createDate).toLocaleString() : undefined,
-    modifyDate: metadata.modifyDate ? new Date(metadata.modifyDate).toLocaleString() : undefined,
-  };
-
-  const otherMetadata = {
-    comment: metadata.comment,
-    bpm: metadata.bpm,
-    rights: metadata.rights,
-  };
-
-  // Format data for display
-  const formatMetadataCategory = (category: Record<string, any>) => {
-    return Object.entries(category)
-      .filter(([_, value]) => value !== undefined && value !== null && value !== '')
-      .map(([key, value]) => ({
-        key: key
-          .replace(/([A-Z])/g, ' $1')
-          .replace(/^./, str => str.toUpperCase()),
-        value: value
-      }));
-  };
-
-  const formattedBasicMetadata = formatMetadataCategory(basicMetadata);
-  const formattedTechnicalMetadata = formatMetadataCategory(technicalMetadata);
-  const formattedDateMetadata = formatMetadataCategory(dateMetadata);
-  const formattedOtherMetadata = formatMetadataCategory(otherMetadata);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h3 className="text-lg font-semibold mb-3">Metadata Overview</h3>
-        <Accordion type="multiple" defaultValue={["basic", "technical", "dates", "other"]}>
-          {formattedBasicMetadata.length > 0 && (
-            <AccordionItem value="basic">
-              <AccordionTrigger>Basic Information</AccordionTrigger>
-              <AccordionContent>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-                  {formattedBasicMetadata.map(({ key, value }) => (
-                    <div key={key} className="grid grid-cols-2">
-                      <dt className="font-medium text-gray-600">{key}:</dt>
-                      <dd className="text-gray-900">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </AccordionContent>
-            </AccordionItem>
-          )}
-
-          {formattedTechnicalMetadata.length > 0 && (
-            <AccordionItem value="technical">
-              <AccordionTrigger>Technical Details</AccordionTrigger>
-              <AccordionContent>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-                  {formattedTechnicalMetadata.map(({ key, value }) => (
-                    <div key={key} className="grid grid-cols-2">
-                      <dt className="font-medium text-gray-600">{key}:</dt>
-                      <dd className="text-gray-900">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </AccordionContent>
-            </AccordionItem>
-          )}
-
-          {formattedDateMetadata.length > 0 && (
-            <AccordionItem value="dates">
-              <AccordionTrigger>Date Information</AccordionTrigger>
-              <AccordionContent>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-                  {formattedDateMetadata.map(({ key, value }) => (
-                    <div key={key} className="grid grid-cols-2">
-                      <dt className="font-medium text-gray-600">{key}:</dt>
-                      <dd className="text-gray-900">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </AccordionContent>
-            </AccordionItem>
-          )}
-
-          {formattedOtherMetadata.length > 0 && (
-            <AccordionItem value="other">
-              <AccordionTrigger>Additional Metadata</AccordionTrigger>
-              <AccordionContent>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-                  {formattedOtherMetadata.map(({ key, value }) => (
-                    <div key={key} className="grid grid-cols-2">
-                      <dt className="font-medium text-gray-600">{key}:</dt>
-                      <dd className="text-gray-900">{value instanceof Object ? JSON.stringify(value) : value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </AccordionContent>
-            </AccordionItem>
-          )}
-        </Accordion>
-      </div>
-
-      {/* Display raw metadata if available */}
-      <Accordion type="single" collapsible>
-        <AccordionItem value="raw">
-          <AccordionTrigger>Raw Metadata</AccordionTrigger>
-          <AccordionContent>
-            <div className="bg-gray-100 p-4 rounded-md overflow-auto max-h-96">
-              <pre className="text-xs">{JSON.stringify(metadata, null, 2)}</pre>
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Music className="h-5 w-5 text-blue-500" />
+            Basic Information
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Title</div>
+              <div className="font-medium">{metadata.title || 'Unknown'}</div>
             </div>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Artist</div>
+              <div className="font-medium">{metadata.artist || 'Unknown'}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Album</div>
+              <div className="font-medium">{metadata.album || 'Unknown'}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Year</div>
+              <div className="font-medium">{metadata.year || 'Unknown'}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Genre</div>
+              <div className="font-medium">{metadata.genre || 'Unknown'}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Track</div>
+              <div className="font-medium">
+                {metadata.trackNumber ? 
+                  (metadata.totalTracks ? `${metadata.trackNumber}/${metadata.totalTracks}` : metadata.trackNumber) 
+                  : 'Unknown'}
+              </div>
+            </div>
+            
+            {metadata.composer && (
+              <div className="space-y-1">
+                <div className="text-sm text-gray-500">Composer</div>
+                <div className="font-medium">{metadata.composer}</div>
+              </div>
+            )}
+            
+            {metadata.publisher && (
+              <div className="space-y-1">
+                <div className="text-sm text-gray-500">Publisher</div>
+                <div className="font-medium">{metadata.publisher}</div>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <FileAudio className="h-5 w-5 text-blue-500" />
+            File Information
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">File Name</div>
+              <div className="font-medium">{metadata.fileName}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">File Size</div>
+              <div className="font-medium">{formatFileSize(metadata.fileSize)}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Duration</div>
+              <div className="font-medium">{formatDuration(metadata.duration)}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Format</div>
+              <div className="font-medium">{metadata.fileType?.split('/')[1]?.toUpperCase() || 'Unknown'}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Bit Rate</div>
+              <div className="font-medium">{metadata.audioBitrate ? `${metadata.audioBitrate} kbps` : 'Unknown'}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Sample Rate</div>
+              <div className="font-medium">{metadata.sampleRate ? `${metadata.sampleRate / 1000} kHz` : 'Unknown'}</div>
+            </div>
+            
+            <div className="space-y-1">
+              <div className="text-sm text-gray-500">Channel Mode</div>
+              <div className="font-medium">{metadata.channelMode || 'Unknown'}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Additional ID3 Tags */}
+      {metadata.subtitle || metadata.contentGroupDescription || metadata.language || 
+       metadata.initialKey || metadata.mediaType || metadata.lyrics ? (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Info className="h-5 w-5 text-blue-500" />
+              Additional ID3 Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              {metadata.subtitle && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Subtitle</div>
+                  <div className="font-medium">{metadata.subtitle}</div>
+                </div>
+              )}
+              
+              {metadata.contentGroupDescription && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Content Group</div>
+                  <div className="font-medium">{metadata.contentGroupDescription}</div>
+                </div>
+              )}
+              
+              {metadata.language && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Language</div>
+                  <div className="font-medium">{metadata.language}</div>
+                </div>
+              )}
+              
+              {metadata.initialKey && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Initial Key</div>
+                  <div className="font-medium">{metadata.initialKey}</div>
+                </div>
+              )}
+              
+              {metadata.mediaType && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Media Type</div>
+                  <div className="font-medium">{metadata.mediaType}</div>
+                </div>
+              )}
+              
+              {metadata.bpm && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">BPM</div>
+                  <div className="font-medium">{metadata.bpm}</div>
+                </div>
+              )}
+            </div>
+            
+            {metadata.lyrics && (
+              <div className="mt-4 space-y-1">
+                <div className="text-sm text-gray-500">Lyrics</div>
+                <div className="whitespace-pre-wrap bg-gray-50 p-3 rounded-md text-sm mt-1 max-h-40 overflow-y-auto">
+                  {metadata.lyrics}
+                </div>
+              </div>
+            )}
+            
+            {metadata.comment && (
+              <div className="mt-4 space-y-1">
+                <div className="text-sm text-gray-500">Comment</div>
+                <div className="whitespace-pre-wrap bg-gray-50 p-3 rounded-md text-sm mt-1">
+                  {metadata.comment}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* Original Media Information */}
+      {metadata.originalAlbum || metadata.originalArtist || metadata.originalTitle || metadata.originalFilename ? (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Album className="h-5 w-5 text-blue-500" />
+              Original Media Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              {metadata.originalTitle && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Original Title</div>
+                  <div className="font-medium">{metadata.originalTitle}</div>
+                </div>
+              )}
+              
+              {metadata.originalArtist && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Original Artist</div>
+                  <div className="font-medium">{metadata.originalArtist}</div>
+                </div>
+              )}
+              
+              {metadata.originalAlbum && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Original Album</div>
+                  <div className="font-medium">{metadata.originalAlbum}</div>
+                </div>
+              )}
+              
+              {metadata.originalFilename && (
+                <div className="space-y-1">
+                  <div className="text-sm text-gray-500">Original Filename</div>
+                  <div className="font-medium">{metadata.originalFilename}</div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* Rights Information */}
+      {metadata.rights && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg">Copyright Information</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-sm">{metadata.rights}</div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
