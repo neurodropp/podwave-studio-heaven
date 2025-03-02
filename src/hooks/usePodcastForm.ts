@@ -1,3 +1,4 @@
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { podcastSchema, type PodcastFormValues } from "@/types/podcast";
@@ -19,7 +20,8 @@ export const usePodcastForm = (podcastId?: string) => {
   const mutation = usePodcastMutation(podcastId);
 
   const onSubmit = async (values: PodcastFormValues) => {
-    mutation.mutate(values);
+    const result = await mutation.mutateAsync(values);
+    return result;
   };
 
   return {

@@ -2,7 +2,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePublisherForm } from "@/hooks/usePublisherForm";
@@ -32,6 +32,13 @@ const Wizard = () => {
   const publisherForm = usePublisherForm();
   const { form: podcastForm, onSubmit: submitPodcast, isSubmitting: isSubmittingPodcast } = usePodcastForm();
 
+  // Update podcast form whenever the publisher ID changes
+  useEffect(() => {
+    if (selectedPublisherId) {
+      podcastForm.setValue("publisherId", selectedPublisherId);
+    }
+  }, [selectedPublisherId, podcastForm]);
+
   const episodeForm = useForm<EpisodeFormValues>({
     resolver: zodResolver(episodeSchema),
     defaultValues: {
@@ -41,6 +48,13 @@ const Wizard = () => {
       publishDate: new Date().toISOString(),
     }
   });
+
+  // Update episode form whenever the podcast ID changes
+  useEffect(() => {
+    if (selectedPodcastId) {
+      episodeForm.setValue("podcastId", selectedPodcastId);
+    }
+  }, [selectedPodcastId, episodeForm]);
 
   const createPublisherMutation = useMutation({
     mutationFn: async (values: any) => {
@@ -162,11 +176,15 @@ const Wizard = () => {
     setCurrentStep("episode");
   };
 
-  const handleCreatePodcast = (values: any) => {
+  const handleCreatePodcast = async (values: any) => {
     values.publisherId = selectedPublisherId;
-    submitPodcast(values);
-    setSelectedPodcastId(values.id);
-    setCurrentStep("episode");
+    try {
+      const result = await submitPodcast(values);
+      setSelectedPodcastId(result.id);
+      setCurrentStep("episode");
+    } catch (error) {
+      console.error("Error creating podcast:", error);
+    }
   };
 
   const handleCreateEpisode = (values: EpisodeFormValues) => {
@@ -181,10 +199,6 @@ const Wizard = () => {
       setCurrentStep("podcast");
     }
   };
-
-  if (selectedPodcastId && episodeForm.getValues("podcastId") !== selectedPodcastId) {
-    episodeForm.setValue("podcastId", selectedPodcastId);
-  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">

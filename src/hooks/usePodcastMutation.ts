@@ -1,3 +1,4 @@
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
@@ -57,13 +58,20 @@ export const usePodcastMutation = (id?: string) => {
         return data;
       }
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ["podcast", id] });
       toast({
         title: "Success",
         description: id ? "Podcast updated successfully!" : "Podcast created successfully!",
       });
-      navigate(`/podcast/${data.id}`);
+      
+      // Only navigate if not in wizard flow (check if we're not passing the navigate param)
+      const isWizardFlow = variables.isWizardFlow === true;
+      if (!isWizardFlow) {
+        navigate(`/podcast/${data.id}`);
+      }
+      
+      return data;
     },
     onError: (error: Error) => {
       toast({
@@ -71,6 +79,7 @@ export const usePodcastMutation = (id?: string) => {
         description: error.message || `Failed to ${id ? 'update' : 'create'} podcast`,
         variant: "destructive",
       });
+      throw error;
     },
   });
 };
