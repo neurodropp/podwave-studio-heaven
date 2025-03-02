@@ -9,6 +9,7 @@ import {
   UseEpisodeUploadReturn,
   PodcastOption 
 } from "./episode-upload/types";
+import { supabase } from "@/integrations/supabase/client";
 
 // Re-export types and constants for backward compatibility
 export { ACCEPTED_FILE_TYPES };
@@ -42,10 +43,12 @@ export function useEpisodeUpload({
     setShowPodcastSelector(false);
     setHasExtractedMetadata(false);
     
-    // Create object URL for the audio element
-    const objectUrl = URL.createObjectURL(file);
-    
     try {
+      console.log("Processing file:", file.name, "Type:", file.type);
+      
+      // Create object URL for the audio element
+      const objectUrl = URL.createObjectURL(file);
+      
       // Process metadata from the audio file
       const { metadataFound, podcastFound, podcastToSelect, metadataInfo } = 
         await processAudioMetadata(file, form, podcasts);
@@ -59,6 +62,8 @@ export function useEpisodeUpload({
       if (metadataInfo.length > 0) {
         setMetadataMessage(`Metadata extracted: ${metadataInfo.join(' | ')}`);
         setHasExtractedMetadata(true);
+      } else {
+        setMetadataMessage("No metadata found in file. Please fill in the details manually.");
       }
       
       // Setup audio element for duration extraction
@@ -67,14 +72,19 @@ export function useEpisodeUpload({
       // Show success toast
       toast({
         title: "File Uploaded Successfully",
-        description: "Audio file processed and metadata extracted.",
+        description: metadataFound 
+          ? "Audio file processed and metadata extracted." 
+          : "Audio file processed. Please fill in the missing details.",
       });
       
       // Notify parent component about metadata extraction
       if (onMetadataExtracted) {
         onMetadataExtracted(metadataFound || podcastFound);
       }
+      
+      console.log("File processing complete. Form values:", form.getValues());
     } catch (error) {
+      console.error("Error processing audio file:", error);
       toast({
         title: "Error",
         description: "Failed to process audio file. Please try again with a different file.",

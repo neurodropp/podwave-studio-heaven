@@ -25,7 +25,7 @@ export async function processAudioMetadata(
   let podcastToSelect = false;
   let metadataInfo = [];
   
-  // Process title
+  // Process title (from title tag)
   if (metadata.title) {
     console.log("Setting title to:", metadata.title);
     form.setValue('title', metadata.title);
@@ -33,18 +33,26 @@ export async function processAudioMetadata(
     metadataInfo.push(`Title: ${metadata.title}`);
   }
   
-  // Try to find matching podcast in the database
+  // Try to find matching podcast in the database (from artist tag)
   if (metadata.artist) {
     console.log("Looking for podcast match for artist:", metadata.artist);
-    const matchingPodcast = podcasts.find(p => 
+    // First try exact match
+    let matchingPodcast = podcasts.find(p => 
       p.title.toLowerCase() === metadata.artist?.toLowerCase()
     );
+    
+    // If no exact match, try to find a partial match
+    if (!matchingPodcast) {
+      matchingPodcast = podcasts.find(p => 
+        metadata.artist && p.title.toLowerCase().includes(metadata.artist.toLowerCase())
+      );
+    }
     
     if (matchingPodcast) {
       console.log("Found matching podcast:", matchingPodcast.title);
       form.setValue('podcastId', matchingPodcast.id);
       podcastFound = true;
-      metadataInfo.push(`Podcast: ${metadata.artist}`);
+      metadataInfo.push(`Podcast: ${matchingPodcast.title}`);
     } else {
       // If podcast not found in database, mark for selection
       console.log("No matching podcast found, showing selector");
@@ -55,15 +63,31 @@ export async function processAudioMetadata(
   
   // Process season from album field
   if (metadata.album) {
-    metadataInfo.push(`Season: ${metadata.album}`);
     // Try to extract season number from album
-    const seasonMatch = metadata.album.match(/(\d{1,2})/);
-    if (seasonMatch) {
-      const seasonNumber = parseInt(seasonMatch[1], 10);
+    // Look for patterns like "Season 1", "S01", "Series 2", etc.
+    const seasonPatterns = [
+      /season\s*(\d{1,2})/i,  // Season 1, season1
+      /s\s*(\d{1,2})/i,       // S 1, S1
+      /series\s*(\d{1,2})/i,  // Series 1
+      /(\d{1,2})/             // Just the number as fallback
+    ];
+    
+    let seasonNumber = null;
+    for (const pattern of seasonPatterns) {
+      const match = metadata.album.match(pattern);
+      if (match) {
+        seasonNumber = parseInt(match[1], 10);
+        break;
+      }
+    }
+    
+    if (seasonNumber) {
       console.log("Setting season to:", seasonNumber);
       form.setValue('season', seasonNumber);
       metadataFound = true;
     }
+    
+    metadataInfo.push(`Season: ${metadata.album}`);
   }
   
   // Process episode number from track number
@@ -82,6 +106,8 @@ export async function processAudioMetadata(
     metadataFound = true;
     metadataInfo.push(`Date: ${metadata.publishDate.toLocaleDateString()}`);
   }
+  
+  console.log("Metadata processing complete. Found:", metadataFound, "Podcast found:", podcastFound);
   
   return { metadataFound, podcastFound, podcastToSelect, metadataInfo };
 }
@@ -108,12 +134,14 @@ export function setupAudioDurationHandler(
       resolve();
     });
 
-    audio.addEventListener('error', () => {
+    audio.addEventListener('error', (e) => {
+      console.error("Audio loading error:", e);
       URL.revokeObjectURL(objectUrl);
       reject(new Error("Failed to process audio file"));
     });
 
     // Set the audio source to get metadata
     audio.src = objectUrl;
+    audio.load(); // Force loading of the audio file
   });
 }

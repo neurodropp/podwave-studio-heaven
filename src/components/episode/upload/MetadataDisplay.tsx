@@ -41,9 +41,22 @@ export function MetadataDisplay({
       </div>
       
       {metadataMessage && (
-        <div className="mt-3 text-sm bg-blue-50 p-2 rounded flex items-start">
-          <Info className="h-4 w-4 text-blue-500 mr-1 mt-0.5 flex-shrink-0" />
-          <span className="text-blue-700">{metadataMessage}</span>
+        <div className="mt-3 text-sm bg-blue-50 p-3 rounded-md flex items-start">
+          <Info className="h-4 w-4 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
+          <div className="text-blue-700">
+            {metadataMessage.includes('|') ? (
+              <div>
+                <p className="font-medium mb-1">Metadata extracted:</p>
+                <ul className="list-disc list-inside pl-1 space-y-0.5">
+                  {metadataMessage.replace('Metadata extracted: ', '').split(' | ').map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <span>{metadataMessage}</span>
+            )}
+          </div>
         </div>
       )}
     </div>

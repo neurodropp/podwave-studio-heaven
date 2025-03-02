@@ -28,6 +28,11 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
       publishDate = new Date(common.year, 0, 1); // January 1st of the year
     }
     
+    // Fall back to recording date or creation date if publish date not found
+    if (!publishDate && common.recordingDate) {
+      publishDate = parseDate(common.recordingDate);
+    }
+    
     // Fall back to copyright date if date not found
     if (!publishDate && common.copyright) {
       // Extract year from copyright string (e.g., "© 2023")
@@ -58,6 +63,17 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
       // This might indicate "track X of Y", try to extract X
       trackNumber = 1; // Default to 1 if we can't parse it
     }
+    
+    // Log the extracted metadata for debugging
+    console.log('Extracted metadata:', {
+      title: common.title,
+      artist: common.artist || common.albumartist,
+      album: common.album,
+      trackNumber,
+      publishDate,
+      genre: common.genre ? common.genre[0] : undefined,
+      comment: common.comment ? common.comment[0] : undefined
+    });
     
     return {
       title: common.title,
