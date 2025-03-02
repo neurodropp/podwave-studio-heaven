@@ -28,9 +28,9 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
       publishDate = new Date(common.year, 0, 1); // January 1st of the year
     }
     
-    // Fall back to recording date or creation date if publish date not found
-    if (!publishDate && common.recordingDate) {
-      publishDate = parseDate(common.recordingDate);
+    // Fall back to creation date or release date if publish date not found
+    if (!publishDate && common.originaldate) {
+      publishDate = parseDate(common.originaldate);
     }
     
     // Fall back to copyright date if date not found
