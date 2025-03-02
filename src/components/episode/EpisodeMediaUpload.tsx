@@ -11,9 +11,10 @@ import { useEpisodeUpload, PodcastOption } from "@/hooks/useEpisodeUpload";
 
 interface EpisodeMediaUploadProps {
   form: UseFormReturn<EpisodeFormValues>;
+  onMetadataExtracted?: (hasMetadata: boolean) => void;
 }
 
-export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
+export function EpisodeMediaUpload({ form, onMetadataExtracted }: EpisodeMediaUploadProps) {
   // Fetch podcasts for dropdown selector
   const { data: podcasts = [] } = useQuery({
     queryKey: ['podcasts'],
@@ -51,14 +52,19 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
     showPodcastSelector,
     handleFileUpload,
     handleDeleteFile,
-    handlePodcastSelect
-  } = useEpisodeUpload({ form, podcasts });
+    handlePodcastSelect,
+    hasExtractedMetadata
+  } = useEpisodeUpload({ 
+    form, 
+    podcasts,
+    onMetadataExtracted
+  });
 
   const audioFile = form.watch('audioFile');
   const duration = form.watch('duration');
   const fileSize = form.watch('fileSize');
 
-  console.log("Form values:", form.getValues()); // Add logging to debug form values
+  console.log("Form values in MediaUpload:", form.getValues()); // Debug log
 
   return (
     <div className="space-y-6">

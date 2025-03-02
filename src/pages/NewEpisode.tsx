@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -10,12 +11,14 @@ import { useEpisodeForm } from "@/hooks/useEpisodeForm";
 import * as z from "zod";
 import { episodeSchema } from "@/types/podcast";
 import { toast } from "@/components/ui/use-toast";
+import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 
 const NewEpisode = () => {
   const navigate = useNavigate();
   const { form, onSubmit, isPending } = useEpisodeForm();
+  const [showFormSections, setShowFormSections] = useState(false);
 
   // Check authentication
   useQuery({
@@ -52,7 +55,11 @@ const NewEpisode = () => {
     enabled: !!form.watch('podcastId'),
   });
 
-  // Directly call onSubmit instead of going through an extra function
+  const handleMetadataExtracted = (hasMetadata: boolean) => {
+    console.log("Metadata extracted, showing form sections:", hasMetadata);
+    setShowFormSections(true);
+  };
+
   const handleFormSubmit = (values: EpisodeFormValues) => {
     console.log("Form submission started with values:", values);
     
@@ -95,40 +102,55 @@ const NewEpisode = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Create New Episode</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Fill in the details below to create your new episode
+            Upload your audio file and fill in the episode details
           </p>
         </div>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
-            <EpisodeFormSections 
-              form={form} 
-              podcastId={form.watch('podcastId')}
-              inheritedValues={{
-                host: podcastData?.host,
-                editor: podcastData?.editor,
-                producer: podcastData?.producer,
-                sound_designer: podcastData?.sound_designer,
-                sound_engineer: podcastData?.sound_engineer,
-                scriptwriter: podcastData?.scriptwriter,
-              }}
-            />
-
-            <div className="flex justify-end gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate("/dashboard")}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit"
-                disabled={isPending}
-              >
-                {isPending ? "Creating..." : "Create Episode"}
-              </Button>
+            <div className="bg-white p-6 rounded-lg shadow">
+              <h2 className="text-xl font-semibold mb-4">Step 1: Upload Audio File</h2>
+              <EpisodeMediaUpload 
+                form={form}
+                onMetadataExtracted={handleMetadataExtracted}
+              />
             </div>
+
+            {showFormSections && (
+              <div className="bg-white p-6 rounded-lg shadow">
+                <h2 className="text-xl font-semibold mb-4">Step 2: Episode Details</h2>
+                <EpisodeFormSections 
+                  form={form} 
+                  podcastId={form.watch('podcastId')}
+                  inheritedValues={{
+                    host: podcastData?.host,
+                    editor: podcastData?.editor,
+                    producer: podcastData?.producer,
+                    sound_designer: podcastData?.sound_designer,
+                    sound_engineer: podcastData?.sound_engineer,
+                    scriptwriter: podcastData?.scriptwriter,
+                  }}
+                />
+              </div>
+            )}
+
+            {showFormSections && (
+              <div className="flex justify-end gap-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate("/dashboard")}
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit"
+                  disabled={isPending}
+                >
+                  {isPending ? "Creating..." : "Create Episode"}
+                </Button>
+              </div>
+            )}
           </form>
         </Form>
       </div>

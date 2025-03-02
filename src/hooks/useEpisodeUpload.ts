@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { extractAudioMetadata } from "@/components/episode/upload/AudioMetadataExtractor";
 import { UseFormReturn } from "react-hook-form";
@@ -16,6 +16,7 @@ export const ACCEPTED_FILE_TYPES = [
 interface UseEpisodeUploadProps {
   form: UseFormReturn<EpisodeFormValues>;
   podcasts: PodcastOption[];
+  onMetadataExtracted?: (hasMetadata: boolean) => void;
 }
 
 export interface PodcastOption {
@@ -25,11 +26,12 @@ export interface PodcastOption {
   publisher_name?: string;
 }
 
-export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
+export function useEpisodeUpload({ form, podcasts, onMetadataExtracted }: UseEpisodeUploadProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [metadataMessage, setMetadataMessage] = useState<string | null>(null);
   const [showPodcastSelector, setShowPodcastSelector] = useState(false);
+  const [hasExtractedMetadata, setHasExtractedMetadata] = useState(false);
 
   const handleFileUpload = async (file: File) => {
     if (!file) return;
@@ -46,31 +48,42 @@ export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
     setIsLoading(true);
     setMetadataMessage(null);
     setShowPodcastSelector(false);
+    setHasExtractedMetadata(false);
 
     // Create audio element to get duration
     const audio = new Audio();
     const objectUrl = URL.createObjectURL(file);
     
+    console.log("Processing file:", file.name);
+    
     // Try to extract metadata
     const metadata = await extractAudioMetadata(file);
+    console.log("Extracted metadata:", metadata);
+    
     let podcastFound = false;
+    let metadataFound = false;
     
     // Map metadata to form values
     if (metadata.title) {
+      console.log("Setting title to:", metadata.title);
       form.setValue('title', metadata.title);
+      metadataFound = true;
     }
     
     // Try to find matching podcast in the database
     if (metadata.artist) {
+      console.log("Looking for podcast match for artist:", metadata.artist);
       const matchingPodcast = podcasts.find(p => 
         p.title.toLowerCase() === metadata.artist?.toLowerCase()
       );
       
       if (matchingPodcast) {
+        console.log("Found matching podcast:", matchingPodcast.title);
         form.setValue('podcastId', matchingPodcast.id);
         podcastFound = true;
       } else {
         // If podcast not found in database, offer selection
+        console.log("No matching podcast found, showing selector");
         setShowPodcastSelector(true);
       }
     }
@@ -80,18 +93,26 @@ export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
       // Try to extract season number from album
       const seasonMatch = metadata.album.match(/(\d{1,2})/);
       if (seasonMatch) {
-        form.setValue('season', parseInt(seasonMatch[1], 10));
+        const seasonNumber = parseInt(seasonMatch[1], 10);
+        console.log("Setting season to:", seasonNumber);
+        form.setValue('season', seasonNumber);
+        metadataFound = true;
       }
     }
     
     // Episode number from track number
     if (metadata.trackNumber) {
+      console.log("Setting episode number to:", metadata.trackNumber);
       form.setValue('episodeNumber', metadata.trackNumber);
+      metadataFound = true;
     }
     
     // Set publish date if found
     if (metadata.publishDate) {
+      console.log("Setting publish date to:", metadata.publishDate.toISOString());
       form.setValue('publishDate', metadata.publishDate.toISOString());
+      form.setValue('publish_date', metadata.publishDate.toISOString());
+      metadataFound = true;
     }
     
     // Build metadata info for display
@@ -104,15 +125,22 @@ export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
     
     if (metadataInfo.length > 0) {
       setMetadataMessage(`Metadata extracted: ${metadataInfo.join(' | ')}`);
+      setHasExtractedMetadata(true);
     }
     
     audio.addEventListener('loadedmetadata', () => {
       // Set duration in seconds
-      form.setValue('duration', Math.round(audio.duration));
+      const durationInSeconds = Math.round(audio.duration);
+      console.log("Setting duration to:", durationInSeconds);
+      form.setValue('duration', durationInSeconds);
       form.setValue('fileSize', file.size);
       form.setValue('audioFile', file);
       URL.revokeObjectURL(objectUrl);
       setIsLoading(false);
+      
+      if (onMetadataExtracted) {
+        onMetadataExtracted(metadataFound || podcastFound);
+      }
       
       toast({
         title: "File Uploaded Successfully",
@@ -128,6 +156,10 @@ export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
       });
       URL.revokeObjectURL(objectUrl);
       setIsLoading(false);
+      
+      if (onMetadataExtracted) {
+        onMetadataExtracted(false);
+      }
     });
 
     // Set the audio source to get metadata
@@ -140,6 +172,11 @@ export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
     form.setValue('fileSize', undefined);
     setMetadataMessage(null);
     setShowPodcastSelector(false);
+    setHasExtractedMetadata(false);
+    
+    if (onMetadataExtracted) {
+      onMetadataExtracted(false);
+    }
   };
   
   const handlePodcastSelect = (podcastId: string) => {
@@ -148,6 +185,7 @@ export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
     // Find the selected podcast
     const selectedPodcast = podcasts.find(p => p.id === podcastId);
     if (selectedPodcast) {
+      console.log("Selected podcast:", selectedPodcast.title);
       toast({
         title: "Podcast Selected",
         description: `Selected podcast: ${selectedPodcast.title}`,
@@ -155,6 +193,33 @@ export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
     }
     
     setShowPodcastSelector(false);
+    
+    // Fetch podcast details to auto-fill team members
+    const fetchPodcastDetails = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('podcasts')
+          .select('*')
+          .eq('id', podcastId)
+          .single();
+          
+        if (error) throw error;
+        
+        if (data) {
+          // Auto-fill team members from podcast
+          if (data.host) form.setValue('host', data.host);
+          if (data.editor) form.setValue('editor', data.editor);
+          if (data.producer) form.setValue('producer', data.producer);
+          if (data.sound_designer) form.setValue('sound_designer', data.sound_designer);
+          if (data.sound_engineer) form.setValue('sound_engineer', data.sound_engineer);
+          if (data.scriptwriter) form.setValue('scriptwriter', data.scriptwriter);
+        }
+      } catch (error) {
+        console.error("Error fetching podcast details:", error);
+      }
+    };
+    
+    fetchPodcastDetails();
   };
 
   return {
@@ -163,6 +228,7 @@ export function useEpisodeUpload({ form, podcasts }: UseEpisodeUploadProps) {
     showPodcastSelector,
     handleFileUpload,
     handleDeleteFile,
-    handlePodcastSelect
+    handlePodcastSelect,
+    hasExtractedMetadata
   };
 }
