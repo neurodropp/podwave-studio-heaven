@@ -53,7 +53,8 @@ export function EpisodeMediaUpload({ form, onMetadataExtracted }: EpisodeMediaUp
     handleFileUpload,
     handleDeleteFile,
     handlePodcastSelect,
-    hasExtractedMetadata
+    hasExtractedMetadata,
+    extendedMetadata
   } = useEpisodeUpload({ 
     form, 
     podcasts,
@@ -96,6 +97,7 @@ export function EpisodeMediaUpload({ form, onMetadataExtracted }: EpisodeMediaUp
                     fileSize={fileSize}
                     metadataMessage={metadataMessage}
                     onDeleteFile={handleDeleteFile}
+                    extendedMetadata={extendedMetadata}
                   />
                 )}
               </div>

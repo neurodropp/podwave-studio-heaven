@@ -25,6 +25,7 @@ export function useEpisodeUpload({
   const [metadataMessage, setMetadataMessage] = useState<string | null>(null);
   const [showPodcastSelector, setShowPodcastSelector] = useState(false);
   const [hasExtractedMetadata, setHasExtractedMetadata] = useState(false);
+  const [extendedMetadata, setExtendedMetadata] = useState<Record<string, any>>({});
 
   const handleFileUpload = async (file: File) => {
     if (!file) return;
@@ -42,6 +43,7 @@ export function useEpisodeUpload({
     setMetadataMessage(null);
     setShowPodcastSelector(false);
     setHasExtractedMetadata(false);
+    setExtendedMetadata({});
     
     try {
       console.log("Processing file:", file.name, "Type:", file.type);
@@ -50,8 +52,11 @@ export function useEpisodeUpload({
       const objectUrl = URL.createObjectURL(file);
       
       // Process metadata from the audio file
-      const { metadataFound, podcastFound, podcastToSelect, metadataInfo } = 
+      const { metadataFound, podcastFound, podcastToSelect, metadataInfo, extendedMetadata: metadata } = 
         await processAudioMetadata(file, form, podcasts);
+      
+      // Save extended metadata for display
+      setExtendedMetadata(metadata);
       
       // Show podcast selector if needed
       if (podcastToSelect) {
@@ -106,6 +111,7 @@ export function useEpisodeUpload({
     setMetadataMessage(null);
     setShowPodcastSelector(false);
     setHasExtractedMetadata(false);
+    setExtendedMetadata({});
     
     if (onMetadataExtracted) {
       onMetadataExtracted(false);
@@ -138,6 +144,7 @@ export function useEpisodeUpload({
     handleFileUpload,
     handleDeleteFile,
     handlePodcastSelect,
-    hasExtractedMetadata
+    hasExtractedMetadata,
+    extendedMetadata
   };
 }

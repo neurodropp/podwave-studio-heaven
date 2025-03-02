@@ -16,6 +16,7 @@ export async function processAudioMetadata(
   podcastFound: boolean;
   podcastToSelect: boolean;
   metadataInfo: string[];
+  extendedMetadata: Record<string, any>;
 }> {
   const metadata = await extractAudioMetadata(file);
   console.log("Extracted metadata:", metadata);
@@ -24,6 +25,16 @@ export async function processAudioMetadata(
   let metadataFound = false;
   let podcastToSelect = false;
   let metadataInfo = [];
+  let extendedMetadata: Record<string, any> = {};
+  
+  // Save extended metadata for display
+  if (metadata.audioBitrate) extendedMetadata.audioBitrate = metadata.audioBitrate;
+  if (metadata.sampleRate) extendedMetadata.sampleRate = metadata.sampleRate;
+  if (metadata.channelMode) extendedMetadata.channelMode = metadata.channelMode;
+  if (metadata.year) extendedMetadata.year = metadata.year;
+  if (metadata.createDate) extendedMetadata.createDate = metadata.createDate;
+  if (metadata.modifyDate) extendedMetadata.modifyDate = metadata.modifyDate;
+  if (metadata.rights) extendedMetadata.rights = metadata.rights;
   
   // Process title (from title tag)
   if (metadata.title) {
@@ -45,6 +56,13 @@ export async function processAudioMetadata(
     if (!matchingPodcast) {
       matchingPodcast = podcasts.find(p => 
         metadata.artist && p.title.toLowerCase().includes(metadata.artist.toLowerCase())
+      );
+    }
+    
+    // If still no match, try if any podcast name is contained within the artist string
+    if (!matchingPodcast) {
+      matchingPodcast = podcasts.find(p => 
+        metadata.artist && metadata.artist.toLowerCase().includes(p.title.toLowerCase())
       );
     }
     
@@ -85,9 +103,10 @@ export async function processAudioMetadata(
       console.log("Setting season to:", seasonNumber);
       form.setValue('season', seasonNumber);
       metadataFound = true;
+      metadataInfo.push(`Season: ${seasonNumber}`);
+    } else {
+      metadataInfo.push(`Album: ${metadata.album}`);
     }
-    
-    metadataInfo.push(`Season: ${metadata.album}`);
   }
   
   // Process episode number from track number
@@ -107,9 +126,15 @@ export async function processAudioMetadata(
     metadataInfo.push(`Date: ${metadata.publishDate.toLocaleDateString()}`);
   }
   
+  // Set duration directly if available from metadata
+  if (metadata.duration) {
+    console.log("Setting duration from metadata:", metadata.duration);
+    form.setValue('duration', metadata.duration);
+  }
+  
   console.log("Metadata processing complete. Found:", metadataFound, "Podcast found:", podcastFound);
   
-  return { metadataFound, podcastFound, podcastToSelect, metadataInfo };
+  return { metadataFound, podcastFound, podcastToSelect, metadataInfo, extendedMetadata };
 }
 
 /**
@@ -124,10 +149,13 @@ export function setupAudioDurationHandler(
     const audio = new Audio();
     
     audio.addEventListener('loadedmetadata', () => {
-      // Set duration in seconds
-      const durationInSeconds = Math.round(audio.duration);
-      console.log("Setting duration to:", durationInSeconds);
-      form.setValue('duration', durationInSeconds);
+      // Set duration in seconds if not already set from metadata
+      if (!form.getValues('duration')) {
+        const durationInSeconds = Math.round(audio.duration);
+        console.log("Setting duration from audio element:", durationInSeconds);
+        form.setValue('duration', durationInSeconds);
+      }
+      
       form.setValue('fileSize', file.size);
       form.setValue('audioFile', file);
       URL.revokeObjectURL(objectUrl);

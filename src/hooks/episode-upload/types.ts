@@ -5,7 +5,7 @@ import { EpisodeFormValues } from "@/hooks/useWizardState";
 export interface PodcastOption {
   id: string;
   title: string;
-  publisher_id: string;
+  publisher_id?: string;
   publisher_name?: string;
 }
 
@@ -23,4 +23,5 @@ export interface UseEpisodeUploadReturn {
   handleDeleteFile: () => void;
   handlePodcastSelect: (podcastId: string) => void;
   hasExtractedMetadata: boolean;
+  extendedMetadata: Record<string, any>;
 }

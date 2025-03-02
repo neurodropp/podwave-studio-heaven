@@ -10,6 +10,7 @@ interface MetadataDisplayProps {
   fileSize?: number;
   metadataMessage: string | null;
   onDeleteFile: () => void;
+  extendedMetadata?: Record<string, any>;
 }
 
 export function MetadataDisplay({
@@ -18,6 +19,7 @@ export function MetadataDisplay({
   fileSize,
   metadataMessage,
   onDeleteFile,
+  extendedMetadata = {}
 }: MetadataDisplayProps) {
   return (
     <div className="p-4 border border-gray-200 rounded-md bg-gray-50">
@@ -28,6 +30,15 @@ export function MetadataDisplay({
             {fileSize && <span>{formatFileSize(fileSize)}</span>}
             {duration && <span>• {formatDuration(duration)}</span>}
             <span>• {audioFile.type.split('/')[1].toUpperCase()}</span>
+            {extendedMetadata.audioBitrate && (
+              <span>• {extendedMetadata.audioBitrate} kbps</span>
+            )}
+            {extendedMetadata.sampleRate && (
+              <span>• {extendedMetadata.sampleRate / 1000}kHz</span>
+            )}
+            {extendedMetadata.channelMode && (
+              <span>• {extendedMetadata.channelMode}</span>
+            )}
           </div>
         </div>
         <Button 
@@ -57,6 +68,36 @@ export function MetadataDisplay({
               <span>{metadataMessage}</span>
             )}
           </div>
+        </div>
+      )}
+      
+      {/* Show detailed technical metadata if available */}
+      {Object.keys(extendedMetadata).length > 0 && (
+        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-gray-600 border-t border-gray-200 pt-3">
+          {extendedMetadata.createDate && (
+            <>
+              <span className="font-medium">Created:</span>
+              <span>{new Date(extendedMetadata.createDate).toLocaleString()}</span>
+            </>
+          )}
+          {extendedMetadata.modifyDate && (
+            <>
+              <span className="font-medium">Modified:</span>
+              <span>{new Date(extendedMetadata.modifyDate).toLocaleString()}</span>
+            </>
+          )}
+          {extendedMetadata.year && (
+            <>
+              <span className="font-medium">Year:</span>
+              <span>{extendedMetadata.year}</span>
+            </>
+          )}
+          {extendedMetadata.rights && (
+            <>
+              <span className="font-medium">Copyright:</span>
+              <span>{extendedMetadata.rights}</span>
+            </>
+          )}
         </div>
       )}
     </div>

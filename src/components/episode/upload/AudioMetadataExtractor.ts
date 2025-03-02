@@ -10,6 +10,19 @@ export interface ExtractedMetadata {
   genre?: string;
   comment?: string;
   imageData?: Blob;
+  // Additional metadata fields
+  fileName?: string;
+  fileSize?: number;
+  fileType?: string;
+  fileTypeExtension?: string;
+  audioBitrate?: number;
+  sampleRate?: number;
+  channelMode?: string;
+  year?: number;
+  createDate?: Date | null;
+  modifyDate?: Date | null;
+  rights?: string;
+  duration?: number;
 }
 
 export async function extractAudioMetadata(file: File): Promise<ExtractedMetadata> {
@@ -64,18 +77,22 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
       trackNumber = 1; // Default to 1 if we can't parse it
     }
     
-    // Log the extracted metadata for debugging
-    console.log('Extracted metadata:', {
-      title: common.title,
-      artist: common.artist || common.albumartist,
-      album: common.album,
-      trackNumber,
-      publishDate,
-      genre: common.genre ? common.genre[0] : undefined,
-      comment: common.comment ? common.comment[0] : undefined
-    });
+    // Extract channel mode
+    let channelMode = 'Unknown';
+    if (format.numberOfChannels === 1) {
+      channelMode = 'Mono';
+    } else if (format.numberOfChannels === 2) {
+      channelMode = 'Stereo';
+    } else if (format.numberOfChannels > 2) {
+      channelMode = `${format.numberOfChannels} channels`;
+    }
     
-    return {
+    // Extract file extension from name
+    const fileTypeExtension = file.name.split('.').pop()?.toLowerCase() || '';
+    
+    // Create a comprehensive metadata object
+    const extractedMetadata: ExtractedMetadata = {
+      // Basic metadata
       title: common.title,
       artist: common.artist || common.albumartist,
       album: common.album,
@@ -83,8 +100,27 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
       publishDate,
       genre: common.genre ? common.genre[0] : undefined,
       comment: common.comment ? common.comment[0] : undefined,
-      imageData
+      imageData,
+      
+      // Extended file metadata
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+      fileTypeExtension,
+      audioBitrate: format.bitrate ? Math.round(format.bitrate / 1000) : undefined, // kbps
+      sampleRate: format.sampleRate,
+      channelMode,
+      year: common.year,
+      createDate: file.lastModified ? new Date(file.lastModified) : null,
+      modifyDate: file.lastModified ? new Date(file.lastModified) : null,
+      rights: common.copyright,
+      duration: format.duration ? Math.round(format.duration) : undefined
     };
+    
+    // Log the extracted metadata for debugging
+    console.log('Extracted metadata:', extractedMetadata);
+    
+    return extractedMetadata;
   } catch (error) {
     console.error('Error extracting metadata:', error);
     return {};
