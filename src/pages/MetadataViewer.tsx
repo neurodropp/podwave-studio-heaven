@@ -38,6 +38,11 @@ export default function MetadataViewer() {
       const extractedMetadata = await extractAudioMetadata(selectedFile);
       console.log("Extracted metadata:", extractedMetadata);
       setMetadata(extractedMetadata);
+      
+      // Check if there was an extraction error but we still have basic info
+      if (extractedMetadata.error) {
+        setError(`Note: ${extractedMetadata.error}`);
+      }
     } catch (err) {
       console.error("Error extracting metadata:", err);
       setError("Failed to extract metadata from file. The file may be corrupted or unsupported.");
@@ -87,10 +92,20 @@ export default function MetadataViewer() {
                 <>
                   <FilePreview file={file} />
                   
-                  <InfoBox 
-                    title="About ID3 Tags"
-                    description="ID3 is a metadata container most commonly used in MP3 audio files. It allows information such as the title, artist, album, track number, and other information about the file to be stored in the file itself."
-                  />
+                  {error && (
+                    <InfoBox 
+                      title="Metadata Extraction Issue"
+                      description={error}
+                      variant="warning"
+                    />
+                  )}
+                  
+                  {!error && (
+                    <InfoBox 
+                      title="About ID3 Tags"
+                      description="ID3 is a metadata container most commonly used in MP3 audio files. It allows information such as the title, artist, album, track number, and other information about the file to be stored in the file itself."
+                    />
+                  )}
                   
                   <Tabs defaultValue="basic" className="w-full">
                     <TabsList className="grid grid-cols-4 mb-4">

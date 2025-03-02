@@ -1,11 +1,11 @@
 
 import React from 'react';
-import { Info, AlertTriangle, CheckCircle } from "lucide-react";
+import { Info, AlertTriangle, CheckCircle, Bug } from "lucide-react";
 
 interface InfoBoxProps {
   title: string;
   description: string;
-  variant?: 'info' | 'warning' | 'success';
+  variant?: 'info' | 'warning' | 'success' | 'error';
 }
 
 export function InfoBox({ 
@@ -26,6 +26,12 @@ export function InfoBox({
           bg: 'bg-green-50',
           icon: <CheckCircle className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />,
           text: 'text-green-700'
+        };
+      case 'error':
+        return {
+          bg: 'bg-red-50',
+          icon: <Bug className="h-5 w-5 text-red-500 mr-2 mt-0.5 flex-shrink-0" />,
+          text: 'text-red-700'
         };
       case 'info':
       default:
