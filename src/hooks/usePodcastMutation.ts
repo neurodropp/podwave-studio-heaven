@@ -5,13 +5,18 @@ import { useToast } from "@/components/ui/use-toast";
 import { PodcastFormValues } from "@/types/podcast";
 import { useNavigate } from "react-router-dom";
 
+// Add an extended interface that includes the isWizardFlow flag
+interface PodcastMutationParams extends PodcastFormValues {
+  isWizardFlow?: boolean;
+}
+
 export const usePodcastMutation = (id?: string) => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (values: PodcastFormValues) => {
+    mutationFn: async (values: PodcastMutationParams) => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) {
         throw new Error('Not authenticated');
@@ -65,7 +70,7 @@ export const usePodcastMutation = (id?: string) => {
         description: id ? "Podcast updated successfully!" : "Podcast created successfully!",
       });
       
-      // Only navigate if not in wizard flow (check if we're not passing the navigate param)
+      // Only navigate if not in wizard flow
       const isWizardFlow = variables.isWizardFlow === true;
       if (!isWizardFlow) {
         navigate(`/podcast/${data.id}`);

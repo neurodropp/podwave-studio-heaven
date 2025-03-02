@@ -179,7 +179,8 @@ const Wizard = () => {
   const handleCreatePodcast = async (values: any) => {
     values.publisherId = selectedPublisherId;
     try {
-      const result = await submitPodcast(values);
+      // Pass isWizardFlow: true to prevent navigation
+      const result = await submitPodcast(values, { isWizardFlow: true });
       setSelectedPodcastId(result.id);
       setCurrentStep("episode");
     } catch (error) {

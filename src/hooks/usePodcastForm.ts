@@ -19,8 +19,11 @@ export const usePodcastForm = (podcastId?: string) => {
 
   const mutation = usePodcastMutation(podcastId);
 
-  const onSubmit = async (values: PodcastFormValues) => {
-    const result = await mutation.mutateAsync(values);
+  const onSubmit = async (values: PodcastFormValues, options?: { isWizardFlow?: boolean }) => {
+    const result = await mutation.mutateAsync({
+      ...values,
+      isWizardFlow: options?.isWizardFlow
+    });
     return result;
   };
 
