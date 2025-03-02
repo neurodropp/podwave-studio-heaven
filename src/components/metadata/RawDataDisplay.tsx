@@ -2,7 +2,8 @@
 import React from 'react';
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Bug } from "lucide-react";
+import { Bug, FileQuestion } from "lucide-react";
+import { InfoBox } from "@/components/metadata/InfoBox";
 
 interface RawDataDisplayProps {
   metadata: Record<string, any>;
@@ -40,6 +41,7 @@ export function RawDataDisplay({ metadata }: RawDataDisplayProps) {
   
   // Check if there was an error extracting metadata
   const hasError = Boolean(metadata.error);
+  const isPartialSuccess = metadata.extractionMethod === 'BasicReader' || (metadata.extractionSuccess === false && metadata.duration);
   
   return (
     <div className="space-y-4">
@@ -54,9 +56,24 @@ export function RawDataDisplay({ metadata }: RawDataDisplayProps) {
         </Alert>
       )}
       
+      {isPartialSuccess && !hasError && (
+        <InfoBox
+          title="Limited Metadata Available"
+          description="Only basic metadata could be extracted from this file. The file may use non-standard tags or encoding."
+          variant="warning"
+        />
+      )}
+
+      {!hasError && !isPartialSuccess && !metadata.extractionSuccess && (
+        <div className="flex items-center p-4 bg-gray-50 rounded-md border border-gray-200">
+          <FileQuestion className="h-5 w-5 text-gray-400 mr-2" />
+          <p className="text-gray-600">No metadata was found in this file.</p>
+        </div>
+      )}
+      
       <div>
         <h3 className="text-lg font-semibold mb-2">Raw Metadata</h3>
-        <pre className="bg-gray-50 p-4 rounded-md overflow-auto text-xs max-h-[400px]">
+        <pre className="bg-gray-50 p-4 rounded-md overflow-auto text-xs max-h-[400px] whitespace-pre-wrap">
           {JSON.stringify(displayableData, null, 2)}
         </pre>
       </div>
@@ -68,10 +85,13 @@ export function RawDataDisplay({ metadata }: RawDataDisplayProps) {
           className="font-mono text-xs h-32"
           value={`File Type: ${metadata.fileType || 'N/A'}
 File Size: ${metadata.fileSize ? (metadata.fileSize / 1024 / 1024).toFixed(2) + ' MB' : 'N/A'}
-Metadata Extraction: ${hasError ? 'Failed' : 'Success'}
+Metadata Extraction: ${hasError ? 'Failed' : (isPartialSuccess ? 'Partial' : (metadata.extractionSuccess ? 'Success' : 'Limited'))}
+Extraction Method: ${metadata.extractionMethod || 'N/A'}
 Metadata Keys: ${Object.keys(metadata).join(', ')}
 Native Format Keys: ${metadata.rawNative ? Object.keys(metadata.rawNative).join(', ') : 'N/A'}
-ID3 Tags Found: ${metadata.id3v2Tags ? Object.keys(metadata.id3v2Tags).length : 0}
+ID3 Tags Found: ${(metadata.id3v2Tags ? Object.keys(metadata.id3v2Tags).length : 0) + 
+                  (metadata.id3v1Tags ? metadata.id3v1Tags.length : 0)}
+MP3 Duration: ${metadata.duration ? metadata.duration + ' seconds' : 'Unknown'}
 `}
         />
       </div>
