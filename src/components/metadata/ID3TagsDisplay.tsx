@@ -21,7 +21,7 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
   
   // Format duration to mm:ss
   const formatDuration = (seconds?: number) => {
-    if (!seconds) return 'Unknown';
+    if (!seconds && seconds !== 0) return 'Unknown';
     const mins = Math.floor(seconds / 60);
     const secs = String(Math.floor(seconds % 60)).padStart(2, '0');
     return `${mins}:${secs}`;
@@ -63,7 +63,7 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
         <span>{metadata.fileType || 'Unknown'}</span>
         
         <span className="font-medium">File Extension:</span>
-        <span>{metadata.fileExtension || 'Unknown'}</span>
+        <span>{metadata.fileExtension || metadata.fileTypeExtension || 'Unknown'}</span>
         
         {/* Technical Information */}
         <span className="font-medium">Audio Bitrate:</span>
@@ -124,6 +124,17 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
           <>
             <span className="font-medium">Date:</span>
             <span>{formatDate(metadata.date)}</span>
+          </>
+        )}
+
+        {/* Extraction method information */}
+        <span className="font-medium">Extraction Method:</span>
+        <span>{metadata.extractionMethod || 'Unknown'}</span>
+
+        {metadata.id3Version && (
+          <>
+            <span className="font-medium">ID3 Version:</span>
+            <span>{metadata.id3Version}</span>
           </>
         )}
       </div>
