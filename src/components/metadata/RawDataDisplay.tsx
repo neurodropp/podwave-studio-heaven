@@ -2,7 +2,7 @@
 import React from 'react';
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Bug, FileQuestion } from "lucide-react";
+import { Bug, FileQuestion, Info } from "lucide-react";
 import { InfoBox } from "@/components/metadata/InfoBox";
 
 interface RawDataDisplayProps {
@@ -41,7 +41,9 @@ export function RawDataDisplay({ metadata }: RawDataDisplayProps) {
   
   // Check if there was an error extracting metadata
   const hasError = Boolean(metadata.error);
-  const isPartialSuccess = metadata.extractionMethod === 'BasicReader' || (metadata.extractionSuccess === false && metadata.duration);
+  const isPartialSuccess = metadata.extractionMethod === 'ManualID3Reader' || 
+                          metadata.extractionMethod === 'BasicReader' || 
+                          (metadata.extractionSuccess === false && metadata.duration);
   
   return (
     <div className="space-y-4">
@@ -59,7 +61,7 @@ export function RawDataDisplay({ metadata }: RawDataDisplayProps) {
       {isPartialSuccess && !hasError && (
         <InfoBox
           title="Limited Metadata Available"
-          description="Only basic metadata could be extracted from this file. The file may use non-standard tags or encoding."
+          description={`Only basic metadata could be extracted using the ${metadata.extractionMethod} method. The file may use non-standard tags or encoding.`}
           variant="warning"
         />
       )}
@@ -71,6 +73,14 @@ export function RawDataDisplay({ metadata }: RawDataDisplayProps) {
         </div>
       )}
       
+      {metadata.extractionMethod === 'music-metadata' && (
+        <InfoBox
+          title="Full Metadata Extraction Successful"
+          description="All available metadata was successfully extracted from this file."
+          variant="success"
+        />
+      )}
+      
       <div>
         <h3 className="text-lg font-semibold mb-2">Raw Metadata</h3>
         <pre className="bg-gray-50 p-4 rounded-md overflow-auto text-xs max-h-[400px] whitespace-pre-wrap">
@@ -79,19 +89,24 @@ export function RawDataDisplay({ metadata }: RawDataDisplayProps) {
       </div>
       
       <div className="mt-4">
-        <h3 className="text-lg font-semibold mb-2">Debug Information</h3>
+        <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+          <Info className="h-4 w-4 text-blue-500" />
+          Debug Information
+        </h3>
         <Textarea 
           readOnly
           className="font-mono text-xs h-32"
           value={`File Type: ${metadata.fileType || 'N/A'}
 File Size: ${metadata.fileSize ? (metadata.fileSize / 1024 / 1024).toFixed(2) + ' MB' : 'N/A'}
-Metadata Extraction: ${hasError ? 'Failed' : (isPartialSuccess ? 'Partial' : (metadata.extractionSuccess ? 'Success' : 'Limited'))}
 Extraction Method: ${metadata.extractionMethod || 'N/A'}
-Metadata Keys: ${Object.keys(metadata).join(', ')}
-Native Format Keys: ${metadata.rawNative ? Object.keys(metadata.rawNative).join(', ') : 'N/A'}
+Extraction Status: ${hasError ? 'Failed' : (isPartialSuccess ? 'Partial' : 'Success')}
+ID3 Version: ${metadata.id3Version || 'N/A'}
 ID3 Tags Found: ${(metadata.id3v2Tags ? Object.keys(metadata.id3v2Tags).length : 0) + 
                   (metadata.id3v1Tags ? metadata.id3v1Tags.length : 0)}
 MP3 Duration: ${metadata.duration ? metadata.duration + ' seconds' : 'Unknown'}
+Bitrate: ${metadata.audioBitrate ? metadata.audioBitrate + ' kbps' : 'Unknown'}
+Sample Rate: ${metadata.sampleRate ? metadata.sampleRate + ' Hz' : 'Unknown'}
+Channel Mode: ${metadata.channelMode || 'Unknown'}
 `}
         />
       </div>

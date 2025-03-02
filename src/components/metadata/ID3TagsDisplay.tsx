@@ -7,8 +7,6 @@ interface ID3TagsDisplayProps {
 }
 
 export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
-  const id3v2Tags = metadata.id3v2Tags;
-  
   // Check if we have any metadata at all
   const hasAnyMetadata = metadata && Object.keys(metadata).length > 0;
   
@@ -50,7 +48,7 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
     <div className="space-y-4">
       <h3 className="text-lg font-semibold flex items-center gap-2">
         <Music className="h-5 w-5 text-blue-500" />
-        File Metadata
+        Audio Metadata
       </h3>
       
       <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
@@ -112,14 +110,30 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
         
         <span className="font-medium">Modified Date:</span>
         <span>{formatDate(metadata.modifyDate)}</span>
+        
+        {/* Time Information - if available */}
+        {metadata.time && (
+          <>
+            <span className="font-medium">Time:</span>
+            <span>{metadata.time}</span>
+          </>
+        )}
+        
+        {/* Date (specific date, not just year) - if available */}
+        {metadata.date && (
+          <>
+            <span className="font-medium">Date:</span>
+            <span>{formatDate(metadata.date)}</span>
+          </>
+        )}
       </div>
       
       {/* Display native ID3 tags if available */}
-      {id3v2Tags && Object.keys(id3v2Tags).length > 0 && (
+      {metadata.id3v2Tags && Object.keys(metadata.id3v2Tags).length > 0 && (
         <div className="mt-6">
           <h4 className="text-md font-semibold mb-2">Raw ID3 Tags</h4>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            {Object.entries(id3v2Tags).map(([key, value]) => (
+            {Object.entries(metadata.id3v2Tags).map(([key, value]) => (
               <React.Fragment key={key}>
                 <span className="font-medium">{key}:</span>
                 <span>
