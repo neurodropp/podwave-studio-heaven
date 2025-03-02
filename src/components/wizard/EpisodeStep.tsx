@@ -6,21 +6,31 @@ import { Separator } from "@/components/ui/separator";
 import { EpisodeBasicInfo } from "@/components/episode/EpisodeBasicInfo";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
-import { EpisodeFormValues } from "@/pages/NewEpisode";
-import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
+import { EpisodeTeamForm } from "@/components/episode/EpisodeTeamForm";
+import { type EpisodeFormValues } from "@/types/podcast";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 interface EpisodeStepProps {
   episodeForm: any;
   onSubmitEpisode: (values: EpisodeFormValues) => void;
   isCreatingEpisode: boolean;
   onGoBack: () => void;
+  inheritedValues?: {
+    host?: string;
+    editor?: string;
+    producer?: string;
+    sound_designer?: string;
+    sound_engineer?: string;
+    scriptwriter?: string;
+  };
 }
 
 export function EpisodeStep({
   episodeForm,
   onSubmitEpisode,
   isCreatingEpisode,
-  onGoBack
+  onGoBack,
+  inheritedValues
 }: EpisodeStepProps) {
   return (
     <Card className="shadow-md">
@@ -49,6 +59,13 @@ export function EpisodeStep({
             <div className="space-y-6">
               <h3 className="text-lg font-medium">Metadata</h3>
               <EpisodeMetadata form={episodeForm} />
+            </div>
+
+            <Separator />
+            
+            <div className="space-y-6">
+              <h3 className="text-lg font-medium">Team & Credits</h3>
+              <EpisodeTeamForm form={episodeForm} inheritedValues={inheritedValues} />
             </div>
 
             <div className="flex justify-end space-x-4">

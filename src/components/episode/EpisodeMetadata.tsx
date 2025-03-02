@@ -1,8 +1,9 @@
+
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UseFormReturn } from "react-hook-form";
-import { EpisodeFormValues } from "@/pages/NewEpisode";
+import { EpisodeFormValues } from "@/types/podcast";
 
 interface EpisodeMetadataProps {
   form: UseFormReturn<EpisodeFormValues>;

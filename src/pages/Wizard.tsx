@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePublisherForm } from "@/hooks/usePublisherForm";
 import { useToast } from "@/components/ui/use-toast";
@@ -55,6 +55,24 @@ const Wizard = () => {
       episodeForm.setValue("podcastId", selectedPodcastId);
     }
   }, [selectedPodcastId, episodeForm]);
+
+  // Fetch selected podcast data to get team information
+  const { data: podcastData } = useQuery({
+    queryKey: ['podcast', selectedPodcastId],
+    queryFn: async () => {
+      if (!selectedPodcastId) return null;
+      
+      const { data, error } = await supabase
+        .from('podcasts')
+        .select('*')
+        .eq('id', selectedPodcastId)
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!selectedPodcastId,
+  });
 
   const createPublisherMutation = useMutation({
     mutationFn: async (values: any) => {
@@ -249,6 +267,14 @@ const Wizard = () => {
               onSubmitEpisode={handleCreateEpisode}
               isCreatingEpisode={createEpisodeMutation.isPending}
               onGoBack={handleGoBack}
+              inheritedValues={{
+                host: podcastData?.host,
+                editor: podcastData?.editor,
+                producer: podcastData?.producer,
+                sound_designer: podcastData?.sound_designer,
+                sound_engineer: podcastData?.sound_engineer,
+                scriptwriter: podcastData?.scriptwriter,
+              }}
             />
           )}
 
