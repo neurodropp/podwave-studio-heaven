@@ -107,6 +107,7 @@ MP3 Duration: ${metadata.duration ? metadata.duration + ' seconds' : 'Unknown'}
 Bitrate: ${metadata.audioBitrate ? metadata.audioBitrate + ' kbps' : 'Unknown'}
 Sample Rate: ${metadata.sampleRate ? metadata.sampleRate + ' Hz' : 'Unknown'}
 Channel Mode: ${metadata.channelMode || 'Unknown'}
+Primary Error: ${metadata.primaryError || 'None'}
 `}
         />
       </div>
