@@ -26,7 +26,7 @@ export function MetadataDisplay({
       <div className="flex justify-between items-start mb-2">
         <div>
           <h4 className="font-medium text-gray-900">{audioFile.name}</h4>
-          <div className="flex gap-2 text-sm text-gray-500 mt-1">
+          <div className="flex flex-wrap gap-2 text-sm text-gray-500 mt-1">
             {fileSize && <span>{formatFileSize(fileSize)}</span>}
             {duration && <span>• {formatDuration(duration)}</span>}
             <span>• {audioFile.type.split('/')[1].toUpperCase()}</span>
@@ -96,6 +96,48 @@ export function MetadataDisplay({
             <>
               <span className="font-medium">Copyright:</span>
               <span>{extendedMetadata.rights}</span>
+            </>
+          )}
+          {extendedMetadata.publisher && (
+            <>
+              <span className="font-medium">Publisher:</span>
+              <span>{extendedMetadata.publisher}</span>
+            </>
+          )}
+          {extendedMetadata.encodedBy && (
+            <>
+              <span className="font-medium">Encoded by:</span>
+              <span>{extendedMetadata.encodedBy}</span>
+            </>
+          )}
+          {extendedMetadata.encoderSettings && (
+            <>
+              <span className="font-medium">Encoder:</span>
+              <span>{extendedMetadata.encoderSettings}</span>
+            </>
+          )}
+          {extendedMetadata.bpm && (
+            <>
+              <span className="font-medium">BPM:</span>
+              <span>{extendedMetadata.bpm}</span>
+            </>
+          )}
+          {extendedMetadata.genre && (
+            <>
+              <span className="font-medium">Genre:</span>
+              <span>{extendedMetadata.genre}</span>
+            </>
+          )}
+          {extendedMetadata.composer && (
+            <>
+              <span className="font-medium">Composer:</span>
+              <span>{extendedMetadata.composer}</span>
+            </>
+          )}
+          {extendedMetadata.comment && (
+            <>
+              <span className="font-medium">Comment:</span>
+              <span>{extendedMetadata.comment}</span>
             </>
           )}
         </div>

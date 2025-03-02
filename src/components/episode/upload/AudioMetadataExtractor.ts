@@ -2,15 +2,18 @@
 import * as musicMetadata from 'music-metadata-browser';
 
 export interface ExtractedMetadata {
+  // Basic metadata
   title?: string;
   artist?: string;
   album?: string;
   trackNumber?: number;
+  totalTracks?: number;
   publishDate?: Date | null;
   genre?: string;
   comment?: string;
   imageData?: Blob;
-  // Additional metadata fields
+  
+  // Technical metadata
   fileName?: string;
   fileSize?: number;
   fileType?: string;
@@ -18,11 +21,20 @@ export interface ExtractedMetadata {
   audioBitrate?: number;
   sampleRate?: number;
   channelMode?: string;
+  
+  // Extended metadata
   year?: number;
   createDate?: Date | null;
   modifyDate?: Date | null;
   rights?: string;
   duration?: number;
+  
+  // Additional ID3 metadata
+  composer?: string;
+  publisher?: string;
+  encodedBy?: string;
+  encoderSettings?: string;
+  bpm?: number;
 }
 
 export async function extractAudioMetadata(file: File): Promise<ExtractedMetadata> {
@@ -30,33 +42,33 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
     const metadata = await musicMetadata.parseBlob(file);
     console.log('Raw extracted metadata:', metadata);
     
-    const { common, format } = metadata;
+    const { common, format, native } = metadata;
     
-    // Parse date from metadata
+    // Get ID3 tags (try different versions)
+    const id3 = native['ID3v2.4'] || native['ID3v2.3'] || native['ID3v1'] || [];
+    console.log('ID3 tags:', id3);
+    
+    // Parse date from metadata (cascade through possible date fields)
     let publishDate: Date | null = null;
+    
     if (common.date) {
       publishDate = parseDate(common.date);
+    } else if (common.originaldate) {
+      publishDate = parseDate(common.originaldate);
     } else if (common.year) {
       // Use year if specific date not available
       publishDate = new Date(common.year, 0, 1); // January 1st of the year
     }
     
-    // Fall back to creation date or release date if publish date not found
-    if (!publishDate && common.originaldate) {
-      publishDate = parseDate(common.originaldate);
-    }
-    
-    // Fall back to copyright date if date not found
-    if (!publishDate && common.copyright) {
-      // Extract year from copyright string (e.g., "© 2023")
-      const yearMatch = common.copyright.match(/\d{4}/);
-      if (yearMatch) {
-        const year = parseInt(yearMatch[0], 10);
-        publishDate = new Date(year, 0, 1); // Default to January 1st
+    // If all else fails, try to find any date-like fields in native tags
+    if (!publishDate) {
+      const recordingTimeTag = id3.find(tag => tag.id === 'TDRC');
+      if (recordingTimeTag && recordingTimeTag.value) {
+        publishDate = parseDate(recordingTimeTag.value);
       }
     }
     
-    // If all else fails, use current date
+    // If still no date found, use current date
     if (!publishDate) {
       publishDate = new Date();
     }
@@ -68,13 +80,17 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
       imageData = new Blob([picture.data], { type: picture.format });
     }
     
-    // Try to extract track number
+    // Extract track number and total tracks
     let trackNumber: number | undefined = undefined;
-    if (common.track.no) {
-      trackNumber = common.track.no;
-    } else if (common.track.of) {
-      // This might indicate "track X of Y", try to extract X
-      trackNumber = 1; // Default to 1 if we can't parse it
+    let totalTracks: number | undefined = undefined;
+    
+    if (common.track) {
+      if (typeof common.track.no === 'number') {
+        trackNumber = common.track.no;
+      }
+      if (typeof common.track.of === 'number') {
+        totalTracks = common.track.of;
+      }
     }
     
     // Extract channel mode
@@ -90,6 +106,31 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
     // Extract file extension from name
     const fileTypeExtension = file.name.split('.').pop()?.toLowerCase() || '';
     
+    // Extra metadata from ID3 tags
+    const getBpm = () => {
+      const bpmTag = id3.find(tag => tag.id === 'TBPM');
+      if (bpmTag && bpmTag.value) {
+        const bpm = parseFloat(bpmTag.value);
+        return isNaN(bpm) ? undefined : bpm;
+      }
+      return undefined;
+    };
+    
+    const getPublisher = () => {
+      const publisherTag = id3.find(tag => tag.id === 'TPUB');
+      return publisherTag ? publisherTag.value : undefined;
+    };
+    
+    const getEncodedBy = () => {
+      const encodedByTag = id3.find(tag => tag.id === 'TENC');
+      return encodedByTag ? encodedByTag.value : undefined;
+    };
+    
+    const getEncoderSettings = () => {
+      const encoderTag = id3.find(tag => tag.id === 'TSSE');
+      return encoderTag ? encoderTag.value : undefined;
+    };
+    
     // Create a comprehensive metadata object
     const extractedMetadata: ExtractedMetadata = {
       // Basic metadata
@@ -97,12 +138,13 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
       artist: common.artist || common.albumartist,
       album: common.album,
       trackNumber,
+      totalTracks,
       publishDate,
-      genre: common.genre ? common.genre[0] : undefined,
-      comment: common.comment ? common.comment[0] : undefined,
+      genre: common.genre && common.genre.length > 0 ? common.genre[0] : undefined,
+      comment: common.comment && common.comment.length > 0 ? common.comment[0] : undefined,
       imageData,
       
-      // Extended file metadata
+      // Technical metadata
       fileName: file.name,
       fileSize: file.size,
       fileType: file.type,
@@ -110,11 +152,20 @@ export async function extractAudioMetadata(file: File): Promise<ExtractedMetadat
       audioBitrate: format.bitrate ? Math.round(format.bitrate / 1000) : undefined, // kbps
       sampleRate: format.sampleRate,
       channelMode,
+      
+      // Extended metadata
       year: common.year,
       createDate: file.lastModified ? new Date(file.lastModified) : null,
       modifyDate: file.lastModified ? new Date(file.lastModified) : null,
       rights: common.copyright,
-      duration: format.duration ? Math.round(format.duration) : undefined
+      duration: format.duration ? Math.round(format.duration) : undefined,
+      
+      // Additional ID3 metadata
+      composer: common.composer && common.composer.length > 0 ? common.composer[0] : undefined,
+      publisher: getPublisher(),
+      encodedBy: getEncodedBy(),
+      encoderSettings: getEncoderSettings(),
+      bpm: getBpm()
     };
     
     // Log the extracted metadata for debugging

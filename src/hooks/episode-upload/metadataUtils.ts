@@ -27,7 +27,7 @@ export async function processAudioMetadata(
   let metadataInfo = [];
   let extendedMetadata: Record<string, any> = {};
   
-  // Save extended metadata for display
+  // Save all extended metadata for display
   if (metadata.audioBitrate) extendedMetadata.audioBitrate = metadata.audioBitrate;
   if (metadata.sampleRate) extendedMetadata.sampleRate = metadata.sampleRate;
   if (metadata.channelMode) extendedMetadata.channelMode = metadata.channelMode;
@@ -35,6 +35,13 @@ export async function processAudioMetadata(
   if (metadata.createDate) extendedMetadata.createDate = metadata.createDate;
   if (metadata.modifyDate) extendedMetadata.modifyDate = metadata.modifyDate;
   if (metadata.rights) extendedMetadata.rights = metadata.rights;
+  if (metadata.publisher) extendedMetadata.publisher = metadata.publisher;
+  if (metadata.encodedBy) extendedMetadata.encodedBy = metadata.encodedBy;
+  if (metadata.encoderSettings) extendedMetadata.encoderSettings = metadata.encoderSettings;
+  if (metadata.bpm) extendedMetadata.bpm = metadata.bpm;
+  if (metadata.genre) extendedMetadata.genre = metadata.genre;
+  if (metadata.composer) extendedMetadata.composer = metadata.composer;
+  if (metadata.comment) extendedMetadata.comment = metadata.comment;
   
   // Process title (from title tag)
   if (metadata.title) {
@@ -47,6 +54,7 @@ export async function processAudioMetadata(
   // Try to find matching podcast in the database (from artist tag)
   if (metadata.artist) {
     console.log("Looking for podcast match for artist:", metadata.artist);
+    
     // First try exact match
     let matchingPodcast = podcasts.find(p => 
       p.title.toLowerCase() === metadata.artist?.toLowerCase()
@@ -114,7 +122,12 @@ export async function processAudioMetadata(
     console.log("Setting episode number to:", metadata.trackNumber);
     form.setValue('episodeNumber', metadata.trackNumber);
     metadataFound = true;
-    metadataInfo.push(`Episode: ${metadata.trackNumber}`);
+    
+    if (metadata.totalTracks) {
+      metadataInfo.push(`Episode: ${metadata.trackNumber}/${metadata.totalTracks}`);
+    } else {
+      metadataInfo.push(`Episode: ${metadata.trackNumber}`);
+    }
   }
   
   // Process publish date
@@ -130,6 +143,14 @@ export async function processAudioMetadata(
   if (metadata.duration) {
     console.log("Setting duration from metadata:", metadata.duration);
     form.setValue('duration', metadata.duration);
+  }
+  
+  // Add copyright information to description if available
+  if (metadata.rights && !form.getValues('description')) {
+    const description = `${form.getValues('description') || ''}\n\n${metadata.rights}`.trim();
+    form.setValue('description', description);
+    metadataFound = true;
+    // Don't add to metadataInfo since we already display rights separately
   }
   
   console.log("Metadata processing complete. Found:", metadataFound, "Podcast found:", podcastFound);
