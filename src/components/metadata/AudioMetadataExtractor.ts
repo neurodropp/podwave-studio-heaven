@@ -8,20 +8,63 @@ import * as musicMetadata from 'music-metadata-browser';
  */
 export async function extractAudioMetadata(file: File): Promise<Record<string, any>> {
   try {
+    console.log("Starting metadata extraction for:", file.name, file.type);
+    
     // Extract metadata using music-metadata-browser
-    const metadata = await musicMetadata.parseBlob(file);
-    console.log("Raw metadata output:", metadata);
+    const metadata = await musicMetadata.parseBlob(file, {
+      // Enable all possible metadata formats for maximum compatibility
+      skipPostHeaders: false,
+      skipCovers: false,
+      includeChapters: true
+    });
+    
+    console.log("Raw metadata output:", JSON.stringify(metadata, (key, value) => {
+      // Filter circular references and functions for console output
+      if (typeof value === 'function') return '[Function]';
+      if (key === 'data' && Array.isArray(value) && value.length > 100) return '[Binary Data]';
+      return value;
+    }));
     
     const { common, format, native } = metadata;
     
-    // Process and combine all ID3 tags
+    // Process and combine all ID3 tags - be very defensive here
     const id3v1 = native['ID3v1'] || [];
-    const id3v2 = [...(native['ID3v2.3'] || []), ...(native['ID3v2.4'] || []), ...(native['ID3v2.2'] || [])];
+    const id3v22 = native['ID3v2.2'] || [];
+    const id3v23 = native['ID3v2.3'] || [];
+    const id3v24 = native['ID3v2.4'] || [];
+    const id3v2 = [...id3v24, ...id3v23, ...id3v22]; // Prioritize newer versions
+    
+    console.log("ID3 tags found:", {
+      'ID3v1': id3v1.length,
+      'ID3v2.2': id3v22.length,
+      'ID3v2.3': id3v23.length,
+      'ID3v2.4': id3v24.length
+    });
     
     // Create a more accessible format for ID3v2 tags
     const id3v2Tags: Record<string, any> = {};
     id3v2.forEach(tag => {
-      id3v2Tags[tag.id] = tag.value;
+      try {
+        // Skip tags with binary data for display purposes
+        if (tag.id && (typeof tag.value === 'string' || typeof tag.value === 'number')) {
+          id3v2Tags[tag.id] = tag.value;
+        } else if (tag.id) {
+          id3v2Tags[tag.id] = '[Complex Data]';
+        }
+      } catch (error) {
+        console.error(`Error processing tag ${tag.id}:`, error);
+      }
+    });
+    
+    // Also add the id3v1 tags if available
+    id3v1.forEach(tag => {
+      try {
+        if (tag.id && !id3v2Tags[tag.id]) {
+          id3v2Tags[tag.id] = tag.value;
+        }
+      } catch (error) {
+        console.error(`Error processing ID3v1 tag ${tag.id}:`, error);
+      }
     });
     
     // Format duration to seconds
@@ -35,6 +78,20 @@ export async function extractAudioMetadata(file: File): Promise<Record<string, a
       channelMode = 'Stereo';
     } else if (format.numberOfChannels > 2) {
       channelMode = `${format.numberOfChannels} channels`;
+    }
+    
+    // Try to extract album art
+    let albumArt = null;
+    if (common.picture && common.picture.length > 0) {
+      try {
+        const picture = common.picture[0];
+        albumArt = {
+          format: picture.format,
+          dataUrl: `data:${picture.format};base64,${Buffer.from(picture.data).toString('base64')}`
+        };
+      } catch (error) {
+        console.error("Failed to process album art:", error);
+      }
     }
     
     // Create result object with all metadata
@@ -68,8 +125,8 @@ export async function extractAudioMetadata(file: File): Promise<Record<string, a
       
       // More ID3 data
       bpm: common.bpm,
-      lyrics: id3v2Tags.USLT,
-      picture: common.picture && common.picture.length > 0 ? common.picture[0] : undefined,
+      lyrics: id3v2Tags.USLT || id3v2Tags.SYLT,
+      albumArt,
       
       // All raw data for display
       rawCommon: common,
@@ -83,6 +140,15 @@ export async function extractAudioMetadata(file: File): Promise<Record<string, a
     return result;
   } catch (error) {
     console.error("Error extracting metadata:", error);
-    throw error;
+    
+    // Return a basic fallback with file information
+    return {
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+      fileExtension: file.name.split('.').pop()?.toLowerCase(),
+      error: `Failed to extract metadata: ${error instanceof Error ? error.message : String(error)}`,
+      rawError: error,
+    };
   }
 }
