@@ -19,6 +19,14 @@ export const usePodcastForm = (podcastId?: string) => {
 
   const mutation = usePodcastMutation(podcastId);
 
+  // Create two separate functions to handle the different call signatures
+  const handleSubmit = (values: PodcastFormValues) => {
+    return mutation.mutateAsync({
+      ...values,
+      isWizardFlow: false
+    });
+  };
+
   const onSubmit = async (values: PodcastFormValues, options?: { isWizardFlow?: boolean }) => {
     const result = await mutation.mutateAsync({
       ...values,
@@ -30,6 +38,7 @@ export const usePodcastForm = (podcastId?: string) => {
   return {
     form,
     onSubmit,
+    handleSubmit,
     isLoading: isLoadingPodcast,
     isSubmitting: mutation.isPending,
   };

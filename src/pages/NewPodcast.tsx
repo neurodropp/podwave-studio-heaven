@@ -12,7 +12,7 @@ import { usePodcastForm } from "@/hooks/usePodcastForm";
 
 const NewPodcast = () => {
   const navigate = useNavigate();
-  const { form, onSubmit, isSubmitting } = usePodcastForm();
+  const { form, handleSubmit, isSubmitting } = usePodcastForm();
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
@@ -34,7 +34,7 @@ const NewPodcast = () => {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
             <PodcastFormSection 
               title="Basic Information"
               description="These details will be visible to your listeners"
