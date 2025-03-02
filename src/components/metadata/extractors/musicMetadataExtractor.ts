@@ -74,6 +74,46 @@ export async function extractWithMusicMetadata(file: File, basicInfo: Record<str
     channelMode = `${format.numberOfChannels} channels`;
   }
   
+  // Try to extract encoding mode 
+  let encodingMode = undefined;
+  try {
+    // First try to get it from ID3 tags
+    const modeTag = id3v2Tags.TMED || id3v2Tags.TCOM;
+    if (modeTag && typeof modeTag === 'string') {
+      if (modeTag.toLowerCase().includes('joint stereo') || modeTag.includes('mode 1')) {
+        encodingMode = 'Joint Stereo (Mode 1)';
+      } else if (modeTag.toLowerCase().includes('stereo') || modeTag.includes('mode 0')) {
+        encodingMode = 'Stereo (Mode 0)';
+      } else if (modeTag.toLowerCase().includes('dual') || modeTag.includes('mode 2')) {
+        encodingMode = 'Dual Channel (Mode 2)';
+      } else if (modeTag.toLowerCase().includes('mono') || modeTag.includes('mode 3')) {
+        encodingMode = 'Mono (Mode 3)';
+      } else {
+        encodingMode = modeTag;
+      }
+    } else if (format.codecProfile) {
+      encodingMode = format.codecProfile;
+    }
+  } catch (error) {
+    console.error("Failed to extract encoding mode:", error);
+  }
+  
+  // Get MIME types
+  const mimeTypes = [];
+  if (file.type) {
+    mimeTypes.push(file.type);
+  }
+  
+  // Add common MIME types for the file extension
+  const fileExt = file.name.split('.').pop()?.toLowerCase();
+  if (fileExt === 'mp3') {
+    mimeTypes.push('audio/mp3', 'audio/x-mp3', 'audio/mpeg', 'audio/mpg', 'audio/x-mpeg', 'application/octet-stream');
+  } else if (fileExt === 'wav') {
+    mimeTypes.push('audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave', 'application/octet-stream');
+  } else if (fileExt === 'm4a') {
+    mimeTypes.push('audio/m4a', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'application/octet-stream');
+  }
+  
   // Try to extract album art
   let albumArt = null;
   if (common.picture && common.picture.length > 0) {
@@ -127,6 +167,8 @@ export async function extractWithMusicMetadata(file: File, basicInfo: Record<str
     audioBitrate: format.bitrate ? Math.round(format.bitrate / 1000) : undefined,
     sampleRate: format.sampleRate,
     channelMode,
+    encodingMode,
+    mimeTypes: mimeTypes.length > 0 ? mimeTypes : undefined,
     
     // ID3 specific information
     composer: common.composer && common.composer.length > 0 ? common.composer[0] : undefined,

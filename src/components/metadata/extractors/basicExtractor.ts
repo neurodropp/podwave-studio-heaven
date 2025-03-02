@@ -22,6 +22,7 @@ export async function extractBasicMetadataWithAudioElement(
       // Try to get audio context information if available
       let sampleRate = undefined;
       let channelMode = undefined;
+      let encodingMode = undefined;
       
       try {
         // Create an AudioContext to get more technical information
@@ -50,6 +51,22 @@ export async function extractBasicMetadataWithAudioElement(
         console.warn("AudioContext extraction failed:", audioContextError);
       }
       
+      // Get MIME types
+      const mimeTypes = [];
+      if (file.type) {
+        mimeTypes.push(file.type);
+      }
+      
+      // Add common MIME types for the file extension
+      const fileExt = file.name.split('.').pop()?.toLowerCase();
+      if (fileExt === 'mp3') {
+        mimeTypes.push('audio/mp3', 'audio/x-mp3', 'audio/mpeg', 'audio/mpg', 'audio/x-mpeg', 'application/octet-stream');
+      } else if (fileExt === 'wav') {
+        mimeTypes.push('audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave', 'application/octet-stream');
+      } else if (fileExt === 'm4a') {
+        mimeTypes.push('audio/m4a', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'application/octet-stream');
+      }
+      
       // Clean up
       URL.revokeObjectURL(objectUrl);
       
@@ -58,6 +75,8 @@ export async function extractBasicMetadataWithAudioElement(
         duration,
         sampleRate,
         channelMode,
+        mimeTypes: mimeTypes.length > 0 ? mimeTypes : undefined,
+        encodingMode,
         extractionMethod: 'AudioElement',
         extractionSuccess: false,
         error: `Failed to extract detailed metadata: ${originalError instanceof Error ? originalError.message : String(originalError)}`,

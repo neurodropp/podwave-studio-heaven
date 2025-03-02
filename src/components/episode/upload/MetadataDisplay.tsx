@@ -39,6 +39,9 @@ export function MetadataDisplay({
             {extendedMetadata.channelMode && (
               <span>• {extendedMetadata.channelMode}</span>
             )}
+            {extendedMetadata.encodingMode && (
+              <span>• {extendedMetadata.encodingMode}</span>
+            )}
           </div>
         </div>
         <Button 

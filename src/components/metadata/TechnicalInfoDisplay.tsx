@@ -27,6 +27,14 @@ export function TechnicalInfoDisplay({ metadata }: TechnicalInfoDisplayProps) {
         
         <span className="font-medium">Channels:</span>
         <span>{metadata.channelMode || 'Unknown'}</span>
+        
+        <span className="font-medium">Encoding Mode:</span>
+        <span>{metadata.encodingMode || 'Unknown'}</span>
+        
+        <span className="font-medium">MIME Types:</span>
+        <span className="break-words">
+          {metadata.mimeTypes ? metadata.mimeTypes.join(', ') : (metadata.fileType || 'Unknown')}
+        </span>
       </div>
     </div>
   );
