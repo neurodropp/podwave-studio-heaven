@@ -78,6 +78,9 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
         <span className="font-medium">Duration:</span>
         <span>{formatDuration(metadata.duration)}</span>
         
+        <span className="font-medium">Encoding Mode:</span>
+        <span>{metadata.encodingMode || 'Unknown'}</span>
+        
         {/* ID3 Tag Information */}
         <span className="font-medium">Title:</span>
         <span>{metadata.title || 'Unknown'}</span>
@@ -126,6 +129,12 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
             <span>{formatDate(metadata.date)}</span>
           </>
         )}
+
+        {/* MIME Types */}
+        <span className="font-medium">MIME Types:</span>
+        <span className="break-words">
+          {metadata.mimeTypes ? metadata.mimeTypes.join(', ') : (metadata.fileType || 'Unknown')}
+        </span>
 
         {/* Extraction method information */}
         <span className="font-medium">Extraction Method:</span>

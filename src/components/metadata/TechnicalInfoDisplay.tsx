@@ -6,6 +6,14 @@ interface TechnicalInfoDisplayProps {
 }
 
 export function TechnicalInfoDisplay({ metadata }: TechnicalInfoDisplayProps) {
+  // Format duration to mm:ss
+  const formatDuration = (seconds?: number) => {
+    if (!seconds && seconds !== 0) return 'Unknown';
+    const mins = Math.floor(seconds / 60);
+    const secs = String(Math.floor(seconds % 60)).padStart(2, '0');
+    return `${mins}:${secs}`;
+  };
+
   return (
     <div className="space-y-2">
       <h3 className="text-lg font-semibold">Technical Details</h3>
@@ -17,7 +25,7 @@ export function TechnicalInfoDisplay({ metadata }: TechnicalInfoDisplayProps) {
         <span>{metadata.fileSize ? (metadata.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : 'Unknown'}</span>
         
         <span className="font-medium">Duration:</span>
-        <span>{metadata.duration ? Math.floor(metadata.duration / 60) + ':' + String(metadata.duration % 60).padStart(2, '0') : 'Unknown'}</span>
+        <span>{formatDuration(metadata.duration)}</span>
         
         <span className="font-medium">Bit Rate:</span>
         <span>{metadata.audioBitrate ? metadata.audioBitrate + ' kbps' : 'Unknown'}</span>
