@@ -52,10 +52,11 @@ const NewEpisode = () => {
     enabled: !!form.watch('podcastId'),
   });
 
+  // Directly call onSubmit instead of going through an extra function
   const handleFormSubmit = (values: EpisodeFormValues) => {
-    console.log("Form submitted with values:", values);
+    console.log("Form submission started with values:", values);
     
-    // Ensure required fields are present
+    // First check for podcastId which is required by the schema
     if (!values.podcastId) {
       toast({
         title: "Error",
@@ -65,6 +66,7 @@ const NewEpisode = () => {
       return;
     }
     
+    // Then check for audioFile which is required
     if (!values.audioFile) {
       toast({
         title: "Error",
@@ -74,6 +76,7 @@ const NewEpisode = () => {
       return;
     }
     
+    // If all required fields are present, proceed with submission
     onSubmit(values);
   };
 

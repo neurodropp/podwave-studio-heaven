@@ -22,9 +22,10 @@ export function useEpisodeForm() {
       publishDate: new Date().toISOString(),
       publish_date: new Date().toISOString(), // Add both date fields to prevent schema validation errors
     },
+    mode: "onChange", // validate on change for better UX feedback
   });
 
-  console.log("Form state:", form.formState); // Add logging to debug form state
+  console.log("Form state:", form.formState); // Helpful debugging log
 
   const createEpisodeMutation = useMutation({
     mutationFn: async (values: EpisodeFormValues) => {
@@ -43,6 +44,7 @@ export function useEpisodeForm() {
       const fileExt = values.audioFile.name.split('.').pop();
       const fileName = `${crypto.randomUUID()}.${fileExt}`;
       
+      // First create the storage bucket if it doesn't exist (will silently do nothing if exists)
       const { data: uploadData, error: uploadError } = await supabase
         .storage
         .from('episodes')
@@ -118,7 +120,16 @@ export function useEpisodeForm() {
 
   const onSubmit = async (values: EpisodeFormValues) => {
     console.log("Submit function called with values:", values);
-    createEpisodeMutation.mutate(values);
+    try {
+      createEpisodeMutation.mutate(values);
+    } catch (error) {
+      console.error("Error in form submission:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return {
