@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import React, { useState, Fragment } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,10 +65,10 @@ export default function MetadataViewer() {
         </h3>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           {id3Fields.map(field => (
-            <React.Fragment key={field}>
+            <Fragment key={field}>
               <span className="font-medium capitalize">{field.replace(/([A-Z])/g, ' $1').trim()}:</span>
               <span>{String(id3Metadata[field])}</span>
-            </React.Fragment>
+            </Fragment>
           ))}
         </div>
         
@@ -77,10 +77,10 @@ export default function MetadataViewer() {
             <h4 className="text-md font-medium mb-2">All ID3v2 Frames</h4>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {Object.keys(id3Metadata.allFrames).map(frameId => (
-                <React.Fragment key={frameId}>
+                <Fragment key={frameId}>
                   <span className="font-medium">{frameId}:</span>
                   <span>{String(id3Metadata.allFrames[frameId])}</span>
-                </React.Fragment>
+                </Fragment>
               ))}
             </div>
           </div>
