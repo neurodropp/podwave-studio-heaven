@@ -4,6 +4,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { extractAudioMetadata } from "@/components/episode/upload/AudioMetadataExtractor";
 import { UseFormReturn } from "react-hook-form";
 import { EpisodeFormValues } from "@/hooks/useWizardState";
+import { supabase } from "@/integrations/supabase/client";
 
 export const ACCEPTED_FILE_TYPES = [
   "audio/mpeg",    // .mp3
