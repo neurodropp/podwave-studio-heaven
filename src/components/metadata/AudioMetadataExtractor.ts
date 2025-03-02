@@ -18,9 +18,6 @@ export async function extractAudioMetadata(file: File): Promise<Record<string, a
     const id3v1 = native['ID3v1'] || [];
     const id3v2 = [...(native['ID3v2.3'] || []), ...(native['ID3v2.4'] || []), ...(native['ID3v2.2'] || [])];
     
-    console.log("ID3v1 tags:", id3v1);
-    console.log("ID3v2 tags:", id3v2);
-    
     // Create a more accessible format for ID3v2 tags
     const id3v2Tags: Record<string, any> = {};
     id3v2.forEach(tag => {
