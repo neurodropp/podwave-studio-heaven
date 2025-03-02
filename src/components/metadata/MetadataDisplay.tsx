@@ -1,8 +1,7 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Album, Clock, FileAudio, Headphones, Info, Music, User } from "lucide-react";
+import { FileAudio, Music, User, Album } from "lucide-react";
 
 interface MetadataDisplayProps {
   audioFile: File;
@@ -68,21 +67,25 @@ export function MetadataDisplay({ audioFile, metadata }: MetadataDisplayProps) {
                   : 'Unknown'}
               </div>
             </div>
-            
-            {metadata.composer && (
-              <div className="space-y-1">
-                <div className="text-sm text-gray-500">Composer</div>
-                <div className="font-medium">{metadata.composer}</div>
-              </div>
-            )}
-            
-            {metadata.publisher && (
-              <div className="space-y-1">
-                <div className="text-sm text-gray-500">Publisher</div>
-                <div className="font-medium">{metadata.publisher}</div>
-              </div>
-            )}
           </div>
+          
+          {metadata.lyrics && (
+            <div className="mt-4 space-y-1">
+              <div className="text-sm text-gray-500">Lyrics</div>
+              <div className="whitespace-pre-wrap bg-gray-50 p-3 rounded-md text-sm mt-1 max-h-40 overflow-y-auto">
+                {metadata.lyrics}
+              </div>
+            </div>
+          )}
+          
+          {metadata.comment && (
+            <div className="mt-4 space-y-1">
+              <div className="text-sm text-gray-500">Comment</div>
+              <div className="whitespace-pre-wrap bg-gray-50 p-3 rounded-md text-sm mt-1">
+                {metadata.comment}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -97,12 +100,12 @@ export function MetadataDisplay({ audioFile, metadata }: MetadataDisplayProps) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <div className="text-sm text-gray-500">File Name</div>
-              <div className="font-medium">{metadata.fileName}</div>
+              <div className="font-medium">{audioFile.name}</div>
             </div>
             
             <div className="space-y-1">
               <div className="text-sm text-gray-500">File Size</div>
-              <div className="font-medium">{formatFileSize(metadata.fileSize)}</div>
+              <div className="font-medium">{formatFileSize(audioFile.size)}</div>
             </div>
             
             <div className="space-y-1">
@@ -112,157 +115,46 @@ export function MetadataDisplay({ audioFile, metadata }: MetadataDisplayProps) {
             
             <div className="space-y-1">
               <div className="text-sm text-gray-500">Format</div>
-              <div className="font-medium">{metadata.fileType?.split('/')[1]?.toUpperCase() || 'Unknown'}</div>
-            </div>
-            
-            <div className="space-y-1">
-              <div className="text-sm text-gray-500">Bit Rate</div>
-              <div className="font-medium">{metadata.audioBitrate ? `${metadata.audioBitrate} kbps` : 'Unknown'}</div>
-            </div>
-            
-            <div className="space-y-1">
-              <div className="text-sm text-gray-500">Sample Rate</div>
-              <div className="font-medium">{metadata.sampleRate ? `${metadata.sampleRate / 1000} kHz` : 'Unknown'}</div>
-            </div>
-            
-            <div className="space-y-1">
-              <div className="text-sm text-gray-500">Channel Mode</div>
-              <div className="font-medium">{metadata.channelMode || 'Unknown'}</div>
+              <div className="font-medium">{audioFile.type.split('/')[1]?.toUpperCase() || 'Unknown'}</div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Additional ID3 Tags */}
-      {metadata.subtitle || metadata.contentGroupDescription || metadata.language || 
-       metadata.initialKey || metadata.mediaType || metadata.lyrics ? (
+      {metadata.composer || metadata.copyright || metadata.publisher ? (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
-              <Info className="h-5 w-5 text-blue-500" />
-              Additional ID3 Information
+              <User className="h-5 w-5 text-blue-500" />
+              Additional Information
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-4">
-              {metadata.subtitle && (
+              {metadata.composer && (
                 <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Subtitle</div>
-                  <div className="font-medium">{metadata.subtitle}</div>
+                  <div className="text-sm text-gray-500">Composer</div>
+                  <div className="font-medium">{metadata.composer}</div>
                 </div>
               )}
               
-              {metadata.contentGroupDescription && (
+              {metadata.publisher && (
                 <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Content Group</div>
-                  <div className="font-medium">{metadata.contentGroupDescription}</div>
+                  <div className="text-sm text-gray-500">Publisher</div>
+                  <div className="font-medium">{metadata.publisher}</div>
                 </div>
               )}
               
-              {metadata.language && (
-                <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Language</div>
-                  <div className="font-medium">{metadata.language}</div>
-                </div>
-              )}
-              
-              {metadata.initialKey && (
-                <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Initial Key</div>
-                  <div className="font-medium">{metadata.initialKey}</div>
-                </div>
-              )}
-              
-              {metadata.mediaType && (
-                <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Media Type</div>
-                  <div className="font-medium">{metadata.mediaType}</div>
-                </div>
-              )}
-              
-              {metadata.bpm && (
-                <div className="space-y-1">
-                  <div className="text-sm text-gray-500">BPM</div>
-                  <div className="font-medium">{metadata.bpm}</div>
-                </div>
-              )}
-            </div>
-            
-            {metadata.lyrics && (
-              <div className="mt-4 space-y-1">
-                <div className="text-sm text-gray-500">Lyrics</div>
-                <div className="whitespace-pre-wrap bg-gray-50 p-3 rounded-md text-sm mt-1 max-h-40 overflow-y-auto">
-                  {metadata.lyrics}
-                </div>
-              </div>
-            )}
-            
-            {metadata.comment && (
-              <div className="mt-4 space-y-1">
-                <div className="text-sm text-gray-500">Comment</div>
-                <div className="whitespace-pre-wrap bg-gray-50 p-3 rounded-md text-sm mt-1">
-                  {metadata.comment}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {/* Original Media Information */}
-      {metadata.originalAlbum || metadata.originalArtist || metadata.originalTitle || metadata.originalFilename ? (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Album className="h-5 w-5 text-blue-500" />
-              Original Media Information
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-4">
-              {metadata.originalTitle && (
-                <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Original Title</div>
-                  <div className="font-medium">{metadata.originalTitle}</div>
-                </div>
-              )}
-              
-              {metadata.originalArtist && (
-                <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Original Artist</div>
-                  <div className="font-medium">{metadata.originalArtist}</div>
-                </div>
-              )}
-              
-              {metadata.originalAlbum && (
-                <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Original Album</div>
-                  <div className="font-medium">{metadata.originalAlbum}</div>
-                </div>
-              )}
-              
-              {metadata.originalFilename && (
-                <div className="space-y-1">
-                  <div className="text-sm text-gray-500">Original Filename</div>
-                  <div className="font-medium">{metadata.originalFilename}</div>
+              {metadata.copyright && (
+                <div className="space-y-1 col-span-2">
+                  <div className="text-sm text-gray-500">Copyright</div>
+                  <div className="font-medium">{metadata.copyright}</div>
                 </div>
               )}
             </div>
           </CardContent>
         </Card>
       ) : null}
-
-      {/* Rights Information */}
-      {metadata.rights && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Copyright Information</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-sm">{metadata.rights}</div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }

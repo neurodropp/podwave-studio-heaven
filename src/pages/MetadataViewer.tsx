@@ -1,5 +1,5 @@
 
-import React, { useState, Fragment } from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,43 +48,27 @@ export default function MetadataViewer() {
   };
 
   const renderID3SpecificMetadata = () => {
-    if (!metadata.rawId3Metadata) return null;
-    
-    const id3Metadata = metadata.rawId3Metadata;
-    const id3Fields = Object.keys(id3Metadata).filter(key => 
-      typeof id3Metadata[key] !== 'object' && key !== 'allFrames'
-    );
-    
-    if (id3Fields.length === 0) return null;
+    const id3v2Tags = metadata.id3v2Tags;
+    if (!id3v2Tags || Object.keys(id3v2Tags).length === 0) return null;
     
     return (
       <div className="space-y-2">
         <h3 className="text-lg font-semibold flex items-center gap-2">
           <Music className="h-5 w-5 text-blue-500" />
-          ID3 Metadata
+          ID3v2 Tags
         </h3>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-          {id3Fields.map(field => (
-            <Fragment key={field}>
-              <span className="font-medium capitalize">{field.replace(/([A-Z])/g, ' $1').trim()}:</span>
-              <span>{String(id3Metadata[field])}</span>
-            </Fragment>
+          {Object.entries(id3v2Tags).map(([key, value]) => (
+            <React.Fragment key={key}>
+              <span className="font-medium">{key}:</span>
+              <span>
+                {typeof value === 'object' 
+                  ? 'Complex data (see raw view)' 
+                  : String(value)}
+              </span>
+            </React.Fragment>
           ))}
         </div>
-        
-        {id3Metadata.allFrames && Object.keys(id3Metadata.allFrames).length > 0 && (
-          <div className="mt-4">
-            <h4 className="text-md font-medium mb-2">All ID3v2 Frames</h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              {Object.keys(id3Metadata.allFrames).map(frameId => (
-                <Fragment key={frameId}>
-                  <span className="font-medium">{frameId}:</span>
-                  <span>{String(id3Metadata.allFrames[frameId])}</span>
-                </Fragment>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     );
   };
@@ -211,9 +195,6 @@ export default function MetadataViewer() {
                           
                           <span className="font-medium">Channels:</span>
                           <span>{metadata.channelMode || 'Unknown'}</span>
-                          
-                          <span className="font-medium">Encoder:</span>
-                          <span>{metadata.encoderSettings || 'Unknown'}</span>
                         </div>
                       </div>
                     </TabsContent>
