@@ -1,6 +1,9 @@
 
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { Info, Trash2 } from "lucide-react";
+import { formatFileSize } from "@/lib/utils";
+import { formatDuration } from "@/utils/dateFilters";
+import { PodcastOption } from "@/hooks/useEpisodeUpload";
 
 interface MetadataDisplayProps {
   audioFile: File;
@@ -10,11 +13,7 @@ interface MetadataDisplayProps {
   onDeleteFile: () => void;
   showPodcastSelector: boolean;
   onPodcastSelect: (podcastId: string) => void;
-  podcasts: {
-    id: string;
-    title: string;
-    publisher_name?: string;
-  }[];
+  podcasts: PodcastOption[];
 }
 
 export function MetadataDisplay({
@@ -23,66 +22,32 @@ export function MetadataDisplay({
   fileSize,
   metadataMessage,
   onDeleteFile,
-  showPodcastSelector,
-  onPodcastSelect,
-  podcasts
 }: MetadataDisplayProps) {
-  const formatBytes = (bytes: number): string => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
-
   return (
-    <div className="rounded-lg border bg-card p-4">
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
-          <p className="text-sm font-medium">File Information</p>
-          <p className="text-sm text-gray-500">Name: {audioFile.name}</p>
-          {duration && (
-            <p className="text-sm text-gray-500">
-              Duration: {Math.floor(duration / 60)}:{(duration % 60).toString().padStart(2, '0')}
-            </p>
-          )}
-          {fileSize && (
-            <p className="text-sm text-gray-500">Size: {formatBytes(fileSize)}</p>
-          )}
-          {metadataMessage && (
-            <p className="text-sm text-emerald-600">{metadataMessage}</p>
-          )}
+    <div className="p-4 border border-gray-200 rounded-md bg-gray-50">
+      <div className="flex justify-between items-start mb-2">
+        <div>
+          <h4 className="font-medium text-gray-900">{audioFile.name}</h4>
+          <div className="flex gap-2 text-sm text-gray-500 mt-1">
+            {fileSize && <span>{formatFileSize(fileSize)}</span>}
+            {duration && <span>• {formatDuration(duration)}</span>}
+            <span>• {audioFile.type.split('/')[1].toUpperCase()}</span>
+          </div>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
+        <Button 
+          variant="ghost" 
+          size="sm" 
           onClick={onDeleteFile}
-          className="h-8 w-8"
+          className="text-gray-500 hover:text-red-500"
         >
-          <X className="h-4 w-4" />
+          <Trash2 className="h-4 w-4" />
         </Button>
       </div>
       
-      {showPodcastSelector && (
-        <div className="mt-4 pt-4 border-t border-gray-200">
-          <p className="text-sm font-medium mb-2">Select Podcast</p>
-          <p className="text-xs text-gray-500 mb-2">
-            The podcast name from the audio file metadata couldn't be matched.
-            Please select the correct podcast:
-          </p>
-          
-          <select 
-            className="w-full h-10 px-3 py-2 text-sm rounded-md border border-input bg-background"
-            onChange={(e) => onPodcastSelect(e.target.value)}
-          >
-            <option value="">Select a podcast</option>
-            {podcasts.map((podcast) => (
-              <option key={podcast.id} value={podcast.id}>
-                {podcast.title} {podcast.publisher_name ? `(${podcast.publisher_name})` : ''}
-              </option>
-            ))}
-          </select>
+      {metadataMessage && (
+        <div className="mt-3 text-sm bg-blue-50 p-2 rounded flex items-start">
+          <Info className="h-4 w-4 text-blue-500 mr-1 mt-0.5 flex-shrink-0" />
+          <span className="text-blue-700">{metadataMessage}</span>
         </div>
       )}
     </div>
