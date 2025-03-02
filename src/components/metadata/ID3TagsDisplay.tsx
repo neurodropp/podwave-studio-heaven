@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Music } from "lucide-react";
+import { formatDuration, formatFileSize, formatDate, formatSampleRate } from '@/utils/metadataFormatters';
 
 interface ID3TagsDisplayProps {
   metadata: Record<string, any>;
@@ -18,31 +19,6 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
       </div>
     );
   }
-  
-  // Format duration to mm:ss
-  const formatDuration = (seconds?: number) => {
-    if (!seconds && seconds !== 0) return 'Unknown';
-    const mins = Math.floor(seconds / 60);
-    const secs = String(Math.floor(seconds % 60)).padStart(2, '0');
-    return `${mins}:${secs}`;
-  };
-
-  // Format file size to MB
-  const formatFileSize = (bytes?: number) => {
-    if (!bytes) return 'Unknown';
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  };
-  
-  // Format date
-  const formatDate = (date: any) => {
-    if (!date) return 'Unknown';
-    
-    if (date instanceof Date) {
-      return date.toLocaleString();
-    }
-    
-    return String(date);
-  };
   
   return (
     <div className="space-y-4">
@@ -70,7 +46,7 @@ export function ID3TagsDisplay({ metadata }: ID3TagsDisplayProps) {
         <span>{metadata.audioBitrate ? `${metadata.audioBitrate} kbps` : 'Unknown'}</span>
         
         <span className="font-medium">Sample Rate:</span>
-        <span>{metadata.sampleRate ? `${metadata.sampleRate / 1000} kHz` : 'Unknown'}</span>
+        <span>{formatSampleRate(metadata.sampleRate)}</span>
         
         <span className="font-medium">Channel Mode:</span>
         <span>{metadata.channelMode || 'Unknown'}</span>

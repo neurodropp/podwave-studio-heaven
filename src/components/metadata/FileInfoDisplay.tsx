@@ -2,6 +2,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileAudio } from "lucide-react";
+import { formatDuration, formatFileSize } from '@/utils/metadataFormatters';
 
 interface FileInfoDisplayProps {
   audioFile: File;
@@ -9,20 +10,6 @@ interface FileInfoDisplayProps {
 }
 
 export function FileInfoDisplay({ audioFile, metadata }: FileInfoDisplayProps) {
-  // Format duration to mm:ss
-  const formatDuration = (seconds?: number) => {
-    if (!seconds) return 'Unknown';
-    const mins = Math.floor(seconds / 60);
-    const secs = String(Math.floor(seconds % 60)).padStart(2, '0');
-    return `${mins}:${secs}`;
-  };
-
-  // Format file size to MB
-  const formatFileSize = (bytes?: number) => {
-    if (!bytes) return 'Unknown';
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  };
-
   return (
     <Card>
       <CardHeader className="pb-2">
