@@ -58,6 +58,8 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
   const duration = form.watch('duration');
   const fileSize = form.watch('fileSize');
 
+  console.log("Form values:", form.getValues()); // Add logging to debug form values
+
   return (
     <div className="space-y-6">
       <FormField

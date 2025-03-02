@@ -20,15 +20,26 @@ export function useEpisodeForm() {
       type: "full",
       explicit: "false",
       publishDate: new Date().toISOString(),
+      publish_date: new Date().toISOString(), // Add both date fields to prevent schema validation errors
     },
   });
 
+  console.log("Form state:", form.formState); // Add logging to debug form state
+
   const createEpisodeMutation = useMutation({
     mutationFn: async (values: EpisodeFormValues) => {
+      console.log("Starting mutation with values:", values); // Debug log
+      
       if (!values.audioFile) {
         throw new Error("Audio file is required");
       }
 
+      if (!values.podcastId) {
+        throw new Error("Podcast selection is required");
+      }
+
+      console.log("About to upload file:", values.audioFile);
+      
       const fileExt = values.audioFile.name.split('.').pop();
       const fileName = `${crypto.randomUUID()}.${fileExt}`;
       
@@ -37,39 +48,55 @@ export function useEpisodeForm() {
         .from('episodes')
         .upload(fileName, values.audioFile);
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error("Upload error:", uploadError);
+        throw uploadError;
+      }
+
+      console.log("File uploaded successfully:", uploadData);
 
       const { data: { publicUrl } } = supabase
         .storage
         .from('episodes')
         .getPublicUrl(fileName);
 
+      console.log("Public URL generated:", publicUrl);
+
+      const episodeData = {
+        podcast_id: values.podcastId,
+        title: values.title,
+        description: values.description,
+        episode_number: values.episodeNumber,
+        season_number: values.season,
+        type: values.type,
+        explicit: values.explicit === 'true',
+        audio_url: publicUrl,
+        image_url: values.imageUrl,
+        duration: values.duration || 0,
+        publish_date: values.publishDate || new Date().toISOString(),
+        host: values.host,
+        editor: values.editor,
+        producer: values.producer,
+        guest: values.guest,
+        sound_designer: values.sound_designer,
+        sound_engineer: values.sound_engineer,
+        scriptwriter: values.scriptwriter,
+      };
+
+      console.log("Episode data to insert:", episodeData);
+
       const { data, error } = await supabase
         .from('episodes')
-        .insert({
-          podcast_id: values.podcastId,
-          title: values.title,
-          description: values.description,
-          episode_number: values.episodeNumber,
-          season_number: values.season,
-          type: values.type,
-          explicit: values.explicit === 'true',
-          audio_url: publicUrl,
-          image_url: values.imageUrl,
-          duration: values.duration || 0,
-          publish_date: values.publishDate || new Date().toISOString(),
-          host: values.host,
-          editor: values.editor,
-          producer: values.producer,
-          guest: values.guest,
-          sound_designer: values.sound_designer,
-          sound_engineer: values.sound_engineer,
-          scriptwriter: values.scriptwriter,
-        })
+        .insert(episodeData)
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error("Insert error:", error);
+        throw error;
+      }
+
+      console.log("Episode created successfully:", data);
       return data;
     },
     onSuccess: (data) => {
@@ -80,6 +107,7 @@ export function useEpisodeForm() {
       navigate(`/episode/${data.id}`);
     },
     onError: (error: Error) => {
+      console.error("Mutation error:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to create episode. Please try again.",
@@ -89,6 +117,7 @@ export function useEpisodeForm() {
   });
 
   const onSubmit = async (values: EpisodeFormValues) => {
+    console.log("Submit function called with values:", values);
     createEpisodeMutation.mutate(values);
   };
 

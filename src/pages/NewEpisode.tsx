@@ -9,12 +9,31 @@ import { EpisodeFormSections } from "@/components/episode/form/EpisodeFormSectio
 import { useEpisodeForm } from "@/hooks/useEpisodeForm";
 import * as z from "zod";
 import { episodeSchema } from "@/types/podcast";
+import { toast } from "@/components/ui/use-toast";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 
 const NewEpisode = () => {
   const navigate = useNavigate();
   const { form, onSubmit, isPending } = useEpisodeForm();
+
+  // Check authentication
+  useQuery({
+    queryKey: ['auth-check'],
+    queryFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to create an episode",
+          variant: "destructive",
+        });
+        navigate("/login");
+        throw new Error("Not authenticated");
+      }
+      return true;
+    },
+  });
 
   const { data: podcastData } = useQuery({
     queryKey: ['podcast', form.watch('podcastId')],
@@ -32,6 +51,31 @@ const NewEpisode = () => {
     },
     enabled: !!form.watch('podcastId'),
   });
+
+  const handleFormSubmit = (values: EpisodeFormValues) => {
+    console.log("Form submitted with values:", values);
+    
+    // Ensure required fields are present
+    if (!values.podcastId) {
+      toast({
+        title: "Error",
+        description: "Please select a podcast",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!values.audioFile) {
+      toast({
+        title: "Error",
+        description: "Please upload an audio file",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    onSubmit(values);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
@@ -53,7 +97,7 @@ const NewEpisode = () => {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
             <EpisodeFormSections 
               form={form} 
               podcastId={form.watch('podcastId')}
