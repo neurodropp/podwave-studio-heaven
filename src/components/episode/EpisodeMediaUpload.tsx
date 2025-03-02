@@ -88,9 +88,6 @@ export function EpisodeMediaUpload({ form }: EpisodeMediaUploadProps) {
                     fileSize={fileSize}
                     metadataMessage={metadataMessage}
                     onDeleteFile={handleDeleteFile}
-                    showPodcastSelector={false}
-                    onPodcastSelect={() => {}}
-                    podcasts={[]}
                   />
                 )}
               </div>

@@ -1,13 +1,12 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { UploadDropzone } from "@/components/episode/upload/UploadDropzone";
 import { MetadataDisplay } from "@/components/episode/upload/MetadataDisplay";
-import { extractAudioMetadata } from "@/components/episode/upload/AudioMetadataExtractor";
 import { useToast } from "@/components/ui/use-toast";
 import { UseFormReturn } from "react-hook-form";
 import { EpisodeFormValues } from "@/hooks/useWizardState";
+import { extractAudioMetadata } from "@/components/episode/upload/AudioMetadataExtractor";
 
 interface EpisodeUploadStepProps {
   episodeForm: UseFormReturn<EpisodeFormValues>;
@@ -150,9 +149,6 @@ export function EpisodeUploadStep({
             fileSize={fileSize}
             metadataMessage={metadataMessage}
             onDeleteFile={handleDeleteFile}
-            showPodcastSelector={false}
-            onPodcastSelect={() => {}}
-            podcasts={[]}
           />
         )}
       </div>

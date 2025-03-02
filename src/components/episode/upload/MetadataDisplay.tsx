@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Info, Trash2 } from "lucide-react";
 import { formatFileSize } from "@/lib/utils";
 import { formatDuration } from "@/utils/dateFilters";
-import { PodcastOption } from "@/hooks/useEpisodeUpload";
 
 interface MetadataDisplayProps {
   audioFile: File;
@@ -11,9 +10,6 @@ interface MetadataDisplayProps {
   fileSize?: number;
   metadataMessage: string | null;
   onDeleteFile: () => void;
-  showPodcastSelector: boolean;
-  onPodcastSelect: (podcastId: string) => void;
-  podcasts: PodcastOption[];
 }
 
 export function MetadataDisplay({
