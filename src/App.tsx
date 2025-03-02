@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,6 +28,7 @@ import UserAccount from "./pages/UserAccount";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import Wizard from "./pages/Wizard";
 import PublishGuide from "./pages/PublishGuide";
+import MetadataViewer from "./pages/MetadataViewer"; // Import the new metadata viewer page
 
 // Import new public pages
 import Home from "./pages/public/Home";
@@ -66,6 +68,9 @@ const App = () => {
             <Route path="/about" element={<About />} />
             <Route path="/wizard" element={<Wizard />} />
             <Route path="/publish-guide" element={<PublishGuide />} />
+            
+            {/* Metadata Viewer - Public Access */}
+            <Route path="/metadata-viewer" element={<MetadataViewer />} />
 
             {/* Protected Routes */}
             <Route element={<AuthWrapper><Outlet /></AuthWrapper>}>
