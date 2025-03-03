@@ -8,6 +8,7 @@ import { UploadDropzone } from "./upload/UploadDropzone";
 import { MetadataDisplay } from "./upload/MetadataDisplay";
 import { PodcastSelector } from "./upload/PodcastSelector";
 import { useEpisodeUpload, PodcastOption } from "@/hooks/useEpisodeUpload";
+import { extractAudioMetadata } from "@/components/metadata/AudioMetadataExtractor";
 
 interface EpisodeMediaUploadProps {
   form: UseFormReturn<EpisodeFormValues>;
