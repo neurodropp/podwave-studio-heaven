@@ -21,6 +21,9 @@ export interface ExtractedMetadata {
   audioBitrate?: number;
   sampleRate?: number;
   channelMode?: string;
+  numberOfChannels?: number;
+  encodingMode?: string;
+  mimeTypes?: string[];
   
   // Extended metadata
   year?: number;

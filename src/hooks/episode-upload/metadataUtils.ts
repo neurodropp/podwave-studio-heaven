@@ -1,5 +1,5 @@
 
-import { extractAudioMetadata } from "@/components/episode/upload/AudioMetadataExtractor";
+import { extractAudioMetadata, ExtractedMetadata } from "@/components/episode/upload/AudioMetadataExtractor";
 import { UseFormReturn } from "react-hook-form";
 import { EpisodeFormValues } from "@/hooks/useWizardState";
 import { PodcastOption } from "./types";
@@ -43,7 +43,9 @@ export async function processAudioMetadata(
   if (metadata.genre) extendedMetadata.genre = metadata.genre;
   if (metadata.composer) extendedMetadata.composer = metadata.composer;
   if (metadata.comment) extendedMetadata.comment = metadata.comment;
-  if (metadata.numberOfChannels) extendedMetadata.numberOfChannels = metadata.numberOfChannels;
+  
+  // Add the new properties that were causing errors
+  if (metadata.numberOfChannels !== undefined) extendedMetadata.numberOfChannels = metadata.numberOfChannels;
   if (metadata.encodingMode) extendedMetadata.encodingMode = metadata.encodingMode;
   if (metadata.mimeTypes) extendedMetadata.mimeTypes = metadata.mimeTypes;
   if (metadata.duration) extendedMetadata.duration = metadata.duration;
