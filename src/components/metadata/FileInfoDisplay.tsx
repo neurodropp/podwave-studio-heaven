@@ -2,7 +2,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileAudio } from "lucide-react";
-import { formatDuration, formatFileSize } from '@/utils/metadataFormatters';
+import { formatDuration, formatFileSize, getChannelMode, formatSampleRate } from '@/utils/metadataFormatters';
 
 interface FileInfoDisplayProps {
   audioFile: File;
@@ -38,6 +38,16 @@ export function FileInfoDisplay({ audioFile, metadata }: FileInfoDisplayProps) {
           <div className="space-y-1">
             <div className="text-sm text-gray-500">Format</div>
             <div className="font-medium">{audioFile.type.split('/')[1]?.toUpperCase() || 'Unknown'}</div>
+          </div>
+          
+          <div className="space-y-1">
+            <div className="text-sm text-gray-500">Sample Rate</div>
+            <div className="font-medium">{formatSampleRate(metadata.sampleRate)}</div>
+          </div>
+          
+          <div className="space-y-1">
+            <div className="text-sm text-gray-500">Channels</div>
+            <div className="font-medium">{getChannelMode(metadata.numberOfChannels)}</div>
           </div>
         </div>
       </CardContent>

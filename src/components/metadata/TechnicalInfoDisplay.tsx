@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Info } from 'lucide-react';
-import { formatDuration, formatFileSize, formatSampleRate } from '@/utils/metadataFormatters';
+import { formatDuration, formatFileSize, formatSampleRate, getChannelMode } from '@/utils/metadataFormatters';
 
 interface TechnicalInfoDisplayProps {
   metadata: Record<string, any>;
@@ -31,7 +31,7 @@ export function TechnicalInfoDisplay({ metadata }: TechnicalInfoDisplayProps) {
         <span>{formatSampleRate(metadata.sampleRate)}</span>
         
         <span className="font-medium">Channels:</span>
-        <span>{metadata.channelMode || 'Unknown'}</span>
+        <span>{metadata.channelMode || getChannelMode(metadata.numberOfChannels)}</span>
         
         <span className="font-medium">Encoding Mode:</span>
         <span>{metadata.encodingMode || 'Unknown'}</span>

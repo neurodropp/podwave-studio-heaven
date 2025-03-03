@@ -10,6 +10,7 @@ import {
   PodcastOption 
 } from "./episode-upload/types";
 import { supabase } from "@/integrations/supabase/client";
+import { autoFillEpisodeData } from "@/utils/metadataFormatters";
 
 // Re-export types and constants for backward compatibility
 export { ACCEPTED_FILE_TYPES };
@@ -68,7 +69,15 @@ export function useEpisodeUpload({
         setMetadataMessage(`Metadata extracted: ${metadataInfo.join(' | ')}`);
         setHasExtractedMetadata(true);
       } else {
-        setMetadataMessage("No metadata found in file. Please fill in the details manually.");
+        // Try to auto-fill more fields if minimal metadata was found
+        const autoFilledFields = autoFillEpisodeData(metadata, form);
+        
+        if (autoFilledFields.length > 0) {
+          setMetadataMessage(`Auto-filled fields: ${autoFilledFields.join(', ')}`);
+          setHasExtractedMetadata(true);
+        } else {
+          setMetadataMessage("No metadata found in file. Please fill in the details manually.");
+        }
       }
       
       // Setup audio element for duration extraction

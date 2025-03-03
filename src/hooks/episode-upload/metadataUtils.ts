@@ -3,6 +3,7 @@ import { extractAudioMetadata } from "@/components/episode/upload/AudioMetadataE
 import { UseFormReturn } from "react-hook-form";
 import { EpisodeFormValues } from "@/hooks/useWizardState";
 import { PodcastOption } from "./types";
+import { autoFillEpisodeData } from "@/utils/metadataFormatters";
 
 /**
  * Processes metadata from an audio file and updates form values
@@ -42,13 +43,24 @@ export async function processAudioMetadata(
   if (metadata.genre) extendedMetadata.genre = metadata.genre;
   if (metadata.composer) extendedMetadata.composer = metadata.composer;
   if (metadata.comment) extendedMetadata.comment = metadata.comment;
+  if (metadata.numberOfChannels) extendedMetadata.numberOfChannels = metadata.numberOfChannels;
+  if (metadata.encodingMode) extendedMetadata.encodingMode = metadata.encodingMode;
+  if (metadata.mimeTypes) extendedMetadata.mimeTypes = metadata.mimeTypes;
+  if (metadata.duration) extendedMetadata.duration = metadata.duration;
+  if (metadata.fileSize) extendedMetadata.fileSize = metadata.fileSize;
   
-  // Process title (from title tag)
-  if (metadata.title) {
-    console.log("Setting title to:", metadata.title);
-    form.setValue('title', metadata.title);
+  // Try to auto-fill form with all available metadata
+  const autoFilledFields = autoFillEpisodeData(metadata, form);
+  
+  if (autoFilledFields.length > 0) {
     metadataFound = true;
-    metadataInfo.push(`Title: ${metadata.title}`);
+    metadataInfo = autoFilledFields.map(field => {
+      if (field === 'Title') return `Title: ${metadata.title}`;
+      if (field === 'Season' && metadata.album) return `Season: ${metadata.album}`;
+      if (field === 'Episode Number') return `Episode: ${metadata.trackNumber}`;
+      if (field === 'Podcast (needs selection)') return `Artist: ${metadata.artist}`;
+      return field;
+    });
   }
   
   // Try to find matching podcast in the database (from artist tag)
@@ -78,79 +90,19 @@ export async function processAudioMetadata(
       console.log("Found matching podcast:", matchingPodcast.title);
       form.setValue('podcastId', matchingPodcast.id);
       podcastFound = true;
-      metadataInfo.push(`Podcast: ${matchingPodcast.title}`);
+      
+      // Update the metadataInfo if we found a podcast match
+      const podcastInfoIndex = metadataInfo.findIndex(info => info.startsWith('Artist:'));
+      if (podcastInfoIndex >= 0) {
+        metadataInfo[podcastInfoIndex] = `Podcast: ${matchingPodcast.title}`;
+      } else {
+        metadataInfo.push(`Podcast: ${matchingPodcast.title}`);
+      }
     } else {
       // If podcast not found in database, mark for selection
       console.log("No matching podcast found, showing selector");
       podcastToSelect = true;
-      metadataInfo.push(`Podcast: ${metadata.artist} (unmatched)`);
     }
-  }
-  
-  // Process season from album field
-  if (metadata.album) {
-    // Try to extract season number from album
-    // Look for patterns like "Season 1", "S01", "Series 2", etc.
-    const seasonPatterns = [
-      /season\s*(\d{1,2})/i,  // Season 1, season1
-      /s\s*(\d{1,2})/i,       // S 1, S1
-      /series\s*(\d{1,2})/i,  // Series 1
-      /(\d{1,2})/             // Just the number as fallback
-    ];
-    
-    let seasonNumber = null;
-    for (const pattern of seasonPatterns) {
-      const match = metadata.album.match(pattern);
-      if (match) {
-        seasonNumber = parseInt(match[1], 10);
-        break;
-      }
-    }
-    
-    if (seasonNumber) {
-      console.log("Setting season to:", seasonNumber);
-      form.setValue('season', seasonNumber);
-      metadataFound = true;
-      metadataInfo.push(`Season: ${seasonNumber}`);
-    } else {
-      metadataInfo.push(`Album: ${metadata.album}`);
-    }
-  }
-  
-  // Process episode number from track number
-  if (metadata.trackNumber) {
-    console.log("Setting episode number to:", metadata.trackNumber);
-    form.setValue('episodeNumber', metadata.trackNumber);
-    metadataFound = true;
-    
-    if (metadata.totalTracks) {
-      metadataInfo.push(`Episode: ${metadata.trackNumber}/${metadata.totalTracks}`);
-    } else {
-      metadataInfo.push(`Episode: ${metadata.trackNumber}`);
-    }
-  }
-  
-  // Process publish date
-  if (metadata.publishDate) {
-    console.log("Setting publish date to:", metadata.publishDate.toISOString());
-    form.setValue('publishDate', metadata.publishDate.toISOString());
-    form.setValue('publish_date', metadata.publishDate.toISOString());
-    metadataFound = true;
-    metadataInfo.push(`Date: ${metadata.publishDate.toLocaleDateString()}`);
-  }
-  
-  // Set duration directly if available from metadata
-  if (metadata.duration) {
-    console.log("Setting duration from metadata:", metadata.duration);
-    form.setValue('duration', metadata.duration);
-  }
-  
-  // Add copyright information to description if available
-  if (metadata.rights && !form.getValues('description')) {
-    const description = `${form.getValues('description') || ''}\n\n${metadata.rights}`.trim();
-    form.setValue('description', description);
-    metadataFound = true;
-    // Don't add to metadataInfo since we already display rights separately
   }
   
   console.log("Metadata processing complete. Found:", metadataFound, "Podcast found:", podcastFound);
