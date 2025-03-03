@@ -25,17 +25,31 @@ const PublicPodcast = () => {
   const { data: podcast, isLoading } = useQuery({
     queryKey: ['public-podcast', id],
     queryFn: async () => {
-      const { data, error } = await supabase
+      if (!id) throw new Error('Podcast ID is required');
+
+      // First fetch the podcast details
+      const { data: podcastData, error: podcastError } = await supabase
         .from('podcasts')
-        .select(`
-          *,
-          episodes(*)
-        `)
+        .select('*')
         .eq('id', id)
         .single();
 
-      if (error) throw error;
-      return data;
+      if (podcastError) throw podcastError;
+      
+      // Then fetch the episodes associated with this podcast
+      const { data: episodesData, error: episodesError } = await supabase
+        .from('episodes')
+        .select('*')
+        .eq('podcast_id', id)
+        .order('publish_date', { ascending: false });
+      
+      if (episodesError) throw episodesError;
+      
+      // Return combined data
+      return {
+        ...podcastData,
+        episodes: episodesData || []
+      };
     },
   });
 

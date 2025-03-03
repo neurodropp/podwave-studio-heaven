@@ -18,12 +18,18 @@ export const usePodcastData = (id: string | undefined) => {
       }
 
       // Get the podcast data with all episode fields
+      // Make sure to explicitly select all fields from episodes
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
           *,
           publisher:publishers(id, name),
-          episodes(*)
+          episodes(
+            id, title, description, audio_url, duration, 
+            episode_number, season_number, publish_date, 
+            explicit, view_count, type, image_url, author, 
+            publisher_name, created_at, updated_at
+          )
         `)
         .eq('id', id)
         .single();

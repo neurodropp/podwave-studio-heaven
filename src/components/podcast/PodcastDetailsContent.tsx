@@ -1,4 +1,3 @@
-
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
@@ -76,6 +75,11 @@ export const PodcastDetailsContent = ({
 
   // Filter episodes that have been published
   const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
+  
+  console.log('Podcast data:', podcast);
+  console.log('Episodes:', episodes);
+  console.log('Transformed episodes:', transformedEpisodes);
+  console.log('Published episodes:', publishedEpisodes);
 
   // Ensure platforms is an array before passing it to PodcastPlatforms
   const platforms = Array.isArray(podcast.platforms) ? podcast.platforms : [];
