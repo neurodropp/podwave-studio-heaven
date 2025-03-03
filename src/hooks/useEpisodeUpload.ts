@@ -9,7 +9,6 @@ import {
   UseEpisodeUploadReturn,
   PodcastOption 
 } from "./episode-upload/types";
-import { supabase } from "@/integrations/supabase/client";
 import { autoFillEpisodeData } from "@/utils/metadataFormatters";
 
 // Re-export types and constants for backward compatibility
