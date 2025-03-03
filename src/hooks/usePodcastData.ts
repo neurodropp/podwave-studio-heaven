@@ -17,8 +17,9 @@ export const usePodcastData = (id: string | undefined) => {
         throw new Error('Not authenticated');
       }
 
+      console.log('Fetching podcast data for ID:', id);
+      
       // Get the podcast data with all episode fields
-      // Make sure to explicitly select all fields from episodes
       const { data, error } = await supabase
         .from('podcasts')
         .select(`
@@ -34,8 +35,18 @@ export const usePodcastData = (id: string | undefined) => {
         .eq('id', id)
         .single();
       
-      if (error) throw error;
-      if (!data) throw new Error('Podcast not found');
+      if (error) {
+        console.error('Error fetching podcast:', error);
+        throw error;
+      }
+      
+      if (!data) {
+        console.error('No podcast found for ID:', id);
+        throw new Error('Podcast not found');
+      }
+      
+      console.log('Fetched podcast data:', data);
+      console.log('Episodes count:', data.episodes?.length || 0);
       
       // Get the IDs of all episodes in this podcast
       const episodeIds = data.episodes.map((episode: { id: string }) => episode.id);
@@ -96,6 +107,19 @@ export const usePodcastData = (id: string | undefined) => {
         }
       }
       
+      // Map the episodes data to include the necessary fields for display
+      const mappedEpisodes = data.episodes.map((episode: any) => ({
+        ...episode,
+        episodeNumber: episode.episode_number,
+        publishDate: episode.publish_date,
+        podcastId: episode.podcast_id,
+        listens: episode.view_count || 0,
+        downloads: 0, // Default value as we don't track this yet
+        listeningTime: episode.duration || 0,
+      }));
+      
+      console.log('Mapped episodes:', mappedEpisodes);
+      
       return {
         ...data,
         explicit: data.explicit ? 'true' : 'false',
@@ -104,6 +128,8 @@ export const usePodcastData = (id: string | undefined) => {
         createdAt: data.created_at,
         updatedAt: data.updated_at,
         shortDescription: data.short_description,
+        // Include mapped episodes for proper display
+        episodes: mappedEpisodes,
         // Include analytics data
         totalListens,
         totalDownloads,

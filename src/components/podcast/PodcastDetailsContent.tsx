@@ -1,3 +1,4 @@
+
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { PodcastHeader } from "@/components/podcast/PodcastHeader";
 import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
@@ -52,6 +53,9 @@ export const PodcastDetailsContent = ({
 
   // Ensure podcast.episodes exists before trying to map it
   const episodes = podcast.episodes || [];
+  
+  console.log('Podcast data in PodcastDetailsContent:', podcast);
+  console.log('Raw episodes in PodcastDetailsContent:', episodes);
 
   // Transform episodes to the format needed by EpisodeList
   const transformedEpisodes: EpisodeWithClick[] = episodes.map((episode: any) => ({
@@ -76,8 +80,6 @@ export const PodcastDetailsContent = ({
   // Filter episodes that have been published
   const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
   
-  console.log('Podcast data:', podcast);
-  console.log('Episodes:', episodes);
   console.log('Transformed episodes:', transformedEpisodes);
   console.log('Published episodes:', publishedEpisodes);
 
