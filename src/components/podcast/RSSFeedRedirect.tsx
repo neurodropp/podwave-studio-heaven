@@ -6,7 +6,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateRSSFeed } from "@/utils/rssGenerator";
 
 export const RSSFeedRedirect = () => {
-  const { podcastId, publisherSlug, podcastSlug } = useParams();
+  const params = useParams();
+  const podcastId = params.podcastId;
+  const publisherSlug = params.publisherSlug;
+  const podcastSlug = params.podcastSlug;
+  
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
   

@@ -1,4 +1,3 @@
-
 import { format } from 'date-fns';
 
 interface RSSEpisode {
@@ -44,6 +43,10 @@ interface RSSPodcast {
   complete?: boolean;
   newFeedUrl?: string;
   block?: boolean;
+  
+  // Add missing properties for publisher and podcast slugs
+  publisherSlug?: string;
+  podcastSlug?: string;
 }
 
 export const generateRSSFeed = (podcast: RSSPodcast): string => {
@@ -179,7 +182,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
     podcast.website : 
     (podcast.publisherSlug && podcast.podcastSlug) ? 
       `${baseUrl}/${podcast.publisherSlug}/${podcast.podcastSlug}/feed.xml` : 
-      `${baseUrl}/${podcast.id}/feed.xml`;
+      `${baseUrl}/podcast/${podcast.id}/feed.xml`;
 
   // Build the full RSS feed XML with XML declaration
   return `<?xml version="1.0" encoding="UTF-8"?>
