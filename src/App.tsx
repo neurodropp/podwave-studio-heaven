@@ -35,6 +35,7 @@ import Home from "./pages/public/Home";
 import PublicPodcast from "./pages/public/PublicPodcast";
 import PublicEpisode from "./pages/public/PublicEpisode";
 import PublicPublisher from "./pages/public/PublicPublisher";
+import ValidateFeed from "./pages/public/ValidateFeed";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,6 +68,9 @@ const App = () => {
             <Route path="/p/podcast/:id" element={<PublicPodcast />} />
             <Route path="/p/episode/:id" element={<PublicEpisode />} />
             <Route path="/p/publisher/:id" element={<PublicPublisher />} />
+            
+            {/* RSS Validator Route */}
+            <Route path="/validate-feed" element={<ValidateFeed />} />
             
             {/* Auth Routes */}
             <Route path="/login" element={<Login />} />

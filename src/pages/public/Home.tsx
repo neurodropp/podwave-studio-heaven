@@ -1,163 +1,89 @@
 
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { PodcastGrid } from "@/components/podcast/PodcastGrid";
-import { useNavigate } from "react-router-dom";
-import { Headphones, TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, Rss, CheckCircle, BarChart, AlertTriangle } from "lucide-react"; 
+import { Link } from "react-router-dom";
 
-const Home = () => {
-  const navigate = useNavigate();
-
-  const { data: trendingPodcasts = [], isLoading: isLoadingPodcasts } = useQuery({
-    queryKey: ['trending-podcasts'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('podcasts')
-        .select(`
-          id,
-          title,
-          description,
-          cover_image_url,
-          episodes (count),
-          view_count,
-          trending_score
-        `)
-        .order('trending_score', { ascending: false })
-        .limit(8);
-
-      if (error) throw error;
-
-      return data.map(podcast => ({
-        id: podcast.id,
-        title: podcast.title,
-        description: podcast.description,
-        coverImage: podcast.cover_image_url || '/placeholder.svg',
-        episodeCount: podcast.episodes?.[0]?.count || 0,
-        totalListens: podcast.view_count || 0,
-        totalDownloads: 0,
-        totalListeningTime: 0
-      }));
-    }
-  });
-
-  const { data: trendingEpisodes = [], isLoading: isLoadingEpisodes } = useQuery({
-    queryKey: ['trending-episodes'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('episodes')
-        .select(`
-          id,
-          title,
-          description,
-          image_url,
-          podcast_id,
-          view_count,
-          trending_score,
-          podcasts (
-            title,
-            cover_image_url
-          )
-        `)
-        .order('trending_score', { ascending: false })
-        .limit(8);
-
-      if (error) throw error;
-
-      return data.map(episode => {
-        // Create a safe object to avoid null/undefined issues
-        const podcastData = episode.podcasts || {};
-        
-        // Type assertion to ensure TypeScript recognizes the fields
-        const typedPodcastData = podcastData as { 
-          title?: string; 
-          cover_image_url?: string; 
-        };
-        
-        return {
-          id: episode.id,
-          title: episode.title,
-          description: episode.description,
-          // Use nullish coalescing to safely access properties
-          coverImage: episode.image_url || 
-                     typedPodcastData.cover_image_url || 
-                     '/placeholder.svg',
-          podcastTitle: typedPodcastData.title || '',
-          views: episode.view_count || 0
-        };
-      });
-    }
-  });
-
-  if (isLoadingPodcasts || isLoadingEpisodes) {
-    return (
-      <PublicLayout>
-        <div>Loading...</div>
-      </PublicLayout>
-    );
-  }
-
+export default function Home() {
   return (
     <PublicLayout>
-      <div className="space-y-12">
-        {/* Hero Section */}
-        <section className="text-center py-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-3xl text-white">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4">
-            Discover Amazing Podcasts
-          </h1>
-          <p className="text-xl md:text-2xl opacity-90 max-w-2xl mx-auto">
-            Listen to the best podcasts from creators around the world
-          </p>
-        </section>
-
-        {/* Trending Podcasts */}
-        <section>
-          <div className="flex items-center gap-2 mb-6">
-            <TrendingUp className="h-6 w-6 text-purple-500" />
-            <h2 className="text-2xl font-bold">Trending Podcasts</h2>
+      <div className="py-12 md:py-20">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
+              Create, manage and distribute your podcasts easily
+            </h1>
+            <p className="mt-6 text-xl text-gray-600">
+              PodWave helps you launch and grow your podcast from concept to millions of listeners
+            </p>
+            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild size="lg" className="text-lg px-8">
+                <Link to="/signup">Get Started</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="text-lg">
+                <Link to="/about">Learn More</Link>
+              </Button>
+            </div>
           </div>
-          <PodcastGrid
-            podcasts={trendingPodcasts}
-            onPodcastClick={(id) => navigate(`/p/podcast/${id}`)}
-          />
-        </section>
+        </div>
+      </div>
 
-        {/* Trending Episodes */}
-        <section>
-          <div className="flex items-center gap-2 mb-6">
-            <Headphones className="h-6 w-6 text-purple-500" />
-            <h2 className="text-2xl font-bold">Popular Episodes</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {trendingEpisodes.map((episode) => (
-              <div
-                key={episode.id}
-                className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
-                onClick={() => navigate(`/p/episode/${episode.id}`)}
-              >
-                <img
-                  src={episode.coverImage}
-                  alt={episode.title}
-                  className="w-full aspect-square object-cover"
-                />
-                <div className="p-4">
-                  <h3 className="font-semibold text-lg mb-1 line-clamp-1">
-                    {episode.title}
-                  </h3>
-                  <p className="text-sm text-gray-500 mb-2">
-                    {episode.podcastTitle}
-                  </p>
-                  <p className="text-sm text-gray-600 line-clamp-2">
-                    {episode.description}
-                  </p>
-                </div>
+      {/* Features section */}
+      <div className="bg-gray-50 py-16">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-12">Everything you need to succeed</h2>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                <Rss className="h-6 w-6 text-primary" />
               </div>
-            ))}
+              <h3 className="text-xl font-semibold mb-2">Easy Publishing</h3>
+              <p className="text-gray-600">
+                Generate podcast RSS feeds that work perfectly with Apple Podcasts, Spotify, and all major platforms.
+              </p>
+            </div>
+            
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                <BarChart className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Analytics & Insights</h3>
+              <p className="text-gray-600">
+                Track downloads, listener engagement, and growth trends with our powerful analytics tools.
+              </p>
+            </div>
+            
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                <CheckCircle className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">RSS Validation</h3>
+              <p className="text-gray-600">
+                Ensure your podcast meets all technical requirements with our comprehensive feed validator.
+              </p>
+              <Button asChild variant="link" className="pl-0 mt-2">
+                <Link to="/validate-feed" className="flex items-center">
+                  Validate your feed <ArrowRight className="ml-1 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
-        </section>
+        </div>
+      </div>
+
+      {/* CTA section */}
+      <div className="py-16 bg-primary text-white">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl font-bold mb-4">Ready to launch your podcast?</h2>
+          <p className="text-xl mb-8 max-w-2xl mx-auto">
+            Join thousands of creators who trust PodWave to power their podcasting journey
+          </p>
+          <Button asChild size="lg" variant="secondary">
+            <Link to="/signup">Start for free</Link>
+          </Button>
+        </div>
       </div>
     </PublicLayout>
   );
-};
-
-export default Home;
+}
