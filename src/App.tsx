@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -29,6 +28,7 @@ import KnowledgeBase from "./pages/KnowledgeBase";
 import Wizard from "./pages/Wizard";
 import PublishGuide from "./pages/PublishGuide";
 import MetadataViewer from "./pages/MetadataViewer";
+import RssValidator from "./pages/RssValidator";
 
 // Import new public pages
 import Home from "./pages/public/Home";
@@ -109,6 +109,9 @@ const App = () => {
             {/* RSS Feed Route */}
             <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
             <Route path="/:publisherSlug/:podcastSlug/feed.xml" element={<RSSFeedRedirect />} />
+            
+            {/* RSS Validator Route */}
+            <Route path="/rss-validator" element={<RssValidator />} />
           </Routes>
           
         </TooltipProvider>
