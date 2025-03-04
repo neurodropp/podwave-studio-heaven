@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 // Core schemas
@@ -48,6 +49,7 @@ export const episodeSchema = z.object({
   explicit: z.enum(["true", "false"]).default("false"),
   keywords: z.string().optional(),
   audioFile: z.any(),
+  audioUrl: z.string().optional(), // Add the audioUrl field here
   imageUrl: z.string().optional(),
   duration: z.number().optional(),
   fileSize: z.number().optional(),
