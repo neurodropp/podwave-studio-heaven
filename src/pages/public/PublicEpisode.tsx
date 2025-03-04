@@ -1,41 +1,81 @@
-import { useParams } from "react-router-dom";
+
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { AudioPlayer } from "@/components/player/AudioPlayer";
 import { UUID_REGEX } from "@/lib/utils";
 
+interface EpisodeParams {
+  publisherSlug?: string;
+  podcastSlug?: string;
+  episodeSlug?: string;
+  id?: string;
+}
+
 const PublicEpisode = () => {
-  const { id } = useParams();
+  const { publisherSlug, podcastSlug, episodeSlug, id } = useParams<EpisodeParams>();
+  const navigate = useNavigate();
+  
+  const isLegacyRoute = !!id;
   const isValidUUID = id && UUID_REGEX.test(id);
 
   const { data: episode, isLoading, error } = useQuery({
-    queryKey: ['public-episode', id],
+    queryKey: ['public-episode', episodeSlug || id],
     queryFn: async () => {
-      if (!isValidUUID) {
+      if (isLegacyRoute && !isValidUUID) {
         throw new Error('Invalid episode ID format');
       }
 
-      const { data, error } = await supabase
-        .from('episodes')
-        .select(`
+      let query = supabase.from('episodes');
+      
+      if (isLegacyRoute) {
+        // Legacy route using ID
+        query = query.select(`
           *,
           podcasts (
+            id,
             title,
-            cover_image_url
+            cover_image_url,
+            slug,
+            publisher:publishers(id, name, slug)
           )
-        `)
-        .eq('id', id)
-        .single();
+        `).eq('id', id);
+      } else {
+        // New route using slug
+        query = query.select(`
+          *,
+          podcasts (
+            id,
+            title,
+            cover_image_url,
+            slug,
+            publisher:publishers(id, name, slug)
+          )
+        `).eq('slug', episodeSlug);
+        
+        // Add podcast slug condition if available
+        if (podcastSlug) {
+          query = query.eq('podcasts.slug', podcastSlug);
+        }
+      }
+
+      const { data, error } = await query.single();
 
       if (error) throw error;
       if (!data) throw new Error('Episode not found');
+      
+      // Redirect to slug URL if accessed via ID
+      if (isLegacyRoute && data.slug && data.podcasts?.slug && data.podcasts?.publisher?.slug) {
+        navigate(`/${data.podcasts.publisher.slug}/${data.podcasts.slug}/${data.slug}`, { replace: true });
+      }
+      
       return data;
     },
-    enabled: isValidUUID,
+    enabled: !!(episodeSlug || (isLegacyRoute && isValidUUID)),
   });
 
-  if (!isValidUUID) {
+  if (isLegacyRoute && !isValidUUID) {
     return (
       <PublicLayout>
         <div className="max-w-3xl mx-auto p-4">
@@ -85,7 +125,19 @@ const PublicEpisode = () => {
             className="w-48 h-48 object-cover rounded-lg shadow-md"
           />
           <h1 className="text-3xl font-bold mt-4">{episode.title}</h1>
-          <p className="text-gray-500 mt-1">From {episode.podcasts?.title}</p>
+          <p className="text-gray-500 mt-1">
+            From{' '}
+            {episode.podcasts?.publisher?.slug && episode.podcasts?.slug ? (
+              <a 
+                href={`/${episode.podcasts.publisher.slug}/${episode.podcasts.slug}`} 
+                className="text-blue-600 hover:underline"
+              >
+                {episode.podcasts?.title}
+              </a>
+            ) : (
+              episode.podcasts?.title
+            )}
+          </p>
           <p className="text-gray-600 mt-4">{episode.description}</p>
         </div>
 

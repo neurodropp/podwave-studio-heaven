@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -10,33 +11,58 @@ import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
 import { EpisodeAnalyticsSection } from "@/components/episode/EpisodeAnalyticsSection";
 import { UUID_REGEX } from "@/lib/utils";
 
+interface EpisodeParams {
+  publisherSlug?: string;
+  podcastSlug?: string;
+  episodeSlug?: string;
+  id?: string;
+  episodeId?: string;
+}
+
 const EpisodeDetails = () => {
-  const { id: podcastId, episodeId } = useParams();
+  const { publisherSlug, podcastSlug, episodeSlug, id: podcastId, episodeId } = useParams<EpisodeParams>();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  // Validate UUID format
+  // Determine if we're using legacy route or slug route
+  const isLegacyRoute = !!(podcastId && episodeId);
   const isValidEpisodeId = episodeId && UUID_REGEX.test(episodeId);
+  const episodeIdentifier = episodeSlug || episodeId;
+  const useSlugUrls = !!(publisherSlug && podcastSlug && episodeSlug);
 
   const { data: episode, isLoading, error } = useQuery({
-    queryKey: ['episode', episodeId],
+    queryKey: ['episode', episodeIdentifier],
     queryFn: async () => {
-      if (!isValidEpisodeId) {
+      if (isLegacyRoute && !isValidEpisodeId) {
         throw new Error('Invalid episode ID format');
       }
       
-      const { data, error } = await supabase
-        .from('episodes')
-        .select(`
-          *,
-          podcasts (
-            title,
-            cover_image_url
-          )
-        `)
-        .eq('id', episodeId)
-        .single();
+      let query = supabase.from('episodes').select(`
+        *,
+        podcasts (
+          id,
+          title,
+          cover_image_url,
+          slug,
+          publisher:publishers(id, name, slug)
+        )
+      `);
+      
+      if (isLegacyRoute) {
+        // Legacy route using ID
+        query = query.eq('id', episodeId);
+      } else {
+        // New route using slug
+        query = query.eq('slug', episodeSlug);
+        
+        // Add podcast slug condition if available
+        if (podcastSlug) {
+          query = query.eq('podcasts.slug', podcastSlug);
+        }
+      }
+
+      const { data, error } = await query.single();
 
       if (error) throw error;
       if (!data) throw new Error('Episode not found');
@@ -44,17 +70,21 @@ const EpisodeDetails = () => {
       return {
         ...data,
         coverImage: data.podcasts.cover_image_url,
+        publisherSlug: data.podcasts.publisher?.slug,
+        podcastSlug: data.podcasts.slug,
       };
     },
-    enabled: isValidEpisodeId,
+    enabled: !!(episodeIdentifier && (isLegacyRoute ? isValidEpisodeId : true)),
   });
 
   const handleDelete = async () => {
     try {
+      if (!episode?.id) return;
+      
       const { error } = await supabase
         .from('episodes')
         .delete()
-        .eq('id', episodeId);
+        .eq('id', episode.id);
 
       if (error) throw error;
 
@@ -62,7 +92,12 @@ const EpisodeDetails = () => {
         title: "Success",
         description: "Episode has been deleted successfully!",
       });
-      navigate(`/podcast/${podcastId}`);
+      
+      if (useSlugUrls) {
+        navigate(`/dashboard/${publisherSlug}/${podcastSlug}`);
+      } else {
+        navigate(`/podcast/${podcastId}`);
+      }
     } catch (error) {
       toast({
         title: "Error",
@@ -72,7 +107,7 @@ const EpisodeDetails = () => {
     }
   };
 
-  if (!isValidEpisodeId) {
+  if (isLegacyRoute && !isValidEpisodeId) {
     return (
       <div className="min-h-screen bg-gray-50 p-8">
         <div className="max-w-2xl mx-auto text-center">
@@ -128,22 +163,35 @@ const EpisodeDetails = () => {
     publishDate: episode.publish_date,
   };
 
+  const handleBack = () => {
+    if (useSlugUrls) {
+      navigate(`/dashboard/${publisherSlug}/${podcastSlug}`);
+    } else {
+      navigate(`/podcast/${podcastId}`);
+    }
+  };
+
+  const handleEdit = () => {
+    if (useSlugUrls) {
+      navigate(`/dashboard/${publisherSlug}/${podcastSlug}/${episodeSlug}/edit`);
+    } else if (podcastId && episodeId) {
+      navigate(`/edit-episode/${podcastId}/${episodeId}`);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mb-8">
         <EpisodeHeader
           title={episode.title}
-          onBack={() => navigate(`/podcast/${podcastId}`)}
-          onEdit={() => {
-            if (!podcastId || !episodeId) return;
-            navigate(`/edit-episode/${podcastId}/${episodeId}`);
-          }}
+          onBack={handleBack}
+          onEdit={handleEdit}
           onDelete={() => setIsDeleteDialogOpen(true)}
         />
 
         <EpisodeInformation episode={episodeInfo} />
 
-        {episodeId && <EpisodeAnalyticsSection episodeId={episodeId} />}
+        {episode.id && <EpisodeAnalyticsSection episodeId={episode.id} />}
       </div>
 
       <DeleteConfirmationDialog

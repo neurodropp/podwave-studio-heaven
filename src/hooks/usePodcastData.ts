@@ -2,14 +2,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export const usePodcastData = (id: string | undefined) => {
-  const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '');
+export const usePodcastData = (identifier: string | undefined, isIdQuery: boolean = false) => {
+  const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier || '');
+  const isValidIdentifier = isIdQuery ? isValidUUID : !!identifier;
 
   return useQuery({
-    queryKey: ["podcast", id],
+    queryKey: ["podcast", identifier],
     queryFn: async () => {
-      if (!isValidUUID) {
-        throw new Error("Invalid podcast ID format");
+      if (!isValidIdentifier) {
+        throw new Error(isIdQuery ? "Invalid podcast ID format" : "Invalid podcast slug");
       }
 
       const { data: { session } } = await supabase.auth.getSession();
@@ -17,23 +18,29 @@ export const usePodcastData = (id: string | undefined) => {
         throw new Error('Not authenticated');
       }
 
-      console.log('Fetching podcast data for ID:', id);
+      console.log('Fetching podcast data for:', identifier);
       
       // Get the podcast data with all episode fields
-      const { data, error } = await supabase
-        .from('podcasts')
-        .select(`
-          *,
-          publisher:publishers(id, name),
-          episodes(
-            id, title, description, audio_url, duration, 
-            episode_number, season_number, publish_date, 
-            explicit, view_count, type, image_url, author, 
-            publisher_name, created_at, updated_at
-          )
-        `)
-        .eq('id', id)
-        .single();
+      let query = supabase.from('podcasts').select(`
+        *,
+        publisher:publishers(id, name, slug),
+        episodes(
+          id, title, description, audio_url, duration, 
+          episode_number, season_number, publish_date, 
+          explicit, view_count, type, image_url, author, 
+          publisher_name, created_at, updated_at, slug
+        )
+      `);
+
+      if (isIdQuery) {
+        // Query by ID if it's a legacy route
+        query = query.eq('id', identifier);
+      } else {
+        // Query by slug for new routes
+        query = query.eq('slug', identifier);
+      }
+      
+      const { data, error } = await query.single();
       
       if (error) {
         console.error('Error fetching podcast:', error);
@@ -41,7 +48,7 @@ export const usePodcastData = (id: string | undefined) => {
       }
       
       if (!data) {
-        console.error('No podcast found for ID:', id);
+        console.error('No podcast found for:', identifier);
         throw new Error('Podcast not found');
       }
       
@@ -141,7 +148,7 @@ export const usePodcastData = (id: string | undefined) => {
         }
       };
     },
-    enabled: isValidUUID,
+    enabled: isValidIdentifier,
     meta: {
       errorMessage: "Failed to load podcast details"
     }

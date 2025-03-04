@@ -28,7 +28,7 @@ import UserAccount from "./pages/UserAccount";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import Wizard from "./pages/Wizard";
 import PublishGuide from "./pages/PublishGuide";
-import MetadataViewer from "./pages/MetadataViewer"; // Import the new metadata viewer page
+import MetadataViewer from "./pages/MetadataViewer";
 
 // Import new public pages
 import Home from "./pages/public/Home";
@@ -57,6 +57,13 @@ const App = () => {
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Home />} />
+            
+            {/* Public Frontend Routes with Slug Structure */}
+            <Route path="/:publisherSlug" element={<PublicPublisher />} />
+            <Route path="/:publisherSlug/:podcastSlug" element={<PublicPodcast />} />
+            <Route path="/:publisherSlug/:podcastSlug/:episodeSlug" element={<PublicEpisode />} />
+            
+            {/* Legacy Public Routes (for backward compatibility) */}
             <Route path="/p/podcast/:id" element={<PublicPodcast />} />
             <Route path="/p/episode/:id" element={<PublicEpisode />} />
             <Route path="/p/publisher/:id" element={<PublicPublisher />} />
@@ -72,10 +79,21 @@ const App = () => {
             {/* Metadata Viewer - Public Access */}
             <Route path="/metadata-viewer" element={<MetadataViewer />} />
 
-            {/* Protected Routes */}
+            {/* Dashboard Routes */}
             <Route element={<AuthWrapper><Outlet /></AuthWrapper>}>
               <Route path="/dashboard" element={<Index />} />
               <Route path="/knowledge-base" element={<KnowledgeBase />} />
+              
+              {/* New Slug-based Dashboard Structure */}
+              <Route path="/dashboard/:publisherSlug" element={<PublisherDetails />} />
+              <Route path="/dashboard/:publisherSlug/edit" element={<EditPublisher />} />
+              <Route path="/dashboard/:publisherSlug/:podcastSlug" element={<PodcastDetails />} />
+              <Route path="/dashboard/:publisherSlug/:podcastSlug/edit" element={<EditPodcast />} />
+              <Route path="/dashboard/:publisherSlug/:podcastSlug/new-episode" element={<NewEpisode />} />
+              <Route path="/dashboard/:publisherSlug/:podcastSlug/:episodeSlug" element={<EpisodeDetails />} />
+              <Route path="/dashboard/:publisherSlug/:podcastSlug/:episodeSlug/edit" element={<EditEpisode />} />
+              
+              {/* Legacy Dashboard Routes (for backward compatibility) */}
               <Route path="/new-podcast" element={<NewPodcast />} />
               <Route path="/edit-podcast/:id" element={<EditPodcast />} />
               <Route path="/new-episode" element={<NewEpisode />} />
@@ -90,6 +108,7 @@ const App = () => {
 
             {/* RSS Feed Route */}
             <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
+            <Route path="/:publisherSlug/:podcastSlug/feed.xml" element={<RSSFeedRedirect />} />
           </Routes>
           
         </TooltipProvider>

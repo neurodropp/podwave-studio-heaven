@@ -1,4 +1,3 @@
-
 import { createClient } from '@supabase/supabase-js';
 
 export type Database = {
@@ -46,6 +45,7 @@ export type Database = {
           email: string | null;
           logo_url: string | null;
           profile_image_url: string | null;
+          slug: string | null;
         };
         Insert: {
           id?: string;
@@ -59,6 +59,7 @@ export type Database = {
           email?: string | null;
           logo_url?: string | null;
           profile_image_url?: string | null;
+          slug?: string | null;
         };
         Update: {
           id?: string;
@@ -72,6 +73,7 @@ export type Database = {
           email?: string | null;
           logo_url?: string | null;
           profile_image_url?: string | null;
+          slug?: string | null;
         };
       };
       podcasts: {
@@ -101,6 +103,7 @@ export type Database = {
           cover_image_url: string | null;
           category: string;
           language: string;
+          slug: string | null;
         };
         Insert: {
           id?: string;
@@ -128,6 +131,7 @@ export type Database = {
           cover_image_url?: string | null;
           category: string;
           language: string;
+          slug?: string | null;
         };
         Update: {
           id?: string;
@@ -155,6 +159,7 @@ export type Database = {
           cover_image_url?: string | null;
           category?: string;
           language?: string;
+          slug?: string | null;
         };
       };
       episodes: {
@@ -184,6 +189,7 @@ export type Database = {
           image_url: string | null;
           author: string | null;
           publisher_name: string | null;
+          slug: string | null;
         };
         Insert: {
           id?: string;
@@ -211,6 +217,7 @@ export type Database = {
           image_url?: string | null;
           author?: string | null;
           publisher_name?: string | null;
+          slug?: string | null;
         };
         Update: {
           id?: string;
@@ -238,6 +245,7 @@ export type Database = {
           image_url?: string | null;
           author?: string | null;
           publisher_name?: string | null;
+          slug?: string | null;
         };
       };
       episode_analytics: {

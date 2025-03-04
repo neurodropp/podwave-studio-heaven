@@ -8,27 +8,35 @@ import { PodcastDetailsContent } from "@/components/podcast/PodcastDetailsConten
 import { UUID_REGEX } from "@/lib/utils";
 import { usePodcastData } from "@/hooks/usePodcastData";
 
+interface PodcastParams {
+  publisherSlug?: string;
+  podcastSlug?: string;
+  id?: string;
+}
+
 const PodcastDetails = () => {
-  const { id } = useParams();
+  const { publisherSlug, podcastSlug, id } = useParams<PodcastParams>();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [sortField, setSortField] = useState<'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime'>('publishDate');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
-  // Validate UUID format
+  // Determine if we're using legacy route or slug route
+  const isLegacyRoute = !!id;
   const isValidUUID = id && UUID_REGEX.test(id);
+  const podcastIdentifier = podcastSlug || id;
 
-  const { data: podcast, isLoading, error } = usePodcastData(id);
+  const { data: podcast, isLoading, error } = usePodcastData(podcastIdentifier, isLegacyRoute);
 
   const handleDelete = async () => {
     try {
-      if (!id || !isValidUUID) return;
+      if (!podcast?.id) return;
       
       const { error } = await supabase
         .from('podcasts')
         .delete()
-        .eq('id', id);
+        .eq('id', podcast.id);
 
       if (error) throw error;
 
@@ -46,7 +54,7 @@ const PodcastDetails = () => {
     }
   };
 
-  if (!isValidUUID) {
+  if (isLegacyRoute && !isValidUUID) {
     return (
       <PodcastErrorState 
         title="Invalid Podcast ID"
@@ -80,7 +88,9 @@ const PodcastDetails = () => {
   return (
     <PodcastDetailsContent
       podcast={podcast}
-      id={id || ''}
+      id={podcast.id}
+      publisherSlug={publisherSlug || podcast.publisher?.slug}
+      podcastSlug={podcastSlug || podcast.slug}
       isDeleteDialogOpen={isDeleteDialogOpen}
       setIsDeleteDialogOpen={setIsDeleteDialogOpen}
       handleDelete={handleDelete}

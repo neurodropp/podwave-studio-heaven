@@ -1,11 +1,17 @@
 
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { filterPublishedEpisodes } from "@/utils/dateFilters";
-import { useToast } from "@/hooks/use-toast";
 import { PublicEpisodeList } from "@/components/episode/PublicEpisodeList";
+import { filterPublishedEpisodes } from "@/utils/dateFilters";
+import { UUID_REGEX } from "@/lib/utils";
+
+interface PodcastParams {
+  publisherSlug?: string;
+  podcastSlug?: string;
+  id?: string;
+}
 
 // Define a more complete episode type that includes all required properties
 interface CompleteEpisode {
@@ -15,55 +21,64 @@ interface CompleteEpisode {
   audio_url: string;
   publish_date: string;
   duration: number;
+  slug: string;
   // Add other properties as needed
 }
 
 const PublicPodcast = () => {
-  const { id } = useParams();
-  const { toast } = useToast();
+  const { publisherSlug, podcastSlug, id } = useParams<PodcastParams>();
+  const navigate = useNavigate();
+  const isLegacyRoute = !!id;
+  const isValidUUID = id && UUID_REGEX.test(id);
 
   const { data: podcast, isLoading } = useQuery({
-    queryKey: ['public-podcast', id],
+    queryKey: ['public-podcast', podcastSlug || id],
     queryFn: async () => {
-      if (!id) throw new Error('Podcast ID is required');
+      if (isLegacyRoute && !isValidUUID) {
+        throw new Error('Invalid podcast ID format');
+      }
 
-      console.log('Fetching public podcast data for ID:', id);
+      console.log('Fetching public podcast data for:', podcastSlug || id);
 
-      // First fetch the podcast details
-      const { data: podcastData, error: podcastError } = await supabase
-        .from('podcasts')
-        .select('*')
-        .eq('id', id)
-        .single();
+      let query = supabase.from('podcasts');
+      
+      if (isLegacyRoute) {
+        // Legacy route using ID
+        query = query.select('*, publisher:publishers(id, name, slug), episodes(*)').eq('id', id);
+      } else {
+        // New route using slug
+        query = query
+          .select('*, publisher:publishers(id, name, slug), episodes(*)')
+          .eq('slug', podcastSlug);
+          
+        // Join with publisher if we have a publisher slug
+        if (publisherSlug) {
+          query = query.eq('publishers.slug', publisherSlug);
+        }
+      }
 
-      if (podcastError) {
-        console.error('Error fetching podcast:', podcastError);
-        throw podcastError;
+      const { data, error } = await query.single();
+      
+      if (error) {
+        console.error('Error fetching podcast:', error);
+        throw error;
       }
       
-      if (!podcastData) {
-        console.error('No podcast found for ID:', id);
+      if (!data) {
+        console.error('No podcast found');
         throw new Error('Podcast not found');
       }
       
-      // Then fetch the episodes associated with this podcast
-      const { data: episodesData, error: episodesError } = await supabase
-        .from('episodes')
-        .select('*')
-        .eq('podcast_id', id);
-      
-      if (episodesError) {
-        console.error('Error fetching episodes:', episodesError);
-        throw episodesError;
+      // Redirect to slug URL if accessed via ID
+      if (isLegacyRoute && data.slug && data.publisher?.slug) {
+        navigate(`/${data.publisher.slug}/${data.slug}`, { replace: true });
       }
       
-      console.log('Fetched public podcast data:', podcastData);
-      console.log('Raw episodes data:', episodesData);
+      console.log('Fetched public podcast data:', data);
       
-      // Return combined data
       return {
-        ...podcastData,
-        episodes: episodesData || []
+        ...data,
+        episodes: data.episodes || []
       };
     },
     meta: {
@@ -95,13 +110,6 @@ const PublicPodcast = () => {
   const episodes = podcast.episodes || [];
   console.log('Episodes before filtering:', episodes);
   
-  // Manually check each episode's publish date
-  episodes.forEach(episode => {
-    const pubDate = new Date(episode.publish_date);
-    const now = new Date();
-    console.log(`Episode "${episode.title}" publish date:`, pubDate, 'Is in past:', pubDate <= now);
-  });
-  
   // Filter episodes to only show those with publish dates in the past
   const publishedEpisodes = filterPublishedEpisodes<CompleteEpisode>(episodes);
   console.log('Published episodes after filtering:', publishedEpisodes);
@@ -120,7 +128,11 @@ const PublicPodcast = () => {
         </div>
 
         {publishedEpisodes.length > 0 ? (
-          <PublicEpisodeList episodes={publishedEpisodes} />
+          <PublicEpisodeList 
+            episodes={publishedEpisodes} 
+            publisherSlug={podcast.publisher?.slug} 
+            podcastSlug={podcast.slug}
+          />
         ) : (
           <div className="text-center py-12">
             <p className="text-gray-500">No published episodes available yet.</p>

@@ -1,24 +1,45 @@
-import { useParams } from "react-router-dom";
+
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 
-const PublicPublisher = () => {
-  const { id } = useParams();
+interface PublisherParams {
+  publisherSlug?: string;
+  id?: string;
+}
 
+const PublicPublisher = () => {
+  const { publisherSlug, id } = useParams<PublisherParams>();
+  const navigate = useNavigate();
+
+  // Query publisher by slug or fallback to ID for backward compatibility
   const { data: publisher, isLoading } = useQuery({
-    queryKey: ['public-publisher', id],
+    queryKey: ['public-publisher', publisherSlug || id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('publishers')
-        .select(`
-          *,
-          podcasts (*)
-        `)
-        .eq('id', id)
-        .single();
+      let query = supabase.from('publishers').select(`
+        *,
+        podcasts (*)
+      `);
+      
+      // Query by slug if available, otherwise use ID
+      if (publisherSlug) {
+        query = query.eq('slug', publisherSlug);
+      } else if (id) {
+        query = query.eq('id', id);
+      } else {
+        throw new Error('Publisher not found: No identifier provided');
+      }
+      
+      const { data, error } = await query.single();
 
       if (error) throw error;
+      
+      // Redirect to slug URL if accessed via ID
+      if (id && !publisherSlug && data.slug) {
+        navigate(`/${data.slug}`, { replace: true });
+      }
+      
       return data;
     },
   });
@@ -68,13 +89,15 @@ const PublicPublisher = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {publisher.podcasts?.map((podcast) => (
               <div key={podcast.id} className="border rounded-lg p-4">
-                <img 
-                  src={podcast.cover_image_url || '/placeholder.svg'} 
-                  alt={podcast.title}
-                  className="w-full aspect-square object-cover rounded-lg mb-4"
-                />
-                <h3 className="text-xl font-medium">{podcast.title}</h3>
-                <p className="text-gray-600 mt-2 line-clamp-2">{podcast.description}</p>
+                <Link to={`/${publisher.slug}/${podcast.slug}`}>
+                  <img 
+                    src={podcast.cover_image_url || '/placeholder.svg'} 
+                    alt={podcast.title}
+                    className="w-full aspect-square object-cover rounded-lg mb-4"
+                  />
+                  <h3 className="text-xl font-medium">{podcast.title}</h3>
+                  <p className="text-gray-600 mt-2 line-clamp-2">{podcast.description}</p>
+                </Link>
               </div>
             ))}
           </div>

@@ -11,6 +11,8 @@ import { filterPublishedEpisodes } from "@/utils/dateFilters";
 interface PodcastDetailsContentProps {
   podcast: any;
   id: string;
+  publisherSlug?: string;
+  podcastSlug?: string;
   isDeleteDialogOpen: boolean;
   setIsDeleteDialogOpen: (open: boolean) => void;
   handleDelete: () => void;
@@ -36,12 +38,15 @@ interface EpisodeWithClick {
   description: string;
   audioFile: null;
   season: number;
+  slug: string;
   onClick: () => void;
 }
 
 export const PodcastDetailsContent = ({
   podcast,
   id,
+  publisherSlug,
+  podcastSlug,
   isDeleteDialogOpen,
   setIsDeleteDialogOpen,
   handleDelete,
@@ -57,25 +62,44 @@ export const PodcastDetailsContent = ({
   console.log('Podcast data in PodcastDetailsContent:', podcast);
   console.log('Raw episodes in PodcastDetailsContent:', episodes);
 
+  // Use slug-based URLs if available, otherwise fall back to ID-based
+  const useSlugUrl = !!(publisherSlug && podcastSlug);
+  
   // Transform episodes to the format needed by EpisodeList
-  const transformedEpisodes: EpisodeWithClick[] = episodes.map((episode: any) => ({
-    id: episode.id,
-    title: episode.title,
-    episodeNumber: episode.episodeNumber || episode.episode_number || 0,
-    duration: episode.duration || 0,
-    listens: episode.listens || episode.view_count || 0,
-    downloads: episode.downloads || 0,
-    listeningTime: episode.listeningTime || episode.duration || 0,
-    publishDate: episode.publishDate || episode.publish_date || new Date().toISOString(),
-    publish_date: episode.publishDate || episode.publish_date || new Date().toISOString(),
-    podcastId: episode.podcastId || episode.podcast_id || id,
-    type: episode.type || 'full',
-    explicit: episode.explicit ? 'true' : 'false',
-    description: episode.description || '',
-    audioFile: null, // Required by Episode type
-    season: episode.season_number || episode.season || 1,
-    onClick: () => navigate(`/podcast/${id}/episode/${episode.id}`)
-  }));
+  const transformedEpisodes: EpisodeWithClick[] = episodes.map((episode: any) => {
+    const episodeBase = {
+      id: episode.id,
+      title: episode.title,
+      episodeNumber: episode.episodeNumber || episode.episode_number || 0,
+      duration: episode.duration || 0,
+      listens: episode.listens || episode.view_count || 0,
+      downloads: episode.downloads || 0,
+      listeningTime: episode.listeningTime || episode.duration || 0,
+      publishDate: episode.publishDate || episode.publish_date || new Date().toISOString(),
+      publish_date: episode.publishDate || episode.publish_date || new Date().toISOString(),
+      podcastId: episode.podcastId || episode.podcast_id || id,
+      type: episode.type || 'full',
+      explicit: episode.explicit ? 'true' : 'false',
+      description: episode.description || '',
+      audioFile: null, // Required by Episode type
+      season: episode.season_number || episode.season || 1,
+      slug: episode.slug || '',
+    };
+    
+    let episodeUrl;
+    if (useSlugUrl && episode.slug) {
+      // Use slug-based URL
+      episodeUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${episode.slug}`;
+    } else {
+      // Fallback to legacy URL
+      episodeUrl = `/podcast/${id}/episode/${episode.id}`;
+    }
+    
+    return {
+      ...episodeBase,
+      onClick: () => navigate(episodeUrl)
+    };
+  });
 
   // Filter episodes that have been published
   const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
@@ -92,10 +116,11 @@ export const PodcastDetailsContent = ({
         <PodcastHeader
           title={podcast.title}
           podcastId={id}
+          publisherSlug={publisherSlug}
+          podcastSlug={podcastSlug}
           onBack={() => navigate('/dashboard')}
           onDelete={() => setIsDeleteDialogOpen(true)}
         />
-        {/* RSS Feed button removed */}
       </div>
 
       <div className="grid gap-8 md:grid-cols-[300px_1fr]">
@@ -126,6 +151,8 @@ export const PodcastDetailsContent = ({
           <EpisodeList
             episodes={publishedEpisodes}
             podcastId={id}
+            publisherSlug={publisherSlug}
+            podcastSlug={podcastSlug}
             sortField={sortField}
             sortDirection={sortDirection}
             onSort={onSort}

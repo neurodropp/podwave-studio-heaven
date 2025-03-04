@@ -268,6 +268,7 @@ export type Database = {
           publisher_name: string | null
           scriptwriter: string | null
           season_number: number | null
+          slug: string | null
           sound_designer: string | null
           sound_engineer: string | null
           title: string
@@ -295,6 +296,7 @@ export type Database = {
           publisher_name?: string | null
           scriptwriter?: string | null
           season_number?: number | null
+          slug?: string | null
           sound_designer?: string | null
           sound_engineer?: string | null
           title: string
@@ -322,6 +324,7 @@ export type Database = {
           publisher_name?: string | null
           scriptwriter?: string | null
           season_number?: number | null
+          slug?: string | null
           sound_designer?: string | null
           sound_engineer?: string | null
           title?: string
@@ -410,6 +413,7 @@ export type Database = {
           publisher_id: string
           scriptwriter: string | null
           short_description: string
+          slug: string | null
           sound_designer: string | null
           sound_engineer: string | null
           title: string
@@ -437,6 +441,7 @@ export type Database = {
           publisher_id: string
           scriptwriter?: string | null
           short_description: string
+          slug?: string | null
           sound_designer?: string | null
           sound_engineer?: string | null
           title: string
@@ -464,6 +469,7 @@ export type Database = {
           publisher_id?: string
           scriptwriter?: string | null
           short_description?: string
+          slug?: string | null
           sound_designer?: string | null
           sound_engineer?: string | null
           title?: string
@@ -522,6 +528,7 @@ export type Database = {
           logo_url: string | null
           name: string
           profile_image_url: string | null
+          slug: string | null
           updated_at: string | null
           user_id: string
           website: string | null
@@ -535,6 +542,7 @@ export type Database = {
           logo_url?: string | null
           name: string
           profile_image_url?: string | null
+          slug?: string | null
           updated_at?: string | null
           user_id: string
           website?: string | null
@@ -548,6 +556,7 @@ export type Database = {
           logo_url?: string | null
           name?: string
           profile_image_url?: string | null
+          slug?: string | null
           updated_at?: string | null
           user_id?: string
           website?: string | null
@@ -567,6 +576,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_unique_slug: {
+        Args: {
+          input_text: string
+          table_name: string
+          column_name: string
+          id_column: string
+          id_value: string
+        }
+        Returns: string
+      }
       is_admin_user: {
         Args: Record<PropertyKey, never>
         Returns: boolean

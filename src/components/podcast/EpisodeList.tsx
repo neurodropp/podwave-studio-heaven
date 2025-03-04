@@ -2,6 +2,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatListeningTime } from "@/lib/utils";
 import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 interface Episode {
   id: string;
@@ -13,18 +14,32 @@ interface Episode {
   listeningTime: number;
   publishDate: string;
   podcastId?: string;
+  slug?: string;
   onClick?: () => void;
 }
 
 interface EpisodeListProps {
   episodes?: Episode[];
   podcastId: string;
+  publisherSlug?: string;
+  podcastSlug?: string;
   sortField: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime';
   sortDirection: 'asc' | 'desc';
   onSort: (field: 'title' | 'publishDate' | 'episodeNumber' | 'duration' | 'listens' | 'downloads' | 'listeningTime') => void;
 }
 
-export const EpisodeList = ({ episodes = [], podcastId, sortField, sortDirection, onSort }: EpisodeListProps) => {
+export const EpisodeList = ({ 
+  episodes = [], 
+  podcastId, 
+  publisherSlug,
+  podcastSlug,
+  sortField, 
+  sortDirection, 
+  onSort 
+}: EpisodeListProps) => {
+  const navigate = useNavigate();
+  const useSlugUrls = !!(publisherSlug && podcastSlug);
+  
   const sortedEpisodes = [...episodes].sort((a, b) => {
     let valueA: string | number;
     let valueB: string | number;
@@ -77,6 +92,18 @@ export const EpisodeList = ({ episodes = [], podcastId, sortField, sortDirection
     </Button>
   );
 
+  const getEpisodeUrl = (episode: Episode) => {
+    if (episode.onClick) {
+      return episode.onClick;
+    }
+    
+    if (useSlugUrls && episode.slug) {
+      return () => navigate(`/dashboard/${publisherSlug}/${podcastSlug}/${episode.slug}`);
+    } else {
+      return () => navigate(`/podcast/${podcastId}/episode/${episode.id}`);
+    }
+  };
+
   return (
     <Table>
       <TableHeader>
@@ -109,7 +136,7 @@ export const EpisodeList = ({ episodes = [], podcastId, sortField, sortDirection
           <TableRow 
             key={episode.id}
             className="cursor-pointer hover:bg-gray-100"
-            onClick={episode.onClick}
+            onClick={getEpisodeUrl(episode)}
           >
             <TableCell className="hidden xl:table-cell">#{episode.episodeNumber}</TableCell>
             <TableCell className="text-blue-600 hover:text-blue-800">{episode.title}</TableCell>
