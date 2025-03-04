@@ -26,9 +26,11 @@ export const PodcastHeader = ({
   
   const handleRSSClick = () => {
     if (useSlugUrls) {
-      navigate(`/${publisherSlug}/${podcastSlug}/feed.xml`);
+      // Open the RSS feed in a new tab
+      window.open(`/${publisherSlug}/${podcastSlug}/feed.xml`, '_blank');
     } else if (podcastId) {
-      navigate(`/podcast/${podcastId}/feed.xml`);
+      // Open the RSS feed in a new tab
+      window.open(`/podcast/${podcastId}/feed.xml`, '_blank');
     }
   };
 
