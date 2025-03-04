@@ -10,7 +10,7 @@ import * as z from "zod";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 
-export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>) {
+export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, options?: { preventRedirect?: boolean }) {
   const { toast } = useToast();
   const navigate = useNavigate();
   
@@ -126,12 +126,16 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>) {
         return data;
       }
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
       toast({
         title: "Success",
         description: data.id ? "Your episode has been updated successfully!" : "Your episode has been created successfully!",
       });
-      navigate(`/episode/${data.id}`);
+      
+      // Only navigate if preventRedirect option is not set to true
+      if (!options?.preventRedirect) {
+        navigate(`/episode/${data.id}`);
+      }
     },
     onError: (error: Error) => {
       console.error("Mutation error:", error);

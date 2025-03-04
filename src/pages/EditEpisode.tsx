@@ -8,11 +8,12 @@ import { EpisodeMetadata } from "@/components/episode/EpisodeMetadata";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Save } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Form } from "@/components/ui/form";
 import { useEffect } from "react";
 import { useEpisodeForm, EpisodeFormValues } from "@/hooks/useEpisodeForm";
 import { EpisodeTeamForm } from "@/components/episode/EpisodeTeamForm";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const EditEpisode = () => {
   const { id, episodeId } = useParams<Record<string, string | undefined>>();
@@ -44,8 +45,8 @@ const EditEpisode = () => {
     enabled: !!episodeId && isValidEpisodeId,
   });
 
-  // Initialize the form with the episode data
-  const { form, onSubmit, isPending } = useEpisodeForm();
+  // Initialize the form with the episode data - pass the preventRedirect option
+  const { form, onSubmit, isPending } = useEpisodeForm(undefined, { preventRedirect: true });
 
   // Set form values when episode data is loaded
   useEffect(() => {
