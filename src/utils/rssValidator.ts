@@ -90,7 +90,7 @@ function isValidUrl(url: string): boolean {
   }
 }
 
-function getElementText(doc: Document, selector: string): string | null {
+function getElementText(doc: Document | Element, selector: string): string | null {
   const element = doc.querySelector(selector);
   return element ? element.textContent : null;
 }
@@ -432,9 +432,9 @@ function validateEpisodes(doc: Document): EpisodeValidation[] {
   const items = doc.querySelectorAll('item');
   
   items.forEach(item => {
-    const title = getElementText(item, 'title') || 'Untitled Episode';
-    const pubDate = getElementText(item, 'pubDate') || 'Unknown Date';
-    const duration = getElementText(item, 'itunes\\:duration') || undefined;
+    const title = item.querySelector('title')?.textContent || 'Untitled Episode';
+    const pubDate = item.querySelector('pubDate')?.textContent || 'Unknown Date';
+    const duration = item.querySelector('itunes\\:duration')?.textContent || undefined;
     
     const enclosure = item.querySelector('enclosure');
     const audioUrl = enclosure?.getAttribute('url') || '';
@@ -443,7 +443,7 @@ function validateEpisodes(doc: Document): EpisodeValidation[] {
       : undefined;
     const fileType = enclosure?.getAttribute('type') || undefined;
     
-    const guid = getElementText(item, 'guid') || '';
+    const guid = item.querySelector('guid')?.textContent || '';
     const hasImage = item.querySelector('itunes\\:image') !== null;
     
     const issues: string[] = [];
