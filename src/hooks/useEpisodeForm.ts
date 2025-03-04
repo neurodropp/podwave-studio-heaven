@@ -10,7 +10,7 @@ import * as z from "zod";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 
-export function useEpisodeForm() {
+export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>) {
   const { toast } = useToast();
   const navigate = useNavigate();
   
@@ -21,6 +21,7 @@ export function useEpisodeForm() {
       explicit: "false",
       publishDate: new Date().toISOString(),
       publish_date: new Date().toISOString(), // Add both date fields to prevent schema validation errors
+      ...initialValues,
     },
     mode: "onChange", // validate on change for better UX feedback
   });
@@ -31,38 +32,44 @@ export function useEpisodeForm() {
     mutationFn: async (values: EpisodeFormValues) => {
       console.log("Starting mutation with values:", values); // Debug log
       
-      if (!values.audioFile) {
-        throw new Error("Audio file is required");
+      if (!values.audioFile && !values.audioUrl) {
+        throw new Error("Audio file or URL is required");
       }
 
       if (!values.podcastId) {
         throw new Error("Podcast selection is required");
       }
 
-      console.log("About to upload file:", values.audioFile);
+      // Only upload file if a new file is provided
+      let publicUrl = values.audioUrl;
       
-      const fileExt = values.audioFile.name.split('.').pop();
-      const fileName = `${crypto.randomUUID()}.${fileExt}`;
-      
-      // First create the storage bucket if it doesn't exist (will silently do nothing if exists)
-      const { data: uploadData, error: uploadError } = await supabase
-        .storage
-        .from('episodes')
-        .upload(fileName, values.audioFile);
+      if (values.audioFile) {
+        console.log("About to upload file:", values.audioFile);
+        
+        const fileExt = values.audioFile.name.split('.').pop();
+        const fileName = `${crypto.randomUUID()}.${fileExt}`;
+        
+        // First create the storage bucket if it doesn't exist (will silently do nothing if exists)
+        const { data: uploadData, error: uploadError } = await supabase
+          .storage
+          .from('episodes')
+          .upload(fileName, values.audioFile);
 
-      if (uploadError) {
-        console.error("Upload error:", uploadError);
-        throw uploadError;
+        if (uploadError) {
+          console.error("Upload error:", uploadError);
+          throw uploadError;
+        }
+
+        console.log("File uploaded successfully:", uploadData);
+
+        const { data: { publicUrl: newUrl } } = supabase
+          .storage
+          .from('episodes')
+          .getPublicUrl(fileName);
+
+        publicUrl = newUrl;
+        console.log("Public URL generated:", publicUrl);
       }
-
-      console.log("File uploaded successfully:", uploadData);
-
-      const { data: { publicUrl } } = supabase
-        .storage
-        .from('episodes')
-        .getPublicUrl(fileName);
-
-      console.log("Public URL generated:", publicUrl);
 
       const episodeData = {
         podcast_id: values.podcastId,
@@ -87,24 +94,42 @@ export function useEpisodeForm() {
 
       console.log("Episode data to insert:", episodeData);
 
-      const { data, error } = await supabase
-        .from('episodes')
-        .insert(episodeData)
-        .select()
-        .single();
+      // If we have an episode ID, update instead of insert
+      if (values.id) {
+        const { data, error } = await supabase
+          .from('episodes')
+          .update(episodeData)
+          .eq('id', values.id)
+          .select()
+          .single();
 
-      if (error) {
-        console.error("Insert error:", error);
-        throw error;
+        if (error) {
+          console.error("Update error:", error);
+          throw error;
+        }
+
+        console.log("Episode updated successfully:", data);
+        return data;
+      } else {
+        const { data, error } = await supabase
+          .from('episodes')
+          .insert(episodeData)
+          .select()
+          .single();
+
+        if (error) {
+          console.error("Insert error:", error);
+          throw error;
+        }
+
+        console.log("Episode created successfully:", data);
+        return data;
       }
-
-      console.log("Episode created successfully:", data);
-      return data;
     },
     onSuccess: (data) => {
       toast({
         title: "Success",
-        description: "Your episode has been created successfully!",
+        description: data.id ? "Your episode has been updated successfully!" : "Your episode has been created successfully!",
       });
       navigate(`/episode/${data.id}`);
     },
@@ -112,7 +137,7 @@ export function useEpisodeForm() {
       console.error("Mutation error:", error);
       toast({
         title: "Error",
-        description: error.message || "Failed to create episode. Please try again.",
+        description: error.message || "Failed to save episode. Please try again.",
         variant: "destructive",
       });
     },
