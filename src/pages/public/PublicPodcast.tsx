@@ -50,8 +50,7 @@ const PublicPodcast = () => {
       const { data: episodesData, error: episodesError } = await supabase
         .from('episodes')
         .select('*')
-        .eq('podcast_id', id)
-        .order('publish_date', { ascending: false });
+        .eq('podcast_id', id);
       
       if (episodesError) {
         console.error('Error fetching episodes:', episodesError);
@@ -59,7 +58,7 @@ const PublicPodcast = () => {
       }
       
       console.log('Fetched public podcast data:', podcastData);
-      console.log('Fetched episodes count:', episodesData?.length || 0);
+      console.log('Raw episodes data:', episodesData);
       
       // Return combined data
       return {
@@ -96,10 +95,16 @@ const PublicPodcast = () => {
   const episodes = podcast.episodes || [];
   console.log('Episodes before filtering:', episodes);
   
+  // Manually check each episode's publish date
+  episodes.forEach(episode => {
+    const pubDate = new Date(episode.publish_date);
+    const now = new Date();
+    console.log(`Episode "${episode.title}" publish date:`, pubDate, 'Is in past:', pubDate <= now);
+  });
+  
   // Filter episodes to only show those with publish dates in the past
-  // Add type assertion to ensure the episodes have the expected shape
   const publishedEpisodes = filterPublishedEpisodes<CompleteEpisode>(episodes);
-  console.log('Published episodes:', publishedEpisodes);
+  console.log('Published episodes after filtering:', publishedEpisodes);
 
   return (
     <PublicLayout>
@@ -119,6 +124,9 @@ const PublicPodcast = () => {
         ) : (
           <div className="text-center py-12">
             <p className="text-gray-500">No published episodes available yet.</p>
+            <p className="text-sm text-gray-400 mt-2">
+              (Found {episodes.length} episode(s), but none are published yet or have passed their publish date)
+            </p>
           </div>
         )}
       </div>

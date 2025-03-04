@@ -14,12 +14,17 @@ export const isPublishDateInPast = (publishDate: string | Date | null): boolean 
   try {
     const date = new Date(publishDate);
     // Check if the date is valid
-    if (isNaN(date.getTime())) return false;
+    if (isNaN(date.getTime())) {
+      console.error('Invalid date format:', publishDate);
+      return false;
+    }
     
     const now = new Date();
-    return date <= now;
+    const isPast = date <= now;
+    console.log(`Date check: ${date.toISOString()} <= ${now.toISOString()} = ${isPast}`);
+    return isPast;
   } catch (error) {
-    console.error('Error parsing publish date:', error);
+    console.error('Error parsing publish date:', error, publishDate);
     return false;
   }
 };
@@ -31,7 +36,16 @@ export const isPublishDateInPast = (publishDate: string | Date | null): boolean 
  */
 export const filterPublishedEpisodes = <T extends { publish_date: string }>(episodes: T[] | null | undefined): T[] => {
   if (!episodes) return [];
-  return episodes.filter(episode => isPublishDateInPast(episode.publish_date));
+  console.log(`Filtering ${episodes.length} episodes for published ones...`);
+  
+  const filtered = episodes.filter(episode => {
+    const isPast = isPublishDateInPast(episode.publish_date);
+    console.log(`Episode (${typeof episode.publish_date}) ${episode.publish_date} is ${isPast ? 'published' : 'not published'}`);
+    return isPast;
+  });
+  
+  console.log(`Found ${filtered.length} published episodes out of ${episodes.length}`);
+  return filtered;
 };
 
 /**
