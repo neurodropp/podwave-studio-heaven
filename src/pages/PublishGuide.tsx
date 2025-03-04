@@ -217,165 +217,163 @@ const PublishGuide = () => {
               </CollapsibleContent>
             </Collapsible>
 
-            <div className="grid md:grid-cols-2 gap-4">
-              {/* Stitcher */}
-              <Collapsible
-                open={expandedPlatforms.stitcher}
-                onOpenChange={() => togglePlatform('stitcher')}
-                className="border rounded-lg overflow-hidden"
-              >
-                <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-orange-500 hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Stitcher_logo.svg/1200px-Stitcher_logo.svg.png" 
-                      alt="Stitcher" className="h-5" />
-                    <h3 className="font-semibold">Stitcher</h3>
-                  </div>
-                  {expandedPlatforms.stitcher ? 
-                    <ChevronUp className="h-5 w-5 text-gray-500" /> : 
-                    <ChevronDown className="h-5 w-5 text-gray-500" />
-                  }
-                </CollapsibleTrigger>
-                <CollapsibleContent className="bg-white p-4 pt-2">
-                  <ol className="list-decimal pl-5 space-y-2 text-sm">
-                    <li>Create a <a href="https://partners.stitcher.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Stitcher Partner Portal</a> account.</li>
-                    <li>Click "Add Show" and enter your RSS feed URL.</li>
-                    <li>Complete required metadata and category information.</li>
-                    <li>Submit for review (takes 1-5 business days).</li>
-                  </ol>
-                </CollapsibleContent>
-              </Collapsible>
+            {/* Stitcher */}
+            <Collapsible
+              open={expandedPlatforms.stitcher}
+              onOpenChange={() => togglePlatform('stitcher')}
+              className="border rounded-lg overflow-hidden"
+            >
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-orange-500 hover:bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Stitcher_logo.svg/1200px-Stitcher_logo.svg.png" 
+                    alt="Stitcher" className="h-5" />
+                  <h3 className="font-semibold">Stitcher</h3>
+                </div>
+                {expandedPlatforms.stitcher ? 
+                  <ChevronUp className="h-5 w-5 text-gray-500" /> : 
+                  <ChevronDown className="h-5 w-5 text-gray-500" />
+                }
+              </CollapsibleTrigger>
+              <CollapsibleContent className="bg-white p-4 pt-2">
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Create a <a href="https://partners.stitcher.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Stitcher Partner Portal</a> account.</li>
+                  <li>Click "Add Show" and enter your RSS feed URL.</li>
+                  <li>Complete required metadata and category information.</li>
+                  <li>Submit for review (takes 1-5 business days).</li>
+                </ol>
+              </CollapsibleContent>
+            </Collapsible>
 
-              {/* iHeartRadio */}
-              <Collapsible
-                open={expandedPlatforms.iheartradio}
-                onOpenChange={() => togglePlatform('iheartradio')}
-                className="border rounded-lg overflow-hidden"
-              >
-                <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-red-500 hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/IHeartRadio_logo.svg/1200px-IHeartRadio_logo.svg.png" 
-                      alt="iHeartRadio" className="h-5" />
-                    <h3 className="font-semibold">iHeartRadio</h3>
-                  </div>
-                  {expandedPlatforms.iheartradio ? 
-                    <ChevronUp className="h-5 w-5 text-gray-500" /> : 
-                    <ChevronDown className="h-5 w-5 text-gray-500" />
-                  }
-                </CollapsibleTrigger>
-                <CollapsibleContent className="bg-white p-4 pt-2">
-                  <ol className="list-decimal pl-5 space-y-2 text-sm">
-                    <li>Submit your podcast through <a href="https://podcasters.iheart.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">iHeart Podcasters Portal</a>.</li>
-                    <li>Create an account and enter your RSS feed URL.</li>
-                    <li>Provide podcast details and verify ownership.</li>
-                    <li>Review and approval typically takes 5-10 business days.</li>
-                  </ol>
-                </CollapsibleContent>
-              </Collapsible>
+            {/* iHeartRadio */}
+            <Collapsible
+              open={expandedPlatforms.iheartradio}
+              onOpenChange={() => togglePlatform('iheartradio')}
+              className="border rounded-lg overflow-hidden"
+            >
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-red-500 hover:bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/IHeartRadio_logo.svg/1200px-IHeartRadio_logo.svg.png" 
+                    alt="iHeartRadio" className="h-5" />
+                  <h3 className="font-semibold">iHeartRadio</h3>
+                </div>
+                {expandedPlatforms.iheartradio ? 
+                  <ChevronUp className="h-5 w-5 text-gray-500" /> : 
+                  <ChevronDown className="h-5 w-5 text-gray-500" />
+                }
+              </CollapsibleTrigger>
+              <CollapsibleContent className="bg-white p-4 pt-2">
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Submit your podcast through <a href="https://podcasters.iheart.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">iHeart Podcasters Portal</a>.</li>
+                  <li>Create an account and enter your RSS feed URL.</li>
+                  <li>Provide podcast details and verify ownership.</li>
+                  <li>Review and approval typically takes 5-10 business days.</li>
+                </ol>
+              </CollapsibleContent>
+            </Collapsible>
 
-              {/* Castbox */}
-              <Collapsible
-                open={expandedPlatforms.castbox}
-                onOpenChange={() => togglePlatform('castbox')}
-                className="border rounded-lg overflow-hidden"
-              >
-                <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-yellow-500 hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <img src="https://play-lh.googleusercontent.com/CbVf9TK_HVZvlBVejNRovXUIaHUyzALJtCdkWIyU2nMrjvhbGEj728WgqNXZBQ5AsJM" 
-                      alt="Castbox" className="h-5 w-5" />
-                    <h3 className="font-semibold">Castbox</h3>
-                  </div>
-                  {expandedPlatforms.castbox ? 
-                    <ChevronUp className="h-5 w-5 text-gray-500" /> : 
-                    <ChevronDown className="h-5 w-5 text-gray-500" />
-                  }
-                </CollapsibleTrigger>
-                <CollapsibleContent className="bg-white p-4 pt-2">
-                  <ol className="list-decimal pl-5 space-y-2 text-sm">
-                    <li>Go to <a href="https://castbox.fm/creator/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Castbox for Creators</a>.</li>
-                    <li>Sign up or log in, then click "Submit a Podcast".</li>
-                    <li>Enter your RSS feed URL.</li>
-                    <li>Verify ownership through email validation.</li>
-                    <li>Approval takes approximately 1-3 business days.</li>
-                  </ol>
-                </CollapsibleContent>
-              </Collapsible>
+            {/* Castbox */}
+            <Collapsible
+              open={expandedPlatforms.castbox}
+              onOpenChange={() => togglePlatform('castbox')}
+              className="border rounded-lg overflow-hidden"
+            >
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-yellow-500 hover:bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <img src="https://play-lh.googleusercontent.com/CbVf9TK_HVZvlBVejNRovXUIaHUyzALJtCdkWIyU2nMrjvhbGEj728WgqNXZBQ5AsJM" 
+                    alt="Castbox" className="h-5 w-5" />
+                  <h3 className="font-semibold">Castbox</h3>
+                </div>
+                {expandedPlatforms.castbox ? 
+                  <ChevronUp className="h-5 w-5 text-gray-500" /> : 
+                  <ChevronDown className="h-5 w-5 text-gray-500" />
+                }
+              </CollapsibleTrigger>
+              <CollapsibleContent className="bg-white p-4 pt-2">
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Go to <a href="https://castbox.fm/creator/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Castbox for Creators</a>.</li>
+                  <li>Sign up or log in, then click "Submit a Podcast".</li>
+                  <li>Enter your RSS feed URL.</li>
+                  <li>Verify ownership through email validation.</li>
+                  <li>Approval takes approximately 1-3 business days.</li>
+                </ol>
+              </CollapsibleContent>
+            </Collapsible>
 
-              {/* Pocket Casts */}
-              <Collapsible
-                open={expandedPlatforms.pocketcasts}
-                onOpenChange={() => togglePlatform('pocketcasts')}
-                className="border rounded-lg overflow-hidden"
-              >
-                <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-indigo-500 hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <img src="https://play-lh.googleusercontent.com/PysQFG2H3gSgD4L2OvQB7xpFfQ8svw-8ntGOpe3MQ1U9mvEz22ZVtZJSQJJxDUmWDzR8" 
-                      alt="Pocket Casts" className="h-5 w-5" />
-                    <h3 className="font-semibold">Pocket Casts</h3>
-                  </div>
-                  {expandedPlatforms.pocketcasts ? 
-                    <ChevronUp className="h-5 w-5 text-gray-500" /> : 
-                    <ChevronDown className="h-5 w-5 text-gray-500" />
-                  }
-                </CollapsibleTrigger>
-                <CollapsibleContent className="bg-white p-4 pt-2">
-                  <ol className="list-decimal pl-5 space-y-2 text-sm">
-                    <li>Use <a href="https://pocketcasts.com/submit/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Pocket Casts submission form</a>.</li>
-                    <li>Enter your RSS feed URL and contact email.</li>
-                    <li>No account creation necessary.</li>
-                    <li>Approval typically takes 1-3 business days.</li>
-                  </ol>
-                </CollapsibleContent>
-              </Collapsible>
+            {/* Pocket Casts */}
+            <Collapsible
+              open={expandedPlatforms.pocketcasts}
+              onOpenChange={() => togglePlatform('pocketcasts')}
+              className="border rounded-lg overflow-hidden"
+            >
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-indigo-500 hover:bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <img src="https://play-lh.googleusercontent.com/PysQFG2H3gSgD4L2OvQB7xpFfQ8svw-8ntGOpe3MQ1U9mvEz22ZVtZJSQJJxDUmWDzR8" 
+                    alt="Pocket Casts" className="h-5 w-5" />
+                  <h3 className="font-semibold">Pocket Casts</h3>
+                </div>
+                {expandedPlatforms.pocketcasts ? 
+                  <ChevronUp className="h-5 w-5 text-gray-500" /> : 
+                  <ChevronDown className="h-5 w-5 text-gray-500" />
+                }
+              </CollapsibleTrigger>
+              <CollapsibleContent className="bg-white p-4 pt-2">
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Use <a href="https://pocketcasts.com/submit/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Pocket Casts submission form</a>.</li>
+                  <li>Enter your RSS feed URL and contact email.</li>
+                  <li>No account creation necessary.</li>
+                  <li>Approval typically takes 1-3 business days.</li>
+                </ol>
+              </CollapsibleContent>
+            </Collapsible>
 
-              {/* Overcast */}
-              <Collapsible
-                open={expandedPlatforms.overcast}
-                onOpenChange={() => togglePlatform('overcast')}
-                className="border rounded-lg overflow-hidden"
-              >
-                <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-blue-400 hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <img src="https://overcast.fm/img/logo.svg" 
-                      alt="Overcast" className="h-5 w-5" />
-                    <h3 className="font-semibold">Overcast</h3>
-                  </div>
-                  {expandedPlatforms.overcast ? 
-                    <ChevronUp className="h-5 w-5 text-gray-500" /> : 
-                    <ChevronDown className="h-5 w-5 text-gray-500" />
-                  }
-                </CollapsibleTrigger>
-                <CollapsibleContent className="bg-white p-4 pt-2">
-                  <p className="text-sm">Overcast doesn't have a separate submission process. If your podcast is in Apple Podcasts, it will automatically be available in Overcast within a day or two.</p>
-                </CollapsibleContent>
-              </Collapsible>
+            {/* Overcast */}
+            <Collapsible
+              open={expandedPlatforms.overcast}
+              onOpenChange={() => togglePlatform('overcast')}
+              className="border rounded-lg overflow-hidden"
+            >
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-blue-400 hover:bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/71/08/e7/7108e7b5-9cce-ff3c-1166-a94a2d1e393e/AppIcon-0-0-1x_U007emarketing-0-0-0-10-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.webp" 
+                    alt="Overcast" className="h-5 w-5 rounded" />
+                  <h3 className="font-semibold">Overcast</h3>
+                </div>
+                {expandedPlatforms.overcast ? 
+                  <ChevronUp className="h-5 w-5 text-gray-500" /> : 
+                  <ChevronDown className="h-5 w-5 text-gray-500" />
+                }
+              </CollapsibleTrigger>
+              <CollapsibleContent className="bg-white p-4 pt-2">
+                <p>Overcast doesn't have a separate submission process. If your podcast is in Apple Podcasts, it will automatically be available in Overcast within a day or two.</p>
+              </CollapsibleContent>
+            </Collapsible>
 
-              {/* TuneIn */}
-              <Collapsible
-                open={expandedPlatforms.tunein}
-                onOpenChange={() => togglePlatform('tunein')}
-                className="border rounded-lg overflow-hidden"
-              >
-                <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-green-500 hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/0f/TuneIn_Logo.svg" 
-                      alt="TuneIn" className="h-5" />
-                    <h3 className="font-semibold">TuneIn</h3>
-                  </div>
-                  {expandedPlatforms.tunein ? 
-                    <ChevronUp className="h-5 w-5 text-gray-500" /> : 
-                    <ChevronDown className="h-5 w-5 text-gray-500" />
-                  }
-                </CollapsibleTrigger>
-                <CollapsibleContent className="bg-white p-4 pt-2">
-                  <ol className="list-decimal pl-5 space-y-2 text-sm">
-                    <li>Submit your podcast through <a href="https://tunein.com/podcasters/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">TuneIn's podcast submission form</a>.</li>
-                    <li>Provide RSS feed URL, contact info, and podcast details.</li>
-                    <li>No account required for submission.</li>
-                    <li>Review process can take 10-15 business days.</li>
-                  </ol>
-                </CollapsibleContent>
-              </Collapsible>
-            </div>
+            {/* TuneIn */}
+            <Collapsible
+              open={expandedPlatforms.tunein}
+              onOpenChange={() => togglePlatform('tunein')}
+              className="border rounded-lg overflow-hidden"
+            >
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-green-500 hover:bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <img src="https://play-lh.googleusercontent.com/wGkpoFp4WMHUZpLH69Z2ZZB188eHyQjqxITYhpJJqOKmuhO5yAOjhZJ7Z-Kj6QASlYCD" 
+                    alt="TuneIn" className="h-5 w-5 rounded" />
+                  <h3 className="font-semibold">TuneIn</h3>
+                </div>
+                {expandedPlatforms.tunein ? 
+                  <ChevronUp className="h-5 w-5 text-gray-500" /> : 
+                  <ChevronDown className="h-5 w-5 text-gray-500" />
+                }
+              </CollapsibleTrigger>
+              <CollapsibleContent className="bg-white p-4 pt-2">
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Submit your podcast through <a href="https://tunein.com/podcasters/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">TuneIn's podcast submission form</a>.</li>
+                  <li>Provide RSS feed URL, contact info, and podcast details.</li>
+                  <li>No account required for submission.</li>
+                  <li>Review process can take 10-15 business days.</li>
+                </ol>
+              </CollapsibleContent>
+            </Collapsible>
           </div>
           
           <div className="mt-10 bg-gray-100 p-6 rounded-lg">

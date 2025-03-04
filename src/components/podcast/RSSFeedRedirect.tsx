@@ -1,144 +1,88 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { generateRSSFeed } from "@/utils/rssGenerator";
+import { generateFeed } from "@/utils/rssGenerator";
 
-export const RSSFeedRedirect = () => {
-  const params = useParams();
-  const podcastId = params.podcastId;
-  const publisherSlug = params.publisherSlug;
-  const podcastSlug = params.podcastSlug;
-  
-  const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(true);
-  
+export function RSSFeedRedirect() {
+  const { podcastId, publisherSlug, podcastSlug } = useParams();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
-    const generateAndDisplayRSS = async () => {
+    async function fetchPodcastAndGenerateFeed() {
       try {
-        setIsLoading(true);
-        
-        // Determine if we're using the new slug-based URL or legacy ID-based URL
-        let podcastQuery;
-        
-        if (publisherSlug && podcastSlug) {
-          // Slug-based URL: /:publisherSlug/:podcastSlug/feed.xml
-          podcastQuery = supabase
-            .from('podcasts')
-            .select(`
-              *,
-              episodes (*),
-              publishers!inner (name, email, slug)
-            `)
-            .eq('slug', podcastSlug)
+        let podcastData;
+
+        // Check which URL pattern we're using
+        if (podcastId) {
+          // Legacy URL pattern with podcastId
+          const { data, error } = await supabase
+            .from("podcasts")
+            .select("*, episodes(*), publishers(*)")
+            .eq("id", podcastId)
             .single();
-        } else if (podcastId) {
-          // Legacy ID-based URL: /podcast/:podcastId/feed.xml
-          podcastQuery = supabase
-            .from('podcasts')
-            .select(`
-              *,
-              episodes (*),
-              publishers!inner (name, email, slug)
-            `)
-            .eq('id', podcastId)
+
+          if (error) throw new Error(error.message);
+          podcastData = data;
+        } else if (publisherSlug && podcastSlug) {
+          // New URL pattern with slugs
+          const { data, error } = await supabase
+            .from("podcasts")
+            .select("*, episodes(*), publishers(*)")
+            .eq("slug", podcastSlug)
+            .eq("publishers.slug", publisherSlug)
             .single();
+
+          if (error) throw new Error(error.message);
+          podcastData = data;
         } else {
-          throw new Error("No podcast identifier provided");
-        }
-        
-        // Execute the query
-        const { data: podcast, error: podcastError } = await podcastQuery;
-
-        if (podcastError || !podcast) {
-          throw new Error(podcastError?.message || 'Podcast not found');
+          throw new Error("Invalid URL parameters");
         }
 
-        // Get the publisher info for owner details
-        const publisherName = podcast.publishers?.name;
-        const publisherEmail = podcast.publishers?.email;
-        const publisherSlug = podcast.publishers?.slug;
+        if (!podcastData) {
+          throw new Error("Podcast not found");
+        }
 
-        // Generate RSS XML with publisher and podcast slugs for self-reference
-        const rssXml = generateRSSFeed({
-          id: podcast.id,
-          title: podcast.title,
-          description: podcast.description,
-          subtitle: podcast.short_description,
-          author: podcast.author,
-          coverImageUrl: podcast.cover_image_url,
-          category: podcast.category,
-          category2: podcast.category_2,
-          category3: podcast.category_3,
-          language: podcast.language,
-          explicit: podcast.explicit,
-          copyright: podcast.copyright,
-          website: podcast.website,
-          ownerName: publisherName,
-          ownerEmail: publisherEmail,
-          publisherSlug: publisherSlug,
-          podcastSlug: podcast.slug,
-          episodes: podcast.episodes.map((episode: any) => ({
-            title: episode.title,
-            description: episode.description,
-            audioUrl: episode.audio_url,
-            duration: episode.duration,
-            publishDate: episode.publish_date,
-            episodeNumber: episode.episode_number,
-            season: episode.season_number,
-            type: episode.type,
-            explicit: episode.explicit,
-            imageUrl: episode.image_url,
-            author: episode.author || podcast.author,
-            subtitle: episode.short_description || '',
-            summary: episode.description,
-            guid: `${podcast.id}_${episode.id}`
-          }))
-        });
+        // Generate the RSS feed XML
+        const feedXml = generateFeed(podcastData);
 
-        // Set the document's content type to XML
-        document.getElementsByTagName('html')[0].setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-        
-        // Clear the current document and write the XML content
-        document.open('text/xml');
-        document.write(rssXml);
-        document.close();
-        
-        // Set the Content-Type header for XML
-        const meta = document.createElement('meta');
-        meta.httpEquiv = 'Content-Type';
-        meta.content = 'application/xml; charset=utf-8';
-        document.head.appendChild(meta);
-        
-        // Set document title
-        document.title = `RSS Feed - ${podcast.title}`;
-        
-      } catch (error) {
-        console.error('Error generating RSS feed:', error);
-        toast({
-          title: "Error",
-          description: "Failed to generate RSS feed: " + (error instanceof Error ? error.message : 'Unknown error'),
-          variant: "destructive",
-        });
+        // Create a blob and serve it
+        const blob = new Blob([feedXml], { type: "application/xml" });
+        const url = URL.createObjectURL(blob);
+
+        // Set content type header
+        document.querySelector("meta[http-equiv='Content-Type']")?.setAttribute("content", "application/xml");
+
+        // Serve the XML content in the page
+        document.documentElement.innerHTML = feedXml;
+        document.title = `${podcastData.title} RSS Feed`;
+
+        // Force the browser to download the XML instead of displaying it
+        // const link = document.createElement("a");
+        // link.href = url;
+        // link.download = `${podcastData.title.replace(/\s+/g, "-").toLowerCase()}-feed.xml`;
+        // document.body.appendChild(link);
+        // link.click();
+        // document.body.removeChild(link);
+      } catch (err: any) {
+        console.error("Error generating feed:", err);
+        setError(err.message);
       } finally {
-        setIsLoading(false);
+        setLoading(false);
       }
-    };
+    }
 
-    generateAndDisplayRSS();
-  }, [podcastId, publisherSlug, podcastSlug, toast]);
+    fetchPodcastAndGenerateFeed();
+  }, [podcastId, publisherSlug, podcastSlug]);
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold mb-2">Loading RSS Feed...</h2>
-          <p className="text-gray-500">Please wait while we generate your podcast RSS feed.</p>
-        </div>
-      </div>
-    );
+  if (loading) {
+    return <div>Loading RSS feed...</div>;
   }
 
-  return null;
-};
+  if (error) {
+    return <div>Error: {error}</div>;
+  }
+
+  return <div>Your RSS feed is being generated...</div>;
+}
