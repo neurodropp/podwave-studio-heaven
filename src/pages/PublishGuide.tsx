@@ -75,8 +75,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-blue-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg" 
-                    alt="Spotify" className="h-6 w-6" />
+                  <img src="/icons/spotify-logo.png" alt="Spotify" className="h-6 w-6" />
                   <h3 className="font-semibold">Spotify</h3>
                 </div>
                 {expandedPlatforms.spotify ? 
@@ -106,8 +105,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-purple-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Apple_Podcasts.svg/2000px-Apple_Podcasts.svg.png" 
-                    alt="Apple Podcasts" className="h-6 w-6" />
+                  <img src="/icons/apple-podcasts-logo.png" alt="Apple Podcasts" className="h-6 w-6" />
                   <h3 className="font-semibold">Apple Podcasts</h3>
                 </div>
                 {expandedPlatforms.apple ? 
@@ -136,8 +134,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-red-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/800px-YouTube_full-color_icon_%282017%29.svg.png" 
-                    alt="YouTube" className="h-6 w-6" />
+                  <img src="/icons/youtube-logo.png" alt="YouTube" className="h-6 w-6" />
                   <h3 className="font-semibold">YouTube / YouTube Music</h3>
                 </div>
                 {expandedPlatforms.youtube ? 
@@ -166,8 +163,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-teal-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://m.media-amazon.com/images/G/01/dmusic/2018/acq/amazonMusic_logo_RGB_black._CB1564443954_.png" 
-                    alt="Amazon Music" className="h-6" />
+                  <img src="/icons/amazon-music-logo.png" alt="Amazon Music" className="h-6" />
                   <h3 className="font-semibold">Amazon Music / Audible</h3>
                 </div>
                 {expandedPlatforms.amazon ? 
@@ -196,8 +192,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-pink-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Deezer_logo.svg/1024px-Deezer_logo.svg.png" 
-                    alt="Deezer" className="h-5" />
+                  <img src="/icons/deezer-logo.png" alt="Deezer" className="h-5" />
                   <h3 className="font-semibold">Deezer</h3>
                 </div>
                 {expandedPlatforms.deezer ? 
@@ -225,8 +220,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-orange-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Stitcher_logo.svg/1200px-Stitcher_logo.svg.png" 
-                    alt="Stitcher" className="h-5" />
+                  <img src="/icons/stitcher-logo.png" alt="Stitcher" className="h-5" />
                   <h3 className="font-semibold">Stitcher</h3>
                 </div>
                 {expandedPlatforms.stitcher ? 
@@ -252,8 +246,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-red-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/IHeartRadio_logo.svg/1200px-IHeartRadio_logo.svg.png" 
-                    alt="iHeartRadio" className="h-5" />
+                  <img src="/icons/iheartradio-logo.png" alt="iHeartRadio" className="h-5" />
                   <h3 className="font-semibold">iHeartRadio</h3>
                 </div>
                 {expandedPlatforms.iheartradio ? 
@@ -279,8 +272,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-yellow-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://play-lh.googleusercontent.com/CbVf9TK_HVZvlBVejNRovXUIaHUyzALJtCdkWIyU2nMrjvhbGEj728WgqNXZBQ5AsJM" 
-                    alt="Castbox" className="h-5 w-5" />
+                  <img src="/icons/castbox-logo.png" alt="Castbox" className="h-5 w-5" />
                   <h3 className="font-semibold">Castbox</h3>
                 </div>
                 {expandedPlatforms.castbox ? 
@@ -307,8 +299,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-indigo-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://play-lh.googleusercontent.com/PysQFG2H3gSgD4L2OvQB7xpFfQ8svw-8ntGOpe3MQ1U9mvEz22ZVtZJSQJJxDUmWDzR8" 
-                    alt="Pocket Casts" className="h-5 w-5" />
+                  <img src="/icons/pocketcasts-logo.png" alt="Pocket Casts" className="h-5 w-5" />
                   <h3 className="font-semibold">Pocket Casts</h3>
                 </div>
                 {expandedPlatforms.pocketcasts ? 
@@ -334,8 +325,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-blue-400 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/71/08/e7/7108e7b5-9cce-ff3c-1166-a94a2d1e393e/AppIcon-0-0-1x_U007emarketing-0-0-0-10-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.webp" 
-                    alt="Overcast" className="h-5 w-5 rounded" />
+                  <img src="/icons/overcast-logo.png" alt="Overcast" className="h-5 w-5 rounded" />
                   <h3 className="font-semibold">Overcast</h3>
                 </div>
                 {expandedPlatforms.overcast ? 
@@ -356,8 +346,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-green-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="https://play-lh.googleusercontent.com/wGkpoFp4WMHUZpLH69Z2ZZB188eHyQjqxITYhpJJqOKmuhO5yAOjhZJ7Z-Kj6QASlYCD" 
-                    alt="TuneIn" className="h-5 w-5 rounded" />
+                  <img src="/icons/tunein-logo.png" alt="TuneIn" className="h-5 w-5 rounded" />
                   <h3 className="font-semibold">TuneIn</h3>
                 </div>
                 {expandedPlatforms.tunein ? 
@@ -393,3 +382,4 @@ const PublishGuide = () => {
 };
 
 export default PublishGuide;
+
