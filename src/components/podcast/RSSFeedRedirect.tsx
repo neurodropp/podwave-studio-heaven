@@ -90,7 +90,7 @@ export const RSSFeedRedirect = () => {
           }))
         });
 
-        // Set the content type
+        // Properly set the document type
         document.getElementsByTagName('html')[0].setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
         
         // Clear the current document
@@ -99,7 +99,7 @@ export const RSSFeedRedirect = () => {
         document.write(rssXml);
         document.close();
         
-        // Add XML content type meta tag
+        // Set the Content-Type header for XML
         const meta = document.createElement('meta');
         meta.httpEquiv = 'Content-Type';
         meta.content = 'application/xml; charset=utf-8';

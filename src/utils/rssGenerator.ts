@@ -174,8 +174,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
     `<itunes:complete>yes</itunes:complete>` : '';
 
   // Build the full RSS feed XML
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" 
+  return `<rss version="2.0" 
      xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
      xmlns:content="http://purl.org/rss/1.0/modules/content/"
      xmlns:atom="http://www.w3.org/2005/Atom"
@@ -190,7 +189,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
     <copyright>${escapeXml(podcast.copyright || `© ${new Date().getFullYear()} ${podcast.author}`)}</copyright>
     <pubDate>${formatRFC2822Date(new Date())}</pubDate>
     <lastBuildDate>${formatRFC2822Date(new Date())}</lastBuildDate>
-    <atom:link href="${baseUrl}/podcast/${podcast.id}/rss" rel="self" type="application/rss+xml" />
+    <atom:link href="${baseUrl}/${podcast.id}/feed.xml" rel="self" type="application/rss+xml" />
     <itunes:author>${escapeXml(podcast.author)}</itunes:author>
     ${ownerInfo}
     <itunes:explicit>${podcast.explicit ? 'yes' : 'no'}</itunes:explicit>
