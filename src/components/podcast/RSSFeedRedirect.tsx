@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { generateFeed } from "@/utils/rssGenerator";
+import { generateRSSFeed } from "@/utils/rssGenerator";
 
 export function RSSFeedRedirect() {
   const { podcastId, publisherSlug, podcastSlug } = useParams();
@@ -45,7 +45,7 @@ export function RSSFeedRedirect() {
         }
 
         // Generate the RSS feed XML
-        const feedXml = generateFeed(podcastData);
+        const feedXml = generateRSSFeed(podcastData);
 
         // Create a blob and serve it
         const blob = new Blob([feedXml], { type: "application/xml" });
