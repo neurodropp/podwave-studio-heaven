@@ -131,6 +131,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
       <item>
         <title>${escapeXml(episode.title)}</title>
         <description>${escapeXml(episode.description)}</description>
+        <content:encoded><![CDATA[${episode.description}]]></content:encoded>
         ${subtitle}
         ${summary}
         ${author}
@@ -173,8 +174,16 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
   const complete = podcast.complete ? 
     `<itunes:complete>yes</itunes:complete>` : '';
 
-  // Build the full RSS feed XML
-  return `<rss version="2.0" 
+  // Generate self-link URL based on publisher and podcast slugs
+  const selfLinkUrl = podcast.website ? 
+    podcast.website : 
+    (podcast.publisherSlug && podcast.podcastSlug) ? 
+      `${baseUrl}/${podcast.publisherSlug}/${podcast.podcastSlug}/feed.xml` : 
+      `${baseUrl}/${podcast.id}/feed.xml`;
+
+  // Build the full RSS feed XML with XML declaration
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" 
      xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
      xmlns:content="http://purl.org/rss/1.0/modules/content/"
      xmlns:atom="http://www.w3.org/2005/Atom"
@@ -182,6 +191,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
   <channel>
     <title>${escapeXml(podcast.title)}</title>
     <description>${escapeXml(podcast.description)}</description>
+    <content:encoded><![CDATA[${podcast.description}]]></content:encoded>
     ${subtitle}
     ${summary}
     <link>${podcast.website || baseUrl}</link>
@@ -189,7 +199,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
     <copyright>${escapeXml(podcast.copyright || `© ${new Date().getFullYear()} ${podcast.author}`)}</copyright>
     <pubDate>${formatRFC2822Date(new Date())}</pubDate>
     <lastBuildDate>${formatRFC2822Date(new Date())}</lastBuildDate>
-    <atom:link href="${baseUrl}/${podcast.id}/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${selfLinkUrl}" rel="self" type="application/rss+xml" />
     <itunes:author>${escapeXml(podcast.author)}</itunes:author>
     ${ownerInfo}
     <itunes:explicit>${podcast.explicit ? 'yes' : 'no'}</itunes:explicit>

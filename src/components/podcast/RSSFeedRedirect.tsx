@@ -25,7 +25,7 @@ export const RSSFeedRedirect = () => {
             .select(`
               *,
               episodes (*),
-              publishers!inner (name, email)
+              publishers!inner (name, email, slug)
             `)
             .eq('slug', podcastSlug)
             .single();
@@ -36,7 +36,7 @@ export const RSSFeedRedirect = () => {
             .select(`
               *,
               episodes (*),
-              publishers!inner (name, email)
+              publishers!inner (name, email, slug)
             `)
             .eq('id', podcastId)
             .single();
@@ -54,8 +54,9 @@ export const RSSFeedRedirect = () => {
         // Get the publisher info for owner details
         const publisherName = podcast.publishers?.name;
         const publisherEmail = podcast.publishers?.email;
+        const publisherSlug = podcast.publishers?.slug;
 
-        // Generate RSS XML
+        // Generate RSS XML with publisher and podcast slugs for self-reference
         const rssXml = generateRSSFeed({
           id: podcast.id,
           title: podcast.title,
@@ -72,6 +73,8 @@ export const RSSFeedRedirect = () => {
           website: podcast.website,
           ownerName: publisherName,
           ownerEmail: publisherEmail,
+          publisherSlug: publisherSlug,
+          podcastSlug: podcast.slug,
           episodes: podcast.episodes.map((episode: any) => ({
             title: episode.title,
             description: episode.description,
@@ -90,12 +93,11 @@ export const RSSFeedRedirect = () => {
           }))
         });
 
-        // Properly set the document type
+        // Set the document's content type to XML
         document.getElementsByTagName('html')[0].setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
         
-        // Clear the current document
+        // Clear the current document and write the XML content
         document.open('text/xml');
-        document.write('<?xml version="1.0" encoding="UTF-8"?>\n');
         document.write(rssXml);
         document.close();
         
