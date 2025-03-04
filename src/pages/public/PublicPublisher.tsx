@@ -4,13 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 
-interface PublisherParams {
+type PublisherParams = {
   publisherSlug?: string;
   id?: string;
 }
 
 const PublicPublisher = () => {
-  const { publisherSlug, id } = useParams<PublisherParams>();
+  const params = useParams<Record<string, string | undefined>>();
+  const { publisherSlug, id } = params as PublisherParams;
   const navigate = useNavigate();
 
   // Query publisher by slug or fallback to ID for backward compatibility

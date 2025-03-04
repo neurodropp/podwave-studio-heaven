@@ -6,7 +6,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { AudioPlayer } from "@/components/player/AudioPlayer";
 import { UUID_REGEX } from "@/lib/utils";
 
-interface EpisodeParams {
+type EpisodeParams = {
   publisherSlug?: string;
   podcastSlug?: string;
   episodeSlug?: string;
@@ -14,7 +14,8 @@ interface EpisodeParams {
 }
 
 const PublicEpisode = () => {
-  const { publisherSlug, podcastSlug, episodeSlug, id } = useParams<EpisodeParams>();
+  const params = useParams<Record<string, string | undefined>>();
+  const { publisherSlug, podcastSlug, episodeSlug, id } = params as EpisodeParams;
   const navigate = useNavigate();
   
   const isLegacyRoute = !!id;
@@ -27,32 +28,38 @@ const PublicEpisode = () => {
         throw new Error('Invalid episode ID format');
       }
 
-      let query = supabase.from('episodes');
+      let query;
       
       if (isLegacyRoute) {
         // Legacy route using ID
-        query = query.select(`
-          *,
-          podcasts (
-            id,
-            title,
-            cover_image_url,
-            slug,
-            publisher:publishers(id, name, slug)
-          )
-        `).eq('id', id);
+        query = supabase
+          .from('episodes')
+          .select(`
+            *,
+            podcasts (
+              id,
+              title,
+              cover_image_url,
+              slug,
+              publisher:publishers(id, name, slug)
+            )
+          `)
+          .eq('id', id);
       } else {
         // New route using slug
-        query = query.select(`
-          *,
-          podcasts (
-            id,
-            title,
-            cover_image_url,
-            slug,
-            publisher:publishers(id, name, slug)
-          )
-        `).eq('slug', episodeSlug);
+        query = supabase
+          .from('episodes')
+          .select(`
+            *,
+            podcasts (
+              id,
+              title,
+              cover_image_url,
+              slug,
+              publisher:publishers(id, name, slug)
+            )
+          `)
+          .eq('slug', episodeSlug);
         
         // Add podcast slug condition if available
         if (podcastSlug) {

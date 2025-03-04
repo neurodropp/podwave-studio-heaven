@@ -7,7 +7,7 @@ import { PublicEpisodeList } from "@/components/episode/PublicEpisodeList";
 import { filterPublishedEpisodes } from "@/utils/dateFilters";
 import { UUID_REGEX } from "@/lib/utils";
 
-interface PodcastParams {
+type PodcastParams = {
   publisherSlug?: string;
   podcastSlug?: string;
   id?: string;
@@ -26,7 +26,8 @@ interface CompleteEpisode {
 }
 
 const PublicPodcast = () => {
-  const { publisherSlug, podcastSlug, id } = useParams<PodcastParams>();
+  const params = useParams<Record<string, string | undefined>>();
+  const { publisherSlug, podcastSlug, id } = params as PodcastParams;
   const navigate = useNavigate();
   const isLegacyRoute = !!id;
   const isValidUUID = id && UUID_REGEX.test(id);
@@ -40,18 +41,22 @@ const PublicPodcast = () => {
 
       console.log('Fetching public podcast data for:', podcastSlug || id);
 
-      let query = supabase.from('podcasts');
+      let query;
       
       if (isLegacyRoute) {
         // Legacy route using ID
-        query = query.select('*, publisher:publishers(id, name, slug), episodes(*)').eq('id', id);
+        query = supabase
+          .from('podcasts')
+          .select('*, publisher:publishers(id, name, slug), episodes(*)')
+          .eq('id', id);
       } else {
         // New route using slug
-        query = query
+        query = supabase
+          .from('podcasts')
           .select('*, publisher:publishers(id, name, slug), episodes(*)')
           .eq('slug', podcastSlug);
           
-        // Join with publisher if we have a publisher slug
+        // Add publisher slug check when available
         if (publisherSlug) {
           query = query.eq('publishers.slug', publisherSlug);
         }

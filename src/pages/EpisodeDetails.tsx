@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -11,7 +10,7 @@ import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
 import { EpisodeAnalyticsSection } from "@/components/episode/EpisodeAnalyticsSection";
 import { UUID_REGEX } from "@/lib/utils";
 
-interface EpisodeParams {
+type EpisodeParams = {
   publisherSlug?: string;
   podcastSlug?: string;
   episodeSlug?: string;
@@ -20,7 +19,8 @@ interface EpisodeParams {
 }
 
 const EpisodeDetails = () => {
-  const { publisherSlug, podcastSlug, episodeSlug, id: podcastId, episodeId } = useParams<EpisodeParams>();
+  const params = useParams<Record<string, string | undefined>>();
+  const { publisherSlug, podcastSlug, episodeSlug, id: podcastId, episodeId } = params as EpisodeParams;
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);

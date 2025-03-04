@@ -1,4 +1,3 @@
-
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -8,14 +7,15 @@ import { PodcastDetailsContent } from "@/components/podcast/PodcastDetailsConten
 import { UUID_REGEX } from "@/lib/utils";
 import { usePodcastData } from "@/hooks/usePodcastData";
 
-interface PodcastParams {
+type PodcastParams = {
   publisherSlug?: string;
   podcastSlug?: string;
   id?: string;
 }
 
 const PodcastDetails = () => {
-  const { publisherSlug, podcastSlug, id } = useParams<PodcastParams>();
+  const params = useParams<Record<string, string | undefined>>();
+  const { publisherSlug, podcastSlug, id } = params as PodcastParams;
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
