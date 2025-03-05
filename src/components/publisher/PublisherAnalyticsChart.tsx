@@ -1,3 +1,4 @@
+
 import { Card, CardContent } from "@/components/ui/card";
 import {
   LineChart,
@@ -23,7 +24,7 @@ interface PublisherAnalyticsChartProps {
 
 export function PublisherAnalyticsChart({ data }: PublisherAnalyticsChartProps) {
   const [selectedMetric, setSelectedMetric] = useState<'views' | 'downloads' | 'listeningTime'>('views');
-  const [timeRange, setTimeRange] = useState<'week' | '30days' | '3months' | 'all' | 'custom'>('all');
+  const [timeRange, setTimeRange] = useState<string>('all');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   return (

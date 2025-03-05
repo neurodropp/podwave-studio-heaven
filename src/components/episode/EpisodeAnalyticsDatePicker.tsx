@@ -1,12 +1,13 @@
 
 import React from 'react';
 import { Button } from "@/components/ui/button";
+import { DateRange } from "react-day-picker";
 
 interface EpisodeAnalyticsDatePickerProps {
   timeRange: string;
-  setTimeRange: (range: string) => void;
-  dateRange?: { from?: Date; to?: Date };
-  setDateRange?: (range: { from?: Date; to?: Date }) => void;
+  setTimeRange: (range: React.SetStateAction<string>) => void;
+  dateRange?: DateRange | undefined;
+  setDateRange?: (range: React.SetStateAction<DateRange | undefined>) => void;
 }
 
 export const EpisodeAnalyticsDatePicker: React.FC<EpisodeAnalyticsDatePickerProps> = ({
