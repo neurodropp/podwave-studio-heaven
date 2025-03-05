@@ -1,9 +1,11 @@
+
 import { PodcastStats } from "./PodcastStats";
 import { PodcastAdditionalInfo } from "./PodcastAdditionalInfo";
 import { PodcastTeamInfo } from "./PodcastTeamInfo";
 
 interface PodcastMainContentProps {
   podcast: {
+    title: string; // Added title property
     description: string;
     author: string;
     category: string;
