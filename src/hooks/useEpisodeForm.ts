@@ -1,3 +1,4 @@
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { episodeSchema } from "@/types/podcast";
@@ -136,15 +137,26 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
         if (publisherSlug && podcastSlug && data.slug) {
           redirectUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${data.slug}`;
         } else if (data.podcast_id) {
-          const { data: podcastData } = await supabase
-            .from('podcasts')
-            .select('slug, publishers!inner(slug)')
-            .eq('id', data.podcast_id)
-            .single();
+          try {
+            // Fix the query to properly get the publisher's slug
+            const { data: podcastData, error } = await supabase
+              .from('podcasts')
+              .select('slug, publisher:publishers!inner(slug)')
+              .eq('id', data.podcast_id)
+              .single();
+              
+            if (error) {
+              console.error("Error fetching podcast data:", error);
+              throw error;
+            }
             
-          if (podcastData?.slug && podcastData.publishers?.slug) {
-            redirectUrl = `/dashboard/${podcastData.publishers.slug}/${podcastData.slug}/${data.slug}`;
-          } else {
+            if (podcastData?.slug && podcastData.publisher?.slug) {
+              redirectUrl = `/dashboard/${podcastData.publisher.slug}/${podcastData.slug}/${data.slug}`;
+            } else {
+              redirectUrl = `/podcast/${data.podcast_id}/episode/${data.id}`;
+            }
+          } catch (error) {
+            console.error("Error with redirect:", error);
             redirectUrl = `/podcast/${data.podcast_id}/episode/${data.id}`;
           }
         }
