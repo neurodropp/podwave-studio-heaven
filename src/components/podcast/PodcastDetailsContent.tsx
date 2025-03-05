@@ -72,7 +72,7 @@ export const PodcastDetailsContent = ({
       title: episode.title,
       episodeNumber: episode.episodeNumber || episode.episode_number || 0,
       duration: episode.duration || 0,
-      listens: episode.listens || episode.view_count || 0,
+      listens: episode.listens || 0, // Default to 0 if not present
       downloads: episode.downloads || 0,
       listeningTime: episode.listeningTime || episode.duration || 0,
       publishDate: episode.publishDate || episode.publish_date || new Date().toISOString(),

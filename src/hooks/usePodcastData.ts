@@ -27,7 +27,7 @@ export const usePodcastData = (identifier: string | undefined, isIdQuery: boolea
         episodes(
           id, title, description, audio_url, duration, 
           episode_number, season_number, publish_date, 
-          explicit, view_count, type, image_url, author, 
+          explicit, type, image_url, author, 
           publisher_name, created_at, updated_at, slug
         )
       `);
@@ -66,51 +66,38 @@ export const usePodcastData = (identifier: string | undefined, isIdQuery: boolea
       
       if (episodeIds.length > 0) {
         // Get aggregated analytics from daily_episode_analytics table
-        const { data: dailyAnalytics, error: analyticsError } = await supabase
-          .from('daily_episode_analytics')
-          .select('date, play_count, total_listening_time')
-          .in('episode_id', episodeIds);
-        
-        if (!analyticsError && dailyAnalytics) {
-          // Calculate totals
-          dailyAnalytics.forEach(day => {
-            totalListens += day.play_count || 0;
-            totalListeningTime += day.total_listening_time || 0;
-          });
+        try {
+          const { data: dailyAnalytics, error: analyticsError } = await supabase
+            .from('daily_episode_analytics')
+            .select('date, play_count, total_listening_time')
+            .in('episode_id', episodeIds);
           
-          // Group analytics by date for the chart
-          const groupedAnalytics = dailyAnalytics.reduce((acc: any, curr) => {
-            const date = curr.date;
-            if (!acc[date]) {
-              acc[date] = { date, views: 0, downloads: 0, listeningTime: 0 };
-            }
-            acc[date].views += curr.play_count || 0;
-            acc[date].listeningTime += curr.total_listening_time || 0;
-            return acc;
-          }, {});
-          
-          analyticsData = Object.values(groupedAnalytics);
-          
-          // Sort analytics by date
-          analyticsData.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
-        }
-        
-        // Get episode view counts and listening time as a fallback
-        if (totalListens === 0) {
-          const { data: episodes, error: episodesError } = await supabase
-            .from('episodes')
-            .select('view_count, duration')
-            .in('id', episodeIds);
-            
-          if (!episodesError && episodes) {
-            episodes.forEach(episode => {
-              totalListens += episode.view_count || 0;
-              // Use duration as a proxy for listening time if no analytics data
-              if (totalListeningTime === 0) {
-                totalListeningTime += episode.duration || 0;
-              }
+          if (!analyticsError && dailyAnalytics) {
+            // Calculate totals
+            dailyAnalytics.forEach(day => {
+              totalListens += day.play_count || 0;
+              totalListeningTime += day.total_listening_time || 0;
             });
+            
+            // Group analytics by date for the chart
+            const groupedAnalytics = dailyAnalytics.reduce((acc: any, curr) => {
+              const date = curr.date;
+              if (!acc[date]) {
+                acc[date] = { date, views: 0, downloads: 0, listeningTime: 0 };
+              }
+              acc[date].views += curr.play_count || 0;
+              acc[date].listeningTime += curr.total_listening_time || 0;
+              return acc;
+            }, {});
+            
+            analyticsData = Object.values(groupedAnalytics);
+            
+            // Sort analytics by date
+            analyticsData.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
           }
+        } catch (error) {
+          console.error("Error fetching analytics:", error);
+          // Continue without analytics if there's an error
         }
       }
       
@@ -119,8 +106,8 @@ export const usePodcastData = (identifier: string | undefined, isIdQuery: boolea
         ...episode,
         episodeNumber: episode.episode_number,
         publishDate: episode.publish_date,
-        podcastId: episode.podcast_id,
-        listens: episode.view_count || 0,
+        podcastId: data.id,
+        listens: 0, // Default value as we don't have a view_count column
         downloads: 0, // Default value as we don't track this yet
         listeningTime: episode.duration || 0,
       }));
