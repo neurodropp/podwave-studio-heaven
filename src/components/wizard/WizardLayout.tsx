@@ -1,27 +1,21 @@
-
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ReactNode } from "react";
 import { WizardProgressBar } from "@/components/wizard/WizardProgressBar";
 import { Step } from "@/hooks/useWizardState";
-
 interface WizardLayoutProps {
   children: ReactNode;
   currentStep: Step;
 }
-
-export function WizardLayout({ children, currentStep }: WizardLayoutProps) {
+export function WizardLayout({
+  children,
+  currentStep
+}: WizardLayoutProps) {
   const navigate = useNavigate();
-
-  return (
-    <div className="min-h-screen bg-gray-50 p-8">
+  return <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-3xl">
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/dashboard")}
-          className="mb-6"
-        >
+        <Button variant="ghost" onClick={() => navigate("/dashboard")} className="mb-6 bg-white">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Dashboard
         </Button>
@@ -39,6 +33,5 @@ export function WizardLayout({ children, currentStep }: WizardLayoutProps) {
           {children}
         </div>
       </div>
-    </div>
-  );
+    </div>;
 }
