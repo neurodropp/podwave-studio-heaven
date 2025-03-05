@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -8,7 +7,6 @@ import { EpisodesSection } from "@/components/dashboard/EpisodesSection";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PodWaveLogo } from "@/components/common/PodWaveLogo";
-
 const Index = () => {
   const navigate = useNavigate();
   const {
@@ -35,25 +33,27 @@ const Index = () => {
   });
 
   // Get first publisher slug for new episode functionality
-  const { data: publisherData } = useQuery({
+  const {
+    data: publisherData
+  } = useQuery({
     queryKey: ['first-publisher'],
     queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: {
+          session
+        }
+      } = await supabase.auth.getSession();
       if (!session?.user) return null;
-      
-      const { data, error } = await supabase
-        .from('publishers')
-        .select('slug')
-        .eq('user_id', session.user.id)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
-        
+      const {
+        data,
+        error
+      } = await supabase.from('publishers').select('slug').eq('user_id', session.user.id).order('created_at', {
+        ascending: false
+      }).limit(1).single();
       if (error || !data) return null;
       return data;
     }
   });
-
   const getFormattedName = () => {
     if (!profile?.first_name) return '';
     return profile.first_name.charAt(0).toUpperCase() + profile.first_name.slice(1);
@@ -66,7 +66,6 @@ const Index = () => {
     }
     return "/new-episode";
   };
-
   return <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mb-8 flex flex-col gap-4">
         <div className="flex items-start gap-6">
@@ -84,7 +83,7 @@ const Index = () => {
           </div>
         </div>
         <div className="flex flex-row gap-4 flex-wrap md:flex-nowrap">
-          <Button onClick={() => navigate(getNewEpisodeUrl())} className="flex-1 bg-pink-600 hover:bg-pink-500">
+          <Button onClick={() => navigate(getNewEpisodeUrl())} className="flex-1 bg-pink-500 hover:bg-pink-600">
             <Plus className="mr-2 h-4 w-4" />
             New Episode
           </Button>
@@ -106,5 +105,4 @@ const Index = () => {
       </div>
     </div>;
 };
-
 export default Index;
