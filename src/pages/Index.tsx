@@ -7,38 +7,35 @@ import { EpisodesSection } from "@/components/dashboard/EpisodesSection";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PodWaveLogo } from "@/components/common/PodWaveLogo";
-
 const Index = () => {
   const navigate = useNavigate();
-  
-  const { data: profile } = useQuery({
+  const {
+    data: profile
+  } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: {
+          session
+        }
+      } = await supabase.auth.getSession();
       if (!session?.user) return null;
-      
-      const { data: profile, error } = await supabase
-        .from('profiles')
-        .select('first_name')
-        .eq('id', session.user.id)
-        .maybeSingle();
-      
+      const {
+        data: profile,
+        error
+      } = await supabase.from('profiles').select('first_name').eq('id', session.user.id).maybeSingle();
       if (error) {
         console.error('Error fetching profile:', error);
         return null;
       }
-
       return profile;
     }
   });
-
   const getFormattedName = () => {
     if (!profile?.first_name) return '';
     return profile.first_name.charAt(0).toUpperCase() + profile.first_name.slice(1);
   };
-
-  return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+  return <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mb-8 flex flex-col gap-4">
         <div className="flex items-start gap-6">
           <PodWaveLogo className="w-24 h-24" />
@@ -55,24 +52,15 @@ const Index = () => {
           </div>
         </div>
         <div className="flex flex-row gap-4 flex-wrap md:flex-nowrap">
-          <Button 
-            onClick={() => navigate("/new-episode")} 
-            className="bg-green-500 hover:bg-green-600 flex-1"
-          >
+          <Button onClick={() => navigate("/new-episode")} className="flex-1 bg-pink-600 hover:bg-pink-500">
             <Plus className="mr-2 h-4 w-4" />
             New Episode
           </Button>
-          <Button 
-            onClick={() => navigate("/new-podcast")} 
-            className="bg-blue-500 hover:bg-blue-600 flex-1"
-          >
+          <Button onClick={() => navigate("/new-podcast")} className="bg-blue-500 hover:bg-blue-600 flex-1">
             <Plus className="mr-2 h-4 w-4" />
             New Podcast
           </Button>
-          <Button 
-            onClick={() => navigate("/publisher/new")}
-            className="flex-1"
-          >
+          <Button onClick={() => navigate("/publisher/new")} className="flex-1">
             <Plus className="mr-2 h-4 w-4" />
             New Publisher
           </Button>
@@ -84,8 +72,6 @@ const Index = () => {
         <PodcastsSection />
         <EpisodesSection />
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default Index;
