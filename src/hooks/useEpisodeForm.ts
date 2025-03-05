@@ -1,10 +1,9 @@
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { episodeSchema } from "@/types/podcast";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import * as z from "zod";
 
@@ -13,6 +12,8 @@ export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, options?: { preventRedirect?: boolean }) {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const params = useParams<Record<string, string | undefined>>();
+  const { publisherSlug, podcastSlug } = params;
   
   const form = useForm<EpisodeFormValues>({
     resolver: zodResolver(episodeSchema),
@@ -126,7 +127,7 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
         return data;
       }
     },
-    onSuccess: (data, variables) => {
+    onSuccess: async (data, variables) => {
       toast({
         title: "Success",
         description: data.id ? "Your episode has been updated successfully!" : "Your episode has been created successfully!",
@@ -134,7 +135,29 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
       
       // Only navigate if preventRedirect option is not set to true
       if (!options?.preventRedirect) {
-        navigate(`/episode/${data.id}`);
+        // Try to get podcast and publisher information for slug-based navigation
+        let redirectUrl = `/episode/${data.id}`;
+        
+        if (publisherSlug && podcastSlug && data.slug) {
+          // If we have slugs in the URL params, use them for navigation
+          redirectUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${data.slug}`;
+        } else if (data.podcast_id) {
+          // Try to get the slugs from the database
+          const { data: podcastData } = await supabase
+            .from('podcasts')
+            .select('slug, publishers(slug)')
+            .eq('id', data.podcast_id)
+            .single();
+            
+          if (podcastData?.slug && podcastData.publishers?.slug) {
+            redirectUrl = `/dashboard/${podcastData.publishers.slug}/${podcastData.slug}/${data.slug}`;
+          } else {
+            // Fallback to legacy URL
+            redirectUrl = `/podcast/${data.podcast_id}/episode/${data.id}`;
+          }
+        }
+        
+        navigate(redirectUrl);
       }
     },
     onError: (error: Error) => {
