@@ -138,10 +138,15 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
           redirectUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${data.slug}`;
         } else if (data.podcast_id) {
           try {
-            // Fix the query to properly get the publisher's slug
+            // Fix the query to correctly specify the structure of the returned data
             const { data: podcastData, error } = await supabase
               .from('podcasts')
-              .select('slug, publisher:publishers!inner(slug)')
+              .select(`
+                slug,
+                publisher:publishers (
+                  slug
+                )
+              `)
               .eq('id', data.podcast_id)
               .single();
               
@@ -150,7 +155,8 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
               throw error;
             }
             
-            if (podcastData?.slug && podcastData.publisher?.slug) {
+            // Access the publisher slug correctly from the nested object
+            if (podcastData?.slug && podcastData.publisher && podcastData.publisher.slug) {
               redirectUrl = `/dashboard/${podcastData.publisher.slug}/${podcastData.slug}/${data.slug}`;
             } else {
               redirectUrl = `/podcast/${data.podcast_id}/episode/${data.id}`;
