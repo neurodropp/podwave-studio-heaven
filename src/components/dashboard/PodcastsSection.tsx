@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
@@ -5,7 +6,6 @@ import { PodcastGrid } from "@/components/podcast/PodcastGrid";
 import { DashboardAnalytics } from "./DashboardAnalytics";
 import { PodcastSearch } from "../podcast/PodcastSearch";
 import { usePodcastsList } from "@/hooks/usePodcastsList";
-import { UUID_REGEX } from "@/lib/utils";
 
 export const PodcastsSection = () => {
   const navigate = useNavigate();
@@ -19,16 +19,14 @@ export const PodcastsSection = () => {
     podcast.description.toLowerCase().includes(podcastSearch.toLowerCase())
   );
 
-  const handlePodcastClick = (podcastId: string) => {
-    if (!UUID_REGEX.test(podcastId)) {
-      toast({
-        title: "Error",
-        description: "Invalid podcast ID format. Please try again or contact support.",
-        variant: "destructive",
-      });
-      return;
+  const handlePodcastClick = (podcast: any) => {
+    // Use slug-based URL if publisher slug and podcast slug are available
+    if (podcast.publisherSlug && podcast.slug) {
+      navigate(`/dashboard/${podcast.publisherSlug}/${podcast.slug}`);
+    } else {
+      // Fallback to legacy URL system
+      navigate(`/podcast/${podcast.id}`);
     }
-    navigate(`/podcast/${podcastId}`);
   };
 
   if (isLoading) {
@@ -49,7 +47,12 @@ export const PodcastsSection = () => {
       </div>
       <PodcastGrid 
         podcasts={filteredPodcasts}
-        onPodcastClick={handlePodcastClick}
+        onPodcastClick={(id) => {
+          const podcast = podcasts.find(p => p.id === id);
+          if (podcast) {
+            handlePodcastClick(podcast);
+          }
+        }}
       />
     </section>
   );

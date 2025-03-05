@@ -13,7 +13,7 @@ export const usePodcastsList = () => {
 
       const { data: userPublishers } = await supabase
         .from('publishers')
-        .select('id')
+        .select('id, slug')
         .eq('user_id', session.user.id);
 
       if (!userPublishers?.length) return [];
@@ -24,7 +24,8 @@ export const usePodcastsList = () => {
         .from('podcasts')
         .select(`
           *,
-          episodes (id, duration)
+          episodes (id, duration),
+          publisher:publishers (id, slug)
         `)
         .in('publisher_id', publisherIds);
 
@@ -65,7 +66,10 @@ export const usePodcastsList = () => {
           episodeCount: podcast.episodes?.length || 0,
           totalListens,
           totalDownloads,
-          totalListeningTime: Math.max(totalListeningTime, totalPossibleTime)
+          totalListeningTime: Math.max(totalListeningTime, totalPossibleTime),
+          // Add slug information
+          slug: podcast.slug,
+          publisherSlug: podcast.publisher?.slug
         };
       }));
 

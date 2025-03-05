@@ -26,30 +26,49 @@ export const EpisodesSection = () => {
           podcasts (
             id,
             title,
-            cover_image_url
+            cover_image_url,
+            slug,
+            publishers(slug)
           )
         `)
         .order('publish_date', { ascending: false });
       
       if (error) throw error;
 
-      return data?.map(episode => ({
-        id: episode.id,
-        title: episode.title,
-        episodeNumber: episode.episode_number,
-        duration: episode.duration,
-        listens: episode.view_count || 0,
-        downloads: 0, // Setting a default since it might not exist in database yet
-        listeningTime: episode.duration,
-        publishDate: episode.publish_date,
-        publish_date: episode.publish_date,
-        created_at: episode.created_at,
-        updated_at: episode.updated_at,
-        podcastTitle: episode.podcasts.title,
-        podcastId: episode.podcasts.id,
-        coverImage: episode.podcasts.cover_image_url,
-        onClick: () => navigate(`/podcast/${episode.podcasts.id}/episode/${episode.id}`)
-      })) || [];
+      return data?.map(episode => {
+        const publisherSlug = episode.podcasts?.publishers?.slug;
+        const podcastSlug = episode.podcasts?.slug;
+        
+        // Determine navigation URL (slug-based or legacy)
+        let navUrl;
+        if (publisherSlug && podcastSlug && episode.slug) {
+          navUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${episode.slug}`;
+        } else {
+          navUrl = `/podcast/${episode.podcasts.id}/episode/${episode.id}`;
+        }
+        
+        return {
+          id: episode.id,
+          title: episode.title,
+          episodeNumber: episode.episode_number,
+          duration: episode.duration,
+          listens: episode.view_count || 0,
+          downloads: 0, // Setting a default since it might not exist in database yet
+          listeningTime: episode.duration,
+          publishDate: episode.publish_date,
+          publish_date: episode.publish_date,
+          created_at: episode.created_at,
+          updated_at: episode.updated_at,
+          podcastTitle: episode.podcasts.title,
+          podcastId: episode.podcasts.id,
+          coverImage: episode.podcasts.cover_image_url,
+          onClick: () => navigate(navUrl),
+          // Add slug data
+          slug: episode.slug,
+          podcastSlug: podcastSlug,
+          publisherSlug: publisherSlug
+        };
+      }) || [];
     }
   });
 
