@@ -1,5 +1,5 @@
 
-import { ArrowLeft, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowLeft, AlertCircle, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { LeftNavBar } from "@/components/layout/LeftNavBar";
@@ -11,6 +11,19 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { InfoBox } from "@/components/metadata/InfoBox";
+
+// Import SVG logos
+import SpotifyLogo from "@/assets/platform-logos/spotify-logo.svg";
+import ApplePodcastsLogo from "@/assets/platform-logos/apple-podcasts-logo.svg";
+import YoutubeLogo from "@/assets/platform-logos/youtube-logo.svg";
+import AmazonMusicLogo from "@/assets/platform-logos/amazon-music-logo.svg";
+import DeezerLogo from "@/assets/platform-logos/deezer-logo.svg";
+import StitcherLogo from "@/assets/platform-logos/stitcher-logo.svg";
+import IHeartRadioLogo from "@/assets/platform-logos/iheartradio-logo.svg";
+import CastboxLogo from "@/assets/platform-logos/castbox-logo.svg";
+import PocketCastsLogo from "@/assets/platform-logos/pocketcasts-logo.svg";
+import OvercastLogo from "@/assets/platform-logos/overcast-logo.svg";
+import TuneInLogo from "@/assets/platform-logos/tunein-logo.svg";
 
 const PublishGuide = () => {
   const navigate = useNavigate();
@@ -75,7 +88,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-blue-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/spotify-logo.png" alt="Spotify" className="h-6 w-6" />
+                  <img src={SpotifyLogo} alt="Spotify" className="h-6 w-6" />
                   <h3 className="font-semibold">Spotify</h3>
                 </div>
                 {expandedPlatforms.spotify ? 
@@ -85,7 +98,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Visit <a href="https://podcasters.spotify.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Spotify for Podcasters</a>.</li>
+                  <li>Visit <a href="https://podcasters.spotify.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">Spotify for Podcasters <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
                   <li>Create or sign in to your account.</li>
                   <li>Click "Add a podcast" button.</li>
                   <li>Select "Import or migrate a podcast".</li>
@@ -105,7 +118,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-purple-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/apple-podcasts-logo.png" alt="Apple Podcasts" className="h-6 w-6" />
+                  <img src={ApplePodcastsLogo} alt="Apple Podcasts" className="h-6 w-6" />
                   <h3 className="font-semibold">Apple Podcasts</h3>
                 </div>
                 {expandedPlatforms.apple ? 
@@ -115,7 +128,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Create an <a href="https://podcastsconnect.apple.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Apple Podcasts Connect</a> account (requires Apple ID).</li>
+                  <li>Create an <a href="https://podcastsconnect.apple.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">Apple Podcasts Connect <ExternalLink className="h-3 w-3 ml-1" /></a> account (requires Apple ID).</li>
                   <li>Click the "+" button to add a new show.</li>
                   <li>Enter your RSS feed URL.</li>
                   <li>Verify ownership through email validation.</li>
@@ -134,7 +147,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-red-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/youtube-logo.png" alt="YouTube" className="h-6 w-6" />
+                  <img src={YoutubeLogo} alt="YouTube" className="h-6 w-6" />
                   <h3 className="font-semibold">YouTube / YouTube Music</h3>
                 </div>
                 {expandedPlatforms.youtube ? 
@@ -144,8 +157,8 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Visit <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">YouTube Studio</a>.</li>
-                  <li>Make sure your channel meets <a href="https://support.google.com/youtube/answer/9889112" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">podcast eligibility requirements</a>.</li>
+                  <li>Visit <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">YouTube Studio <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
+                  <li>Make sure your channel meets <a href="https://support.google.com/youtube/answer/9889112" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">podcast eligibility requirements <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
                   <li>Go to "Create" → "Podcast" from the left menu.</li>
                   <li>Click "Add RSS feed" and enter your feed URL.</li>
                   <li>Verify ownership via email or through your website.</li>
@@ -163,7 +176,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-teal-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/amazon-music-logo.png" alt="Amazon Music" className="h-6" />
+                  <img src={AmazonMusicLogo} alt="Amazon Music" className="h-6" />
                   <h3 className="font-semibold">Amazon Music / Audible</h3>
                 </div>
                 {expandedPlatforms.amazon ? 
@@ -173,7 +186,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Go to <a href="https://podcasters.amazon.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Amazon Music for Podcasters</a>.</li>
+                  <li>Go to <a href="https://podcasters.amazon.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">Amazon Music for Podcasters <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
                   <li>Sign in with your Amazon account or create one.</li>
                   <li>Click "Add podcast" and enter your RSS feed URL.</li>
                   <li>Verify ownership through email or by adding a verification code to your RSS feed description.</li>
@@ -192,7 +205,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-pink-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/deezer-logo.png" alt="Deezer" className="h-5" />
+                  <img src={DeezerLogo} alt="Deezer" className="h-5" />
                   <h3 className="font-semibold">Deezer</h3>
                 </div>
                 {expandedPlatforms.deezer ? 
@@ -202,7 +215,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Visit <a href="https://podcasters.deezer.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Deezer for Podcasters</a>.</li>
+                  <li>Visit <a href="https://podcasters.deezer.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">Deezer for Podcasters <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
                   <li>Create or sign in to a Deezer account.</li>
                   <li>Submit your RSS feed URL.</li>
                   <li>Verify ownership (typically via email).</li>
@@ -220,7 +233,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-orange-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/stitcher-logo.png" alt="Stitcher" className="h-5" />
+                  <img src={StitcherLogo} alt="Stitcher" className="h-5" />
                   <h3 className="font-semibold">Stitcher</h3>
                 </div>
                 {expandedPlatforms.stitcher ? 
@@ -230,7 +243,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Create a <a href="https://partners.stitcher.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Stitcher Partner Portal</a> account.</li>
+                  <li>Create a <a href="https://partners.stitcher.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">Stitcher Partner Portal <ExternalLink className="h-3 w-3 ml-1" /></a> account.</li>
                   <li>Click "Add Show" and enter your RSS feed URL.</li>
                   <li>Complete required metadata and category information.</li>
                   <li>Submit for review (takes 1-5 business days).</li>
@@ -246,7 +259,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-red-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/iheartradio-logo.png" alt="iHeartRadio" className="h-5" />
+                  <img src={IHeartRadioLogo} alt="iHeartRadio" className="h-5" />
                   <h3 className="font-semibold">iHeartRadio</h3>
                 </div>
                 {expandedPlatforms.iheartradio ? 
@@ -256,7 +269,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Submit your podcast through <a href="https://podcasters.iheart.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">iHeart Podcasters Portal</a>.</li>
+                  <li>Submit your podcast through <a href="https://podcasters.iheart.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">iHeart Podcasters Portal <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
                   <li>Create an account and enter your RSS feed URL.</li>
                   <li>Provide podcast details and verify ownership.</li>
                   <li>Review and approval typically takes 5-10 business days.</li>
@@ -272,7 +285,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-yellow-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/castbox-logo.png" alt="Castbox" className="h-5 w-5" />
+                  <img src={CastboxLogo} alt="Castbox" className="h-5 w-5" />
                   <h3 className="font-semibold">Castbox</h3>
                 </div>
                 {expandedPlatforms.castbox ? 
@@ -282,7 +295,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Go to <a href="https://castbox.fm/creator/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Castbox for Creators</a>.</li>
+                  <li>Go to <a href="https://castbox.fm/creator/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">Castbox for Creators <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
                   <li>Sign up or log in, then click "Submit a Podcast".</li>
                   <li>Enter your RSS feed URL.</li>
                   <li>Verify ownership through email validation.</li>
@@ -299,7 +312,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-indigo-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/pocketcasts-logo.png" alt="Pocket Casts" className="h-5 w-5" />
+                  <img src={PocketCastsLogo} alt="Pocket Casts" className="h-5 w-5" />
                   <h3 className="font-semibold">Pocket Casts</h3>
                 </div>
                 {expandedPlatforms.pocketcasts ? 
@@ -309,7 +322,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Use <a href="https://pocketcasts.com/submit/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Pocket Casts submission form</a>.</li>
+                  <li>Use <a href="https://pocketcasts.com/submit/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">Pocket Casts submission form <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
                   <li>Enter your RSS feed URL and contact email.</li>
                   <li>No account creation necessary.</li>
                   <li>Approval typically takes 1-3 business days.</li>
@@ -325,7 +338,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-blue-400 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/overcast-logo.png" alt="Overcast" className="h-5 w-5 rounded" />
+                  <img src={OvercastLogo} alt="Overcast" className="h-5 w-5 rounded" />
                   <h3 className="font-semibold">Overcast</h3>
                 </div>
                 {expandedPlatforms.overcast ? 
@@ -346,7 +359,7 @@ const PublishGuide = () => {
             >
               <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white border-l-4 border-l-green-500 hover:bg-gray-50">
                 <div className="flex items-center gap-2">
-                  <img src="/icons/tunein-logo.png" alt="TuneIn" className="h-5 w-5 rounded" />
+                  <img src={TuneInLogo} alt="TuneIn" className="h-5 w-5 rounded" />
                   <h3 className="font-semibold">TuneIn</h3>
                 </div>
                 {expandedPlatforms.tunein ? 
@@ -356,7 +369,7 @@ const PublishGuide = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="bg-white p-4 pt-2">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Submit your podcast through <a href="https://tunein.com/podcasters/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">TuneIn's podcast submission form</a>.</li>
+                  <li>Submit your podcast through <a href="https://tunein.com/podcasters/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center">TuneIn's podcast submission form <ExternalLink className="h-3 w-3 ml-1" /></a>.</li>
                   <li>Provide RSS feed URL, contact info, and podcast details.</li>
                   <li>No account required for submission.</li>
                   <li>Review process can take 10-15 business days.</li>
@@ -382,4 +395,3 @@ const PublishGuide = () => {
 };
 
 export default PublishGuide;
-
