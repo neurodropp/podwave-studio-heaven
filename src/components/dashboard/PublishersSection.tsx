@@ -38,7 +38,7 @@ export const PublishersSection = () => {
             <div className={cn("transition-all duration-200 overflow-hidden", showSearch ? "w-64" : "w-0")}>
               <Input placeholder="Search publishers..." value={publisherSearch} onChange={e => setPublisherSearch(e.target.value)} className="w-full" />
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setShowSearch(!showSearch)} className="shrink-0 bg-pink-500 hover:bg-pink-600">
+            <Button variant="ghost" size="icon" onClick={() => setShowSearch(!showSearch)} className="shrink-0">
               <Search className="h-4 w-4" />
             </Button>
           </div>
