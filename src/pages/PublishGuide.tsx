@@ -12,18 +12,18 @@ import {
 } from "@/components/ui/collapsible";
 import { InfoBox } from "@/components/metadata/InfoBox";
 
-// Import SVG logos
-import SpotifyLogo from "@/assets/platform-logos/spotify-logo.svg";
-import ApplePodcastsLogo from "@/assets/platform-logos/apple-podcasts-logo.svg";
-import YoutubeLogo from "@/assets/platform-logos/youtube-logo.svg";
-import AmazonMusicLogo from "@/assets/platform-logos/amazon-music-logo.svg";
-import DeezerLogo from "@/assets/platform-logos/deezer-logo.svg";
-import StitcherLogo from "@/assets/platform-logos/stitcher-logo.svg";
-import IHeartRadioLogo from "@/assets/platform-logos/iheartradio-logo.svg";
-import CastboxLogo from "@/assets/platform-logos/castbox-logo.svg";
-import PocketCastsLogo from "@/assets/platform-logos/pocketcasts-logo.svg";
-import OvercastLogo from "@/assets/platform-logos/overcast-logo.svg";
-import TuneInLogo from "@/assets/platform-logos/tunein-logo.svg";
+// Import PNG logos
+const SpotifyLogo = "/icons/spotify-logo.png";
+const ApplePodcastsLogo = "/icons/apple-podcasts-logo.png";
+const YoutubeLogo = "/icons/youtube-logo.png";
+const AmazonMusicLogo = "/icons/amazon-music-logo.png";
+const DeezerLogo = "/icons/deezer-logo.png";
+const StitcherLogo = "/icons/stitcher-logo.png";
+const IHeartRadioLogo = "/icons/iheartradio-logo.png";
+const CastboxLogo = "/icons/castbox-logo.png";
+const PocketCastsLogo = "/icons/pocketcasts-logo.png";
+const OvercastLogo = "/icons/overcast-logo.png";
+const TuneInLogo = "/icons/tunein-logo.png";
 
 const PublishGuide = () => {
   const navigate = useNavigate();

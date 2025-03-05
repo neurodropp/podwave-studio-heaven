@@ -29,9 +29,7 @@ export const PodcastPlatforms = ({ platforms }: PodcastPlatformsProps) => {
         items={validPlatforms}
         imageKey="icon"
         titleKey="name"
-        onItemClick={(item) => {
-          // Use proper type assertion with unknown intermediary
-          const platform = item as unknown as Platform;
+        onItemClick={(platform) => {
           if (platform.url) {
             window.open(platform.url, '_blank');
           }

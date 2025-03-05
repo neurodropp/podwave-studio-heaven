@@ -1,3 +1,4 @@
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Apple, Music2, Headphones, Radio, Music } from "lucide-react";
 
@@ -6,34 +7,31 @@ interface IconGridProps {
   imageKey: string;
   titleKey: string;
   subtitleKey?: string;
-  onItemClick: (id: string) => void;
+  onItemClick: (item: any) => void;
 }
 
-const iconMap: { [key: string]: typeof Music } = {
-  'apple': Apple,
-  'spotify': Music2,
-  'google': Headphones,
-  'other': Radio,
-  'default': Music
-};
-
 export const IconGrid = ({ items, imageKey, titleKey, subtitleKey, onItemClick }: IconGridProps) => {
-  const getIcon = (iconName: string) => {
-    const IconComponent = iconMap[iconName.toLowerCase()] || iconMap.default;
-    return <IconComponent className="w-8 h-8" />;
-  };
-
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-      {items.map((item) => (
+      {items.map((item, index) => (
         <Card
-          key={item.id}
+          key={item.id || index}
           className="cursor-pointer hover:shadow-lg transition-all"
-          onClick={() => onItemClick(item.id)}
+          onClick={() => onItemClick(item)}
         >
-          <CardContent className="p-4 flex items-center justify-center">
-            <div className="text-gray-600 hover:text-gray-900 transition-colors">
-              {getIcon(item[imageKey])}
+          <CardContent className="p-4 flex flex-col items-center justify-center">
+            {typeof item[imageKey] === 'string' && (
+              <img 
+                src={item[imageKey]} 
+                alt={item[titleKey] || 'Platform'} 
+                className="h-12 w-12 object-contain"
+              />
+            )}
+            <div className="mt-2 text-center">
+              <h3 className="text-sm font-medium">{item[titleKey]}</h3>
+              {subtitleKey && item[subtitleKey] && (
+                <p className="text-xs text-gray-500">{item[subtitleKey]}</p>
+              )}
             </div>
           </CardContent>
         </Card>
