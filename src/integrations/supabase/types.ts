@@ -9,245 +9,6 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      analytics_anomalies: {
-        Row: {
-          actual_value: number
-          anomaly_date: string
-          created_at: string | null
-          deviation_percentage: number
-          episode_id: string
-          expected_value: number
-          id: string
-          is_positive: boolean
-          metric_name: string
-          podcast_id: string
-          severity: string
-          updated_at: string | null
-        }
-        Insert: {
-          actual_value: number
-          anomaly_date: string
-          created_at?: string | null
-          deviation_percentage: number
-          episode_id: string
-          expected_value: number
-          id?: string
-          is_positive?: boolean
-          metric_name: string
-          podcast_id: string
-          severity: string
-          updated_at?: string | null
-        }
-        Update: {
-          actual_value?: number
-          anomaly_date?: string
-          created_at?: string | null
-          deviation_percentage?: number
-          episode_id?: string
-          expected_value?: number
-          id?: string
-          is_positive?: boolean
-          metric_name?: string
-          podcast_id?: string
-          severity?: string
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "analytics_anomalies_episode_id_fkey"
-            columns: ["episode_id"]
-            isOneToOne: false
-            referencedRelation: "episodes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "analytics_anomalies_podcast_id_fkey"
-            columns: ["podcast_id"]
-            isOneToOne: false
-            referencedRelation: "podcasts"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      daily_episode_analytics: {
-        Row: {
-          average_completion: number | null
-          created_at: string | null
-          date: string
-          episode_id: string
-          id: string
-          play_count: number | null
-          retention_segments: Json | null
-          total_listening_time: number | null
-          unique_listeners: number | null
-          updated_at: string | null
-        }
-        Insert: {
-          average_completion?: number | null
-          created_at?: string | null
-          date: string
-          episode_id: string
-          id?: string
-          play_count?: number | null
-          retention_segments?: Json | null
-          total_listening_time?: number | null
-          unique_listeners?: number | null
-          updated_at?: string | null
-        }
-        Update: {
-          average_completion?: number | null
-          created_at?: string | null
-          date?: string
-          episode_id?: string
-          id?: string
-          play_count?: number | null
-          retention_segments?: Json | null
-          total_listening_time?: number | null
-          unique_listeners?: number | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "daily_episode_analytics_episode_id_fkey"
-            columns: ["episode_id"]
-            isOneToOne: false
-            referencedRelation: "episodes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      engagement_scores: {
-        Row: {
-          completion_weight: number | null
-          created_at: string | null
-          date: string
-          engagement_score: number
-          episode_id: string
-          id: string
-          interaction_weight: number | null
-          retention_weight: number | null
-          updated_at: string | null
-        }
-        Insert: {
-          completion_weight?: number | null
-          created_at?: string | null
-          date: string
-          engagement_score: number
-          episode_id: string
-          id?: string
-          interaction_weight?: number | null
-          retention_weight?: number | null
-          updated_at?: string | null
-        }
-        Update: {
-          completion_weight?: number | null
-          created_at?: string | null
-          date?: string
-          engagement_score?: number
-          episode_id?: string
-          id?: string
-          interaction_weight?: number | null
-          retention_weight?: number | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "engagement_scores_episode_id_fkey"
-            columns: ["episode_id"]
-            isOneToOne: false
-            referencedRelation: "episodes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      episode_predictions: {
-        Row: {
-          actual_plays: number | null
-          confidence_score: number
-          created_at: string | null
-          episode_id: string
-          features: Json | null
-          id: string
-          predicted_completion: number
-          predicted_plays: number
-          prediction_date: string
-          updated_at: string | null
-        }
-        Insert: {
-          actual_plays?: number | null
-          confidence_score: number
-          created_at?: string | null
-          episode_id: string
-          features?: Json | null
-          id?: string
-          predicted_completion: number
-          predicted_plays: number
-          prediction_date: string
-          updated_at?: string | null
-        }
-        Update: {
-          actual_plays?: number | null
-          confidence_score?: number
-          created_at?: string | null
-          episode_id?: string
-          features?: Json | null
-          id?: string
-          predicted_completion?: number
-          predicted_plays?: number
-          prediction_date?: string
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "episode_predictions_episode_id_fkey"
-            columns: ["episode_id"]
-            isOneToOne: false
-            referencedRelation: "episodes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      episode_retention: {
-        Row: {
-          created_at: string | null
-          episode_id: string
-          id: string
-          listener_count: number | null
-          retention_rate: number | null
-          segment_end: number
-          segment_start: number
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          episode_id: string
-          id?: string
-          listener_count?: number | null
-          retention_rate?: number | null
-          segment_end: number
-          segment_start: number
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          episode_id?: string
-          id?: string
-          listener_count?: number | null
-          retention_rate?: number | null
-          segment_end?: number
-          segment_start?: number
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "episode_retention_episode_id_fkey"
-            columns: ["episode_id"]
-            isOneToOne: false
-            referencedRelation: "episodes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       episodes: {
         Row: {
           audio_url: string
@@ -272,10 +33,8 @@ export type Database = {
           sound_designer: string | null
           sound_engineer: string | null
           title: string
-          trending_score: number | null
           type: string
           updated_at: string | null
-          view_count: number | null
         }
         Insert: {
           audio_url: string
@@ -300,10 +59,8 @@ export type Database = {
           sound_designer?: string | null
           sound_engineer?: string | null
           title: string
-          trending_score?: number | null
           type: string
           updated_at?: string | null
-          view_count?: number | null
         }
         Update: {
           audio_url?: string
@@ -328,10 +85,8 @@ export type Database = {
           sound_designer?: string | null
           sound_engineer?: string | null
           title?: string
-          trending_score?: number | null
           type?: string
           updated_at?: string | null
-          view_count?: number | null
         }
         Relationships: [
           {
@@ -339,56 +94,6 @@ export type Database = {
             columns: ["podcast_id"]
             isOneToOne: false
             referencedRelation: "podcasts"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      playback_sessions: {
-        Row: {
-          completion_percentage: number | null
-          created_at: string | null
-          duration: number | null
-          ended_at: string | null
-          episode_id: string
-          id: string
-          last_position: number | null
-          progress_points: Json | null
-          session_id: string
-          started_at: string | null
-          user_id: string | null
-        }
-        Insert: {
-          completion_percentage?: number | null
-          created_at?: string | null
-          duration?: number | null
-          ended_at?: string | null
-          episode_id: string
-          id?: string
-          last_position?: number | null
-          progress_points?: Json | null
-          session_id: string
-          started_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          completion_percentage?: number | null
-          created_at?: string | null
-          duration?: number | null
-          ended_at?: string | null
-          episode_id?: string
-          id?: string
-          last_position?: number | null
-          progress_points?: Json | null
-          session_id?: string
-          started_at?: string | null
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "playback_sessions_episode_id_fkey"
-            columns: ["episode_id"]
-            isOneToOne: false
-            referencedRelation: "episodes"
             referencedColumns: ["id"]
           },
         ]
@@ -417,9 +122,7 @@ export type Database = {
           sound_designer: string | null
           sound_engineer: string | null
           title: string
-          trending_score: number | null
           updated_at: string | null
-          view_count: number | null
           website: string | null
         }
         Insert: {
@@ -445,9 +148,7 @@ export type Database = {
           sound_designer?: string | null
           sound_engineer?: string | null
           title: string
-          trending_score?: number | null
           updated_at?: string | null
-          view_count?: number | null
           website?: string | null
         }
         Update: {
@@ -473,9 +174,7 @@ export type Database = {
           sound_designer?: string | null
           sound_engineer?: string | null
           title?: string
-          trending_score?: number | null
           updated_at?: string | null
-          view_count?: number | null
           website?: string | null
         }
         Relationships: [
