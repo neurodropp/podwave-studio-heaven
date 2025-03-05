@@ -21,18 +21,18 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
       type: "full",
       explicit: "false",
       publishDate: new Date().toISOString(),
-      publish_date: new Date().toISOString(), // Add both date fields to prevent schema validation errors
+      publish_date: new Date().toISOString(),
       ...initialValues,
     },
-    mode: "onChange", // validate on change for better UX feedback
+    mode: "onChange",
   });
 
-  console.log("Form state:", form.formState); // Helpful debugging log
+  console.log("Form state:", form.formState);
 
   const createEpisodeMutation = useMutation({
     mutationFn: async (values: EpisodeFormValues) => {
-      console.log("Starting mutation with values:", values); // Debug log
-      
+      console.log("Starting mutation with values:", values);
+
       if (!values.audioFile && !values.audioUrl) {
         throw new Error("Audio file or URL is required");
       }
@@ -41,7 +41,6 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
         throw new Error("Podcast selection is required");
       }
 
-      // Only upload file if a new file is provided
       let publicUrl = values.audioUrl;
       
       if (values.audioFile) {
@@ -50,7 +49,6 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
         const fileExt = values.audioFile.name.split('.').pop();
         const fileName = `${crypto.randomUUID()}.${fileExt}`;
         
-        // First create the storage bucket if it doesn't exist (will silently do nothing if exists)
         const { data: uploadData, error: uploadError } = await supabase
           .storage
           .from('episodes')
@@ -95,7 +93,6 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
 
       console.log("Episode data to insert:", episodeData);
 
-      // If we have an episode ID, update instead of insert
       if (values.id) {
         const { data, error } = await supabase
           .from('episodes')
@@ -133,26 +130,21 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
         description: data.id ? "Your episode has been updated successfully!" : "Your episode has been created successfully!",
       });
       
-      // Only navigate if preventRedirect option is not set to true
       if (!options?.preventRedirect) {
-        // Try to get podcast and publisher information for slug-based navigation
         let redirectUrl = `/episode/${data.id}`;
         
         if (publisherSlug && podcastSlug && data.slug) {
-          // If we have slugs in the URL params, use them for navigation
           redirectUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${data.slug}`;
         } else if (data.podcast_id) {
-          // Try to get the slugs from the database
           const { data: podcastData } = await supabase
             .from('podcasts')
-            .select('slug, publishers(slug)')
+            .select('slug, publishers!inner(slug)')
             .eq('id', data.podcast_id)
             .single();
             
           if (podcastData?.slug && podcastData.publishers?.slug) {
             redirectUrl = `/dashboard/${podcastData.publishers.slug}/${podcastData.slug}/${data.slug}`;
           } else {
-            // Fallback to legacy URL
             redirectUrl = `/podcast/${data.podcast_id}/episode/${data.id}`;
           }
         }

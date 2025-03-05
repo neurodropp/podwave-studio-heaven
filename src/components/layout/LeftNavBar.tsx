@@ -1,3 +1,4 @@
+
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Home, Info, PlusCircle, Radio, User, Menu, BookOpen } from "lucide-react";
@@ -108,7 +109,7 @@ export const LeftNavBar = () => {
 
         <Button
           variant="ghost"
-          className={`${buttonClasses} text-red-600 hover:text-red-700 hover:bg-red-50`}
+          className={`${buttonClasses} text-red-600`}
           onClick={handleLogout}
         >
           <LogOut className="h-4 w-4 min-w-4" />
