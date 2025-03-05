@@ -55,61 +55,15 @@ export const usePodcastData = (identifier: string | undefined, isIdQuery: boolea
       console.log('Fetched podcast data:', data);
       console.log('Episodes count:', data.episodes?.length || 0);
       
-      // Get the IDs of all episodes in this podcast
-      const episodeIds = data.episodes.map((episode: { id: string }) => episode.id);
-      
-      // Get analytics data for all episodes
-      let totalListens = 0;
-      let totalDownloads = 0;
-      let totalListeningTime = 0;
-      let analyticsData: { date: string; views: number; downloads: number; listeningTime: number }[] = [];
-      
-      if (episodeIds.length > 0) {
-        // Get aggregated analytics from daily_episode_analytics table
-        try {
-          const { data: dailyAnalytics, error: analyticsError } = await supabase
-            .from('daily_episode_analytics')
-            .select('date, play_count, total_listening_time')
-            .in('episode_id', episodeIds);
-          
-          if (!analyticsError && dailyAnalytics) {
-            // Calculate totals
-            dailyAnalytics.forEach(day => {
-              totalListens += day.play_count || 0;
-              totalListeningTime += day.total_listening_time || 0;
-            });
-            
-            // Group analytics by date for the chart
-            const groupedAnalytics = dailyAnalytics.reduce((acc: any, curr) => {
-              const date = curr.date;
-              if (!acc[date]) {
-                acc[date] = { date, views: 0, downloads: 0, listeningTime: 0 };
-              }
-              acc[date].views += curr.play_count || 0;
-              acc[date].listeningTime += curr.total_listening_time || 0;
-              return acc;
-            }, {});
-            
-            analyticsData = Object.values(groupedAnalytics);
-            
-            // Sort analytics by date
-            analyticsData.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
-          }
-        } catch (error) {
-          console.error("Error fetching analytics:", error);
-          // Continue without analytics if there's an error
-        }
-      }
-      
       // Map the episodes data to include the necessary fields for display
       const mappedEpisodes = data.episodes.map((episode: any) => ({
         ...episode,
         episodeNumber: episode.episode_number,
         publishDate: episode.publish_date,
         podcastId: data.id,
-        listens: 0, // Default value as we don't have a view_count column
-        downloads: 0, // Default value as we don't track this yet
-        listeningTime: episode.duration || 0,
+        listens: 0, // Default value - no analytics
+        downloads: 0, // Default value - no analytics
+        listeningTime: episode.duration || 0, // Use duration as fallback
       }));
       
       console.log('Mapped episodes:', mappedEpisodes);
@@ -124,14 +78,14 @@ export const usePodcastData = (identifier: string | undefined, isIdQuery: boolea
         shortDescription: data.short_description,
         // Include mapped episodes for proper display
         episodes: mappedEpisodes,
-        // Include analytics data
-        totalListens,
-        totalDownloads,
-        totalListeningTime,
+        // Include default analytics data
+        totalListens: 0,
+        totalDownloads: 0,
+        totalListeningTime: 0,
         analytics: {
-          views: analyticsData.map(day => ({ date: day.date, value: day.views })),
-          downloads: analyticsData.map(day => ({ date: day.date, value: day.downloads })),
-          listeningTime: analyticsData.map(day => ({ date: day.date, value: day.listeningTime }))
+          views: [],
+          downloads: [],
+          listeningTime: []
         }
       };
     },
