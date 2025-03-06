@@ -1,3 +1,4 @@
+
 import { format } from 'date-fns';
 
 interface RSSEpisode {
@@ -31,7 +32,7 @@ interface RSSPodcast {
   website?: string;
   episodes: RSSEpisode[];
   
-  // Additional fields for enhanced compliance
+  // Additional fields for PSP compliance
   ownerName?: string;
   ownerEmail?: string;
   subtitle?: string;

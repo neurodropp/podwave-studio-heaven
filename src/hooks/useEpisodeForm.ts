@@ -1,4 +1,3 @@
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { episodeSchema } from "@/types/podcast";
@@ -71,6 +70,36 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
         console.log("Public URL generated:", publicUrl);
       }
 
+      let publisherId = null;
+      let podcastId = null;
+
+      // Resolve publisher data
+      if (publisherSlug) {
+        const { data: publisherData } = await supabase
+          .from('publishers')
+          .select('id, slug')
+          .eq('slug', publisherSlug)
+          .single();
+
+        if (publisherData && publisherData.id) {
+          publisherId = publisherData.id;
+        }
+      }
+
+      // Resolve podcast data
+      if (publisherId && podcastSlug) {
+        const { data: podcastData } = await supabase
+          .from('podcasts')
+          .select('id, slug')
+          .eq('publisher_id', publisherId)
+          .eq('slug', podcastSlug)
+          .single();
+
+        if (podcastData && podcastData.id) {
+          podcastId = podcastData.id;
+        }
+      }
+
       const episodeData = {
         podcast_id: values.podcastId,
         title: values.title,
@@ -138,7 +167,6 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
           redirectUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${data.slug}`;
         } else if (data.podcast_id) {
           try {
-            // Fix the query to correctly specify the structure of the returned data
             const { data: podcastData, error } = await supabase
               .from('podcasts')
               .select(`
@@ -155,7 +183,6 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
               throw error;
             }
             
-            // Access the publisher slug correctly from the nested object
             if (podcastData?.slug && podcastData.publisher && podcastData.publisher.slug) {
               redirectUrl = `/dashboard/${podcastData.publisher.slug}/${podcastData.slug}/${data.slug}`;
             } else {
