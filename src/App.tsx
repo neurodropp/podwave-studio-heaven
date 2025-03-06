@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -63,6 +64,10 @@ const App = () => {
             <Route path="/:publisherSlug/:podcastSlug" element={<PublicPodcast />} />
             <Route path="/:publisherSlug/:podcastSlug/:episodeSlug" element={<PublicEpisode />} />
             
+            {/* RSS Feed Routes - Moved to root level */}
+            <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
+            <Route path="/:publisherSlug/:podcastSlug/feed.xml" element={<RSSFeedRedirect />} />
+            
             {/* Legacy Public Routes (for backward compatibility) */}
             <Route path="/p/podcast/:id" element={<PublicPodcast />} />
             <Route path="/p/episode/:id" element={<PublicEpisode />} />
@@ -108,10 +113,6 @@ const App = () => {
               <Route path="/publisher/:id/edit" element={<EditPublisher />} />
               <Route path="/account" element={<UserAccount />} />
             </Route>
-
-            {/* RSS Feed Routes */}
-            <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
-            <Route path="/:publisherSlug/:podcastSlug/feed.xml" element={<RSSFeedRedirect />} />
           </Routes>
           
         </TooltipProvider>

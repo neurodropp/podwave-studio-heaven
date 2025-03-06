@@ -55,7 +55,7 @@ export const PodcastHeader = ({
         });
       }
       
-      // Determine which URL to use - slug-based or ID-based
+      // Determine which URL to use - slug-based or ID-based - at the root level
       if (useSlugUrls) {
         window.open(`/${publisherSlug}/${podcastSlug}/feed.xml`, '_blank');
       } else if (podcastId) {
