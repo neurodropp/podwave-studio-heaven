@@ -184,9 +184,25 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
               throw error;
             }
             
-            // Fixed the type error here by properly checking and accessing nested properties
-            const publisherSlug = podcastData?.publisher ? (podcastData.publisher as { slug: string }).slug : null;
-            const podcastSlug = podcastData?.slug;
+            // Fixed the type error by correctly accessing the publisher object
+            // The publisher is returned as an object with a slug property,
+            // not as an array
+            let publisherSlug = null;
+            let podcastSlug = podcastData?.slug;
+            
+            // Check if publisher exists and extract the slug safely
+            if (podcastData?.publisher) {
+              // The publisher data might be structured differently based on the query
+              // Handle both object and array possibilities
+              const publisherData = podcastData.publisher;
+              if (Array.isArray(publisherData)) {
+                // If it's an array, get the first element's slug
+                publisherSlug = publisherData.length > 0 ? publisherData[0].slug : null;
+              } else {
+                // If it's an object, get the slug directly
+                publisherSlug = (publisherData as { slug?: string })?.slug || null;
+              }
+            }
             
             if (publisherSlug && podcastSlug && data.slug) {
               redirectUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${data.slug}`;
