@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil, Trash, Rss } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
 
 interface PodcastHeaderProps {
   title: string;
@@ -22,38 +23,51 @@ export const PodcastHeader = ({
   podcastSlug
 }: PodcastHeaderProps) => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   
   const useSlugUrls = !!(publisherSlug && podcastSlug);
   
   const handleRSSClick = async () => {
     try {
-      // Determine which URL to use - slug-based or ID-based
-      if (useSlugUrls) {
-        // Check if the static RSS file exists
-        const storagePath = `${publisherSlug}/${podcastSlug}/feed.xml`;
-        const { data } = await supabase.storage
-          .from('rss-feeds')
-          .getPublicUrl(storagePath);
-        
-        window.open(data.publicUrl, '_blank');
-      } else if (podcastId) {
-        // Check if the static RSS file exists
-        const storagePath = `${podcastId}/feed.xml`;
-        const { data } = await supabase.storage
-          .from('rss-feeds')
-          .getPublicUrl(storagePath);
-        
-        window.open(data.publicUrl, '_blank');
-      }
-    } catch (error) {
-      console.error("Error opening RSS feed:", error);
+      // Check if the RSS feeds bucket exists first
+      const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
       
-      // Fallback to the dynamic feed URL if there's an error
+      if (bucketsError) {
+        throw new Error("Could not check storage buckets");
+      }
+
+      const rssBucketExists = buckets.some(bucket => bucket.name === 'rss-feeds');
+      
+      if (!rssBucketExists) {
+        toast({
+          title: "Setting up RSS feed",
+          description: "This is the first time accessing the RSS feed. Setting up the storage...",
+        });
+        
+        // Trigger creation via edge function
+        await supabase.functions.invoke('generate-static-rss', {
+          body: { 
+            podcastId, 
+            publisherSlug, 
+            podcastSlug,
+            createBucket: true 
+          }
+        });
+      }
+      
+      // Determine which URL to use - slug-based or ID-based
       if (useSlugUrls) {
         window.open(`/${publisherSlug}/${podcastSlug}/feed.xml`, '_blank');
       } else if (podcastId) {
         window.open(`/podcast/${podcastId}/feed.xml`, '_blank');
       }
+    } catch (error) {
+      console.error("Error opening RSS feed:", error);
+      toast({
+        title: "Error",
+        description: "There was a problem accessing the RSS feed. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 

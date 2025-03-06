@@ -24,6 +24,7 @@ serve(async (req) => {
     let podcastId: string | null = null;
     let publisherSlug: string | null = null;
     let podcastSlug: string | null = null;
+    let createBucket: boolean = false;
     
     if (req.method === 'POST') {
       try {
@@ -31,6 +32,7 @@ serve(async (req) => {
         podcastId = body.podcastId || null;
         publisherSlug = body.publisherSlug || null;
         podcastSlug = body.podcastSlug || null;
+        createBucket = !!body.createBucket;
       } catch (e) {
         console.error('Error parsing JSON body:', e);
       }
@@ -38,6 +40,49 @@ serve(async (req) => {
       podcastId = url.searchParams.get('podcastId');
       publisherSlug = url.searchParams.get('publisherSlug');
       podcastSlug = url.searchParams.get('podcastSlug');
+    }
+
+    // Check if the storage bucket exists; if not, create it
+    async function ensureRssBucketExists() {
+      try {
+        const { data: buckets, error: bucketError } = await supabase.storage.listBuckets();
+        
+        if (bucketError) {
+          console.error('Error listing buckets:', bucketError);
+          throw bucketError;
+        }
+        
+        const rssBucketExists = buckets?.some(bucket => bucket.name === 'rss-feeds');
+        
+        if (!rssBucketExists) {
+          console.log('RSS feeds bucket does not exist, creating it');
+          const { error } = await supabase.storage.createBucket('rss-feeds', {
+            public: true,
+            fileSizeLimit: 5242880, // 5MB
+          });
+          
+          if (error) {
+            console.error('Error creating rss-feeds bucket:', error);
+            throw error;
+          }
+          
+          console.log('RSS feeds bucket created successfully');
+        } else {
+          console.log('RSS feeds bucket already exists');
+        }
+      } catch (error) {
+        console.error('Error ensuring bucket exists:', error);
+        throw error;
+      }
+    }
+
+    // If only creating the bucket, do that and return
+    if (createBucket) {
+      await ensureRssBucketExists();
+      return new Response(
+        JSON.stringify({ message: 'RSS feeds bucket created or verified' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Validate parameters - need either podcast ID or both publisher and podcast slugs
@@ -305,6 +350,34 @@ serve(async (req) => {
     }
     
     console.log(`Uploading RSS feed to: ${storagePath}`);
+    
+    // Make sure the directory exists by creating a zero-byte placeholder if needed
+    try {
+      const dirPath = pSlug && podSlug ? `${pSlug}/${podSlug}` : podcast.id;
+      const { data: listData, error: listError } = await supabase.storage
+        .from('rss-feeds')
+        .list(dirPath);
+        
+      if (listError && listError.message.includes('The specified key does not exist')) {
+        // Directory doesn't exist, create a placeholder
+        console.log('Creating directory structure');
+        
+        // Try to create an empty file in the directory path to ensure it exists
+        const { error: placeholderError } = await supabase.storage
+          .from('rss-feeds')
+          .upload(`${dirPath}/.placeholder`, new Uint8Array(0), {
+            contentType: 'text/plain',
+            upsert: true
+          });
+          
+        if (placeholderError) {
+          console.error('Error creating directory structure:', placeholderError);
+        }
+      }
+    } catch (dirError) {
+      console.error('Error checking directory:', dirError);
+      // Continue anyway, the upload might still work
+    }
     
     // Upload the XML file to the storage bucket
     const { error: uploadError } = await supabase.storage

@@ -2,12 +2,14 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
 
 export function RSSFeedRedirect() {
   const { podcastId, publisherSlug, podcastSlug } = useParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   useEffect(() => {
     async function redirectToStaticRSSFeed() {
@@ -26,8 +28,32 @@ export function RSSFeedRedirect() {
           throw new Error("Invalid URL parameters");
         }
 
+        // Check if the storage bucket for RSS feeds exists
+        const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
+        
+        if (bucketsError) {
+          console.error("Error checking buckets:", bucketsError);
+          throw new Error("Failed to check storage buckets");
+        }
+        
+        const rssBucketExists = buckets.some(bucket => bucket.name === 'rss-feeds');
+        
+        if (!rssBucketExists) {
+          console.log("RSS feeds bucket does not exist, creating it now...");
+          // We'll create the bucket via the edge function to ensure proper permissions
+          await supabase.functions.invoke('generate-static-rss', {
+            body: { ...requestParams, createBucket: true }
+          });
+          
+          toast({
+            title: "Creating RSS Bucket",
+            description: "Setting up RSS feed storage for the first time...",
+          });
+        }
+
         // Try to get the static feed URL (first check if it exists)
         let feedUrl;
+        let fileExists = false;
         
         if (publisherSlug && podcastSlug) {
           // Check by slug path
@@ -38,17 +64,16 @@ export function RSSFeedRedirect() {
             
           feedUrl = data.publicUrl;
           
-          // Verify if the file exists
-          const { data: fileData, error: fileError } = await supabase.storage
-            .from('rss-feeds')
-            .list(`${publisherSlug}/${podcastSlug}`);
-            
-          const fileExists = !fileError && fileData && fileData.some(file => file.name === 'feed.xml');
-          
-          if (!fileExists) {
-            // Generate the feed on-demand if it doesn't exist
-            console.log("Static feed file not found, triggering generation");
-            await generateFeed(requestParams);
+          try {
+            // Verify if the file exists
+            const { data: fileData, error: fileError } = await supabase.storage
+              .from('rss-feeds')
+              .list(`${publisherSlug}/${podcastSlug}`);
+              
+            fileExists = !fileError && fileData && fileData.some(file => file.name === 'feed.xml');
+          } catch (listError) {
+            console.log("Error checking file existence:", listError);
+            fileExists = false;
           }
         } else if (podcastId) {
           // Check by ID path
@@ -59,17 +84,32 @@ export function RSSFeedRedirect() {
             
           feedUrl = data.publicUrl;
           
-          // Verify if the file exists
-          const { data: fileData, error: fileError } = await supabase.storage
-            .from('rss-feeds')
-            .list(podcastId);
-            
-          const fileExists = !fileError && fileData && fileData.some(file => file.name === 'feed.xml');
+          try {
+            // Verify if the file exists
+            const { data: fileData, error: fileError } = await supabase.storage
+              .from('rss-feeds')
+              .list(podcastId);
+              
+            fileExists = !fileError && fileData && fileData.some(file => file.name === 'feed.xml');
+          } catch (listError) {
+            console.log("Error checking file existence:", listError);
+            fileExists = false;
+          }
+        }
+        
+        if (!fileExists) {
+          // Generate the feed on-demand if it doesn't exist
+          console.log("Static feed file not found, triggering generation");
+          const { data: genData, error: genError } = await supabase.functions.invoke('generate-static-rss', {
+            body: requestParams
+          });
           
-          if (!fileExists) {
-            // Generate the feed on-demand if it doesn't exist
-            console.log("Static feed file not found, triggering generation");
-            await generateFeed(requestParams);
+          if (genError) {
+            throw new Error(`Error generating RSS feed: ${genError.message}`);
+          }
+          
+          if (genData && genData.url) {
+            feedUrl = genData.url;
           }
         }
 
@@ -87,23 +127,8 @@ export function RSSFeedRedirect() {
       }
     }
 
-    // Function to trigger the edge function that generates the static feed
-    async function generateFeed(params: Record<string, string>) {
-      try {
-        const { data, error } = await supabase.functions.invoke('generate-static-rss', {
-          body: params
-        });
-        
-        if (error) throw error;
-        return data;
-      } catch (err) {
-        console.error("Error generating feed:", err);
-        throw err;
-      }
-    }
-
     redirectToStaticRSSFeed();
-  }, [podcastId, publisherSlug, podcastSlug, navigate]);
+  }, [podcastId, publisherSlug, podcastSlug, navigate, toast]);
 
   if (loading) {
     return (

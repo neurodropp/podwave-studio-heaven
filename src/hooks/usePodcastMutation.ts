@@ -1,3 +1,4 @@
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
@@ -64,6 +65,23 @@ export const usePodcastMutation = (id?: string) => {
       }
 
       try {
+        // Check if the bucket exists
+        const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
+        
+        if (bucketsError) {
+          console.error('Error checking buckets:', bucketsError);
+          throw bucketsError;
+        }
+        
+        const rssBucketExists = buckets.some(bucket => bucket.name === 'rss-feeds');
+        
+        if (!rssBucketExists) {
+          // Bucket doesn't exist, create it first
+          await supabase.functions.invoke('generate-static-rss', {
+            body: { createBucket: true }
+          });
+        }
+        
         const { data: publisherData } = await supabase
           .from('publishers')
           .select('slug')
@@ -84,6 +102,8 @@ export const usePodcastMutation = (id?: string) => {
         }
       } catch (rssError) {
         console.error('Error generating RSS feed:', rssError);
+        // We don't want to fail the whole operation just because RSS generation failed
+        // So just log the error and continue
       }
 
       return savedData;
