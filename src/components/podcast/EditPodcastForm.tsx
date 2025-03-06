@@ -1,3 +1,4 @@
+
 import { Form } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { PodcastBasicInfo } from "./PodcastBasicInfo";
@@ -7,7 +8,7 @@ import { PublisherSelect } from "./PublisherSelect";
 import { PodcastTeamForm } from "./PodcastTeamForm";
 import { UseFormReturn } from "react-hook-form";
 import { PodcastFormValues } from "@/types/podcast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 interface EditPodcastFormProps {
   form: UseFormReturn<PodcastFormValues>;
@@ -18,6 +19,19 @@ interface EditPodcastFormProps {
 
 export const EditPodcastForm = ({ form, onSubmit, isSubmitting, podcastId }: EditPodcastFormProps) => {
   const navigate = useNavigate();
+  const params = useParams<Record<string, string | undefined>>();
+  const { publisherSlug, podcastSlug } = params;
+  
+  // Determine if we're using slug-based URLs
+  const useSlugUrls = !!(publisherSlug && podcastSlug);
+  
+  const handleCancel = () => {
+    if (useSlugUrls) {
+      navigate(`/dashboard/${publisherSlug}/${podcastSlug}`);
+    } else {
+      navigate(`/podcast/${podcastId}`);
+    }
+  };
 
   return (
     <Form {...form}>
@@ -69,7 +83,7 @@ export const EditPodcastForm = ({ form, onSubmit, isSubmitting, podcastId }: Edi
           <Button
             type="button"
             variant="outline"
-            onClick={() => navigate(`/podcast/${podcastId}`)}
+            onClick={handleCancel}
           >
             Cancel
           </Button>

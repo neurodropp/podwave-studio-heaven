@@ -4,9 +4,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { podcastSchema, type PodcastFormValues } from "@/types/podcast";
 import { usePodcastData } from "./usePodcastData";
 import { usePodcastMutation } from "./usePodcastMutation";
+import { useParams } from "react-router-dom";
 
 export const usePodcastForm = (podcastId?: string) => {
-  const { data: podcast, isLoading: isLoadingPodcast } = usePodcastData(podcastId);
+  const params = useParams<Record<string, string | undefined>>();
+  const { publisherSlug, podcastSlug } = params;
+  
+  // Determine if we're using legacy route or slug route
+  const isSlugRoute = !!(publisherSlug && podcastSlug);
+  
+  // For slug route, pass the slug and false for isIdQuery
+  // For legacy route, pass the ID and true for isIdQuery
+  const identifier = isSlugRoute ? podcastSlug : podcastId;
+  const isIdQuery = !isSlugRoute;
+  
+  const { data: podcast, isLoading: isLoadingPodcast } = usePodcastData(identifier, isIdQuery);
   
   const form = useForm<PodcastFormValues>({
     resolver: zodResolver(podcastSchema),
@@ -17,7 +29,7 @@ export const usePodcastForm = (podcastId?: string) => {
     },
   });
 
-  const mutation = usePodcastMutation(podcastId);
+  const mutation = usePodcastMutation(podcast?.id);
 
   // Create two separate functions to handle the different call signatures
   const handleSubmit = (values: PodcastFormValues) => {

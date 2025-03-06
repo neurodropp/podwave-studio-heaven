@@ -1,70 +1,51 @@
-import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { EditPodcastForm } from "@/components/podcast/EditPodcastForm";
 import { usePodcastForm } from "@/hooks/usePodcastForm";
+import { PodcastErrorState } from "@/components/podcast/PodcastErrorState";
 import { UUID_REGEX } from "@/lib/utils";
 
 const EditPodcast = () => {
-  const { id } = useParams();
+  const params = useParams<Record<string, string | undefined>>();
+  const { id: podcastId, publisherSlug, podcastSlug } = params;
   const navigate = useNavigate();
-  const isValidUUID = UUID_REGEX.test(id || '');
   
-  const {
-    form,
-    onSubmit,
-    isLoading,
-    isSubmitting
-  } = usePodcastForm(id);
-
-  if (!isValidUUID) {
+  // Determine if we're using legacy route or slug route
+  const isLegacyRoute = !!podcastId;
+  const isValidPodcastId = podcastId && UUID_REGEX.test(podcastId);
+  const useSlugUrls = !!(publisherSlug && podcastSlug);
+  
+  // If using legacy routes, validate the ID format
+  if (isLegacyRoute && !isValidPodcastId) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
-        <div className="mx-auto max-w-3xl">
-          <div className="rounded-lg border bg-destructive/10 p-6 text-destructive">
-            <h2 className="text-xl font-semibold">Invalid Podcast ID</h2>
-            <p className="mt-2">The provided podcast ID is not in the correct format.</p>
-            <Button
-              variant="outline"
-              onClick={() => navigate('/dashboard')}
-              className="mt-4"
-            >
-              Return to Dashboard
-            </Button>
-          </div>
-        </div>
-      </div>
+      <PodcastErrorState 
+        title="Invalid Podcast ID" 
+        message="The provided podcast ID is not in the correct format." 
+      />
     );
   }
 
+  // For slug routes, podcastId will be undefined, which is fine
+  const { form, onSubmit, isLoading, isSubmitting } = usePodcastForm(podcastId);
+
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <div className="p-8">Loading podcast information...</div>;
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mx-auto max-w-3xl">
-        <Button
-          variant="ghost"
-          onClick={() => navigate(`/podcast/${id}`)}
-          className="mb-6"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Podcast
-        </Button>
-
+      <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Edit Podcast</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Update your podcast details below
-          </p>
+          <h1 className="text-3xl font-bold">Edit Podcast</h1>
+          <p className="text-gray-500">Update your podcast information and settings</p>
         </div>
-
-        <EditPodcastForm
-          form={form}
-          onSubmit={onSubmit}
+        
+        <EditPodcastForm 
+          form={form} 
+          onSubmit={onSubmit} 
           isSubmitting={isSubmitting}
-          podcastId={id || ''}
+          podcastId={form.getValues().id || ''}
         />
       </div>
     </div>
