@@ -1,3 +1,4 @@
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { episodeSchema } from "@/types/podcast";
@@ -183,8 +184,12 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
               throw error;
             }
             
-            if (podcastData?.slug && podcastData.publisher && podcastData.publisher.slug) {
-              redirectUrl = `/dashboard/${podcastData.publisher.slug}/${podcastData.slug}/${data.slug}`;
+            // Fixed the type error here by properly checking and accessing nested properties
+            const publisherSlug = podcastData?.publisher ? (podcastData.publisher as { slug: string }).slug : null;
+            const podcastSlug = podcastData?.slug;
+            
+            if (publisherSlug && podcastSlug && data.slug) {
+              redirectUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${data.slug}`;
             } else {
               redirectUrl = `/podcast/${data.podcast_id}/episode/${data.id}`;
             }
