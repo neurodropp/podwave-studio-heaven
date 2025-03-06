@@ -130,6 +130,11 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
       const keywords = episode.keywords ? 
         `<itunes:keywords>${escapeXml(episode.keywords)}</itunes:keywords>` : '';
       
+      // Add publisher and podcast slug to the episode path if available
+      const episodeLink = podcast.publisherSlug && podcast.podcastSlug && episode.guid 
+        ? `${baseUrl}/${podcast.publisherSlug}/${podcast.podcastSlug}/${episode.guid}`
+        : '';
+        
       return `
       <item>
         <title>${escapeXml(episode.title)}</title>
@@ -148,6 +153,7 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
         <itunes:episodeType>${episode.type}</itunes:episodeType>
         ${episode.imageUrl ? `<itunes:image href="${episode.imageUrl}" />` : ''}
         <itunes:explicit>${episode.explicit ? 'yes' : 'no'}</itunes:explicit>
+        ${episodeLink ? `<link>${episodeLink}</link>` : ''}
       </item>
     `}).join('\n');
 
@@ -183,6 +189,8 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
     (podcast.publisherSlug && podcast.podcastSlug) ? 
       `${baseUrl}/${podcast.publisherSlug}/${podcast.podcastSlug}/feed.xml` : 
       `${baseUrl}/podcast/${podcast.id}/feed.xml`;
+
+  console.log("Generated RSS feed self-link URL:", selfLinkUrl);
 
   // Build the full RSS feed XML with XML declaration
   return `<?xml version="1.0" encoding="UTF-8"?>

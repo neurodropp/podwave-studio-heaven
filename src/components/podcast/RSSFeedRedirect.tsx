@@ -12,14 +12,20 @@ export function RSSFeedRedirect() {
   useEffect(() => {
     async function fetchPodcastAndGenerateFeed() {
       try {
+        console.log("Fetching podcast data for RSS feed with params:", { podcastId, publisherSlug, podcastSlug });
         let podcastData;
 
         // Check which URL pattern we're using
         if (podcastId) {
           // Legacy URL pattern with podcastId
+          console.log("Using legacy podcastId path:", podcastId);
           const { data, error } = await supabase
             .from("podcasts")
-            .select("*, episodes(*), publishers(*)")
+            .select(`
+              *,
+              episodes(*),
+              publisher:publishers(*)
+            `)
             .eq("id", podcastId)
             .single();
 
@@ -27,14 +33,22 @@ export function RSSFeedRedirect() {
           podcastData = data;
         } else if (publisherSlug && podcastSlug) {
           // New URL pattern with slugs
+          console.log("Using slug-based path:", { publisherSlug, podcastSlug });
           const { data, error } = await supabase
             .from("podcasts")
-            .select("*, episodes(*), publishers(*)")
+            .select(`
+              *,
+              episodes(*),
+              publisher:publishers(*)
+            `)
             .eq("slug", podcastSlug)
-            .eq("publishers.slug", publisherSlug)
+            .eq("publisher.slug", publisherSlug)
             .single();
 
-          if (error) throw new Error(error.message);
+          if (error) {
+            console.error("Error fetching podcast with slugs:", error);
+            throw new Error(error.message);
+          }
           podcastData = data;
         } else {
           throw new Error("Invalid URL parameters");
@@ -44,12 +58,19 @@ export function RSSFeedRedirect() {
           throw new Error("Podcast not found");
         }
 
+        console.log("Successfully fetched podcast data for RSS:", {
+          title: podcastData.title,
+          episodesCount: podcastData.episodes?.length || 0,
+          publisherSlug: podcastData.publisher?.slug,
+          podcastSlug: podcastData.slug
+        });
+
+        // Add slug information to the podcast data
+        podcastData.publisherSlug = podcastData.publisher?.slug;
+        podcastData.podcastSlug = podcastData.slug;
+
         // Generate the RSS feed XML
         const feedXml = generateRSSFeed(podcastData);
-
-        // Create a blob and serve it
-        const blob = new Blob([feedXml], { type: "application/xml" });
-        const url = URL.createObjectURL(blob);
 
         // Set content type header
         document.querySelector("meta[http-equiv='Content-Type']")?.setAttribute("content", "application/xml");
@@ -57,14 +78,6 @@ export function RSSFeedRedirect() {
         // Serve the XML content in the page
         document.documentElement.innerHTML = feedXml;
         document.title = `${podcastData.title} RSS Feed`;
-
-        // Force the browser to download the XML instead of displaying it
-        // const link = document.createElement("a");
-        // link.href = url;
-        // link.download = `${podcastData.title.replace(/\s+/g, "-").toLowerCase()}-feed.xml`;
-        // document.body.appendChild(link);
-        // link.click();
-        // document.body.removeChild(link);
       } catch (err: any) {
         console.error("Error generating feed:", err);
         setError(err.message);

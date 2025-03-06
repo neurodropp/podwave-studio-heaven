@@ -110,7 +110,7 @@ const App = () => {
               <Route path="/account" element={<UserAccount />} />
             </Route>
 
-            {/* RSS Feed Route */}
+            {/* RSS Feed Routes */}
             <Route path="/podcast/:podcastId/feed.xml" element={<RSSFeedRedirect />} />
             <Route path="/:publisherSlug/:podcastSlug/feed.xml" element={<RSSFeedRedirect />} />
           </Routes>
