@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil, Trash, Rss } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 interface PodcastHeaderProps {
   title: string;
@@ -24,13 +25,35 @@ export const PodcastHeader = ({
   
   const useSlugUrls = !!(publisherSlug && podcastSlug);
   
-  const handleRSSClick = () => {
-    if (useSlugUrls) {
-      // Open the RSS feed in a new tab
-      window.open(`/${publisherSlug}/${podcastSlug}/feed.xml`, '_blank');
-    } else if (podcastId) {
-      // Open the RSS feed in a new tab
-      window.open(`/podcast/${podcastId}/feed.xml`, '_blank');
+  const handleRSSClick = async () => {
+    try {
+      // Determine which URL to use - slug-based or ID-based
+      if (useSlugUrls) {
+        // Check if the static RSS file exists
+        const storagePath = `${publisherSlug}/${podcastSlug}/feed.xml`;
+        const { data } = await supabase.storage
+          .from('rss-feeds')
+          .getPublicUrl(storagePath);
+        
+        window.open(data.publicUrl, '_blank');
+      } else if (podcastId) {
+        // Check if the static RSS file exists
+        const storagePath = `${podcastId}/feed.xml`;
+        const { data } = await supabase.storage
+          .from('rss-feeds')
+          .getPublicUrl(storagePath);
+        
+        window.open(data.publicUrl, '_blank');
+      }
+    } catch (error) {
+      console.error("Error opening RSS feed:", error);
+      
+      // Fallback to the dynamic feed URL if there's an error
+      if (useSlugUrls) {
+        window.open(`/${publisherSlug}/${podcastSlug}/feed.xml`, '_blank');
+      } else if (podcastId) {
+        window.open(`/podcast/${podcastId}/feed.xml`, '_blank');
+      }
     }
   };
 

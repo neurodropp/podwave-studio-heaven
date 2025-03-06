@@ -1,4 +1,3 @@
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { episodeSchema } from "@/types/podcast";
@@ -124,36 +123,91 @@ export function useEpisodeForm(initialValues?: Partial<EpisodeFormValues>, optio
 
       console.log("Episode data to insert:", episodeData);
 
+      let data;
       if (values.id) {
-        const { data, error } = await supabase
+        const response = await supabase
           .from('episodes')
           .update(episodeData)
           .eq('id', values.id)
           .select()
           .single();
 
-        if (error) {
-          console.error("Update error:", error);
-          throw error;
+        if (response.error) {
+          console.error("Update error:", response.error);
+          throw response.error;
         }
 
-        console.log("Episode updated successfully:", data);
-        return data;
+        console.log("Episode updated successfully:", response.data);
+        data = response.data;
       } else {
-        const { data, error } = await supabase
+        const response = await supabase
           .from('episodes')
           .insert(episodeData)
           .select()
           .single();
 
-        if (error) {
-          console.error("Insert error:", error);
-          throw error;
+        if (response.error) {
+          console.error("Insert error:", response.error);
+          throw response.error;
         }
 
-        console.log("Episode created successfully:", data);
-        return data;
+        console.log("Episode created successfully:", response.data);
+        data = response.data;
       }
+
+      // After successfully saving the episode, regenerate the RSS feed
+      if (data) {
+        try {
+          // Get the podcast and publisher data for slugs
+          const { data: podcastData, error: podcastError } = await supabase
+            .from('podcasts')
+            .select(`
+              slug,
+              publisher:publishers (
+                slug
+              )
+            `)
+            .eq('id', data.podcast_id)
+            .single();
+              
+          if (podcastError) {
+            console.error("Error fetching podcast data for RSS feed:", podcastError);
+          } else if (podcastData) {
+            let publisherSlug = null;
+            let podcastSlug = podcastData?.slug;
+            
+            // Extract publisher slug
+            if (podcastData?.publisher) {
+              const publisherData = podcastData.publisher;
+              if (Array.isArray(publisherData)) {
+                publisherSlug = publisherData.length > 0 ? publisherData[0].slug : null;
+              } else {
+                publisherSlug = (publisherData as { slug?: string })?.slug || null;
+              }
+            }
+            
+            // Regenerate the RSS feed
+            if (publisherSlug && podcastSlug) {
+              await supabase.functions.invoke('generate-static-rss', {
+                body: {
+                  publisherSlug,
+                  podcastSlug
+                }
+              });
+            } else {
+              await supabase.functions.invoke('generate-static-rss', {
+                body: { podcastId: data.podcast_id }
+              });
+            }
+          }
+        } catch (rssError) {
+          console.error("Error generating RSS feed after episode save:", rssError);
+          // Don't fail the operation if RSS generation fails
+        }
+      }
+      
+      console.log("Episode saved and RSS feed regenerated");
+      return data;
     },
     onSuccess: async (data, variables) => {
       toast({

@@ -1,11 +1,9 @@
-
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { PodcastFormValues } from "@/types/podcast";
 import { useNavigate } from "react-router-dom";
 
-// Add an extended interface that includes the isWizardFlow flag
 interface PodcastMutationParams extends PodcastFormValues {
   isWizardFlow?: boolean;
 }
@@ -39,6 +37,8 @@ export const usePodcastMutation = (id?: string) => {
         updated_at: new Date().toISOString(),
       };
 
+      let savedData;
+
       if (id) {
         const { data, error } = await supabase
           .from('podcasts')
@@ -48,7 +48,7 @@ export const usePodcastMutation = (id?: string) => {
           .single();
 
         if (error) throw error;
-        return data;
+        savedData = data;
       } else {
         const { data, error } = await supabase
           .from('podcasts')
@@ -60,8 +60,33 @@ export const usePodcastMutation = (id?: string) => {
           .single();
 
         if (error) throw error;
-        return data;
+        savedData = data;
       }
+
+      try {
+        const { data: publisherData } = await supabase
+          .from('publishers')
+          .select('slug')
+          .eq('id', savedData.publisher_id)
+          .single();
+
+        if (savedData.slug && publisherData?.slug) {
+          await supabase.functions.invoke('generate-static-rss', {
+            body: {
+              publisherSlug: publisherData.slug,
+              podcastSlug: savedData.slug
+            }
+          });
+        } else {
+          await supabase.functions.invoke('generate-static-rss', {
+            body: { podcastId: savedData.id }
+          });
+        }
+      } catch (rssError) {
+        console.error('Error generating RSS feed:', rssError);
+      }
+
+      return savedData;
     },
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ["podcast", id] });
@@ -70,7 +95,6 @@ export const usePodcastMutation = (id?: string) => {
         description: id ? "Podcast updated successfully!" : "Podcast created successfully!",
       });
       
-      // Only navigate if not in wizard flow
       const isWizardFlow = variables.isWizardFlow === true;
       if (!isWizardFlow) {
         navigate(`/podcast/${data.id}`);
