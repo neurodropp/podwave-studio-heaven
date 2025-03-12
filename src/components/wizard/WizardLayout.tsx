@@ -1,8 +1,8 @@
 
 import { ReactNode } from "react";
 import { WizardProgressBar } from "@/components/wizard/WizardProgressBar";
-import { Step } from "@/hooks/useWizardState";
 import { BackToDashboard } from "@/components/common/BackToDashboard";
+import { Step } from "@/hooks/useWizardState";
 
 interface WizardLayoutProps {
   children: ReactNode;
@@ -14,7 +14,7 @@ export function WizardLayout({
   currentStep
 }: WizardLayoutProps) {
   return (
-    <div className="min-h-screen bg-background p-8" id="wizard-layout">
+    <div className="p-8 flex-1" id="wizard-layout">
       <div className="mx-auto max-w-3xl" id="wizard-container">
         <BackToDashboard id="wizard-back-btn" />
 
