@@ -56,3 +56,40 @@ export function generateSlug(text: string): string {
     .replace(/-+/g, '-')      // Replace multiple hyphens with single hyphen
     .trim();                   // Trim leading/trailing spaces
 }
+
+/**
+ * Generates a structured file path for the media storage bucket
+ */
+export function generateMediaFilePath(options: {
+  publisherSlug: string;
+  fileType: 'publisher-image' | 'podcast-cover' | 'episode-audio' | 'episode-image';
+  fileName: string;
+  podcastSlug?: string;
+  episodeSlug?: string;
+}): string {
+  const { publisherSlug, fileType, fileName, podcastSlug, episodeSlug } = options;
+  const fileExt = fileName.split('.').pop();
+  const uniqueId = crypto.randomUUID().slice(0, 8);
+  
+  switch (fileType) {
+    case 'publisher-image':
+      return `${publisherSlug}/img/${uniqueId}.${fileExt}`;
+      
+    case 'podcast-cover':
+      if (!podcastSlug) throw new Error('podcastSlug is required for podcast cover art');
+      return `${publisherSlug}/podcasts/${podcastSlug}/img/${uniqueId}.${fileExt}`;
+      
+    case 'episode-image':
+      if (!podcastSlug) throw new Error('podcastSlug is required for episode image');
+      if (!episodeSlug) throw new Error('episodeSlug is required for episode image');
+      return `${publisherSlug}/podcasts/${podcastSlug}/episodes/${episodeSlug}/img/${uniqueId}.${fileExt}`;
+      
+    case 'episode-audio':
+      if (!podcastSlug) throw new Error('podcastSlug is required for episode audio');
+      if (!episodeSlug) throw new Error('episodeSlug is required for episode audio');
+      return `${publisherSlug}/podcasts/${podcastSlug}/episodes/${episodeSlug}/${uniqueId}.${fileExt}`;
+      
+    default:
+      throw new Error(`Unknown file type: ${fileType}`);
+  }
+}

@@ -1,60 +1,46 @@
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
-import { Image, Trash2 } from "lucide-react";
-import { UseFormReturn } from "react-hook-form";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/components/ui/use-toast";
-import { useRef } from "react";
 
-const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { UseFormReturn } from "react-hook-form";
+import { FileUpload } from "@/components/shared/FileUpload";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 interface PodcastCoverArtProps {
   form: UseFormReturn<any>;
+  publisherSlug?: string;
 }
 
-export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
-  const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleImageUpload = async (file: File) => {
-    try {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+export function PodcastCoverArt({ form, publisherSlug: propPublisherSlug }: PodcastCoverArtProps) {
+  // Get publisher slug from props or query if we have the publisherId
+  const publisherId = form.watch('publisherId');
+  
+  const { data: publisherData } = useQuery({
+    queryKey: ['publisher', publisherId],
+    queryFn: async () => {
+      if (!publisherId) return null;
       
-      if (sessionError || !session) {
-        throw new Error('Authentication required');
-      }
-
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      const { data, error } = await supabase
+        .from('publishers')
+        .select('slug, name')
+        .eq('id', publisherId)
+        .single();
       
-      const { error: uploadError, data } = await supabase.storage
-        .from('podcast-covers')
-        .upload(fileName, file, {
-          upsert: true,
-          contentType: file.type
-        });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!publisherId && !propPublisherSlug,
+  });
 
-      if (uploadError) {
-        throw uploadError;
-      }
+  // Use the provided publisher slug or get it from the query or generate a temp one
+  const publisherSlug = propPublisherSlug || 
+                       publisherData?.slug || 
+                       publisherData?.name?.toLowerCase().replace(/\s+/g, '-') || 
+                       'new-publisher';
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('podcast-covers')
-        .getPublicUrl(fileName);
-
-      form.setValue('coverImageUrl', publicUrl, { shouldDirty: true });
-      
-      return publicUrl;
-    } catch (error) {
-      console.error('Upload error:', error);
-      toast({
-        title: "Error",
-        description: error.message || "Failed to upload image. Please try again.",
-        variant: "destructive",
-      });
-      return null;
-    }
-  };
+  // Get podcast slug or generate a temp one
+  const podcastSlug = form.watch('slug') || 
+                    form.watch('title')?.toLowerCase().replace(/\s+/g, '-') || 
+                    'new-podcast';
 
   return (
     <FormField
@@ -64,65 +50,14 @@ export function PodcastCoverArt({ form }: PodcastCoverArtProps) {
         <FormItem>
           <FormLabel>Cover Art</FormLabel>
           <FormControl>
-            <div className="flex items-center gap-4">
-              <div className="h-32 w-32 overflow-hidden rounded-lg border bg-gray-100">
-                {value ? (
-                  <img
-                    src={value}
-                    alt="Cover art preview"
-                    className="h-full w-full object-cover"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = FALLBACK_IMAGE;
-                    }}
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <Image className="h-8 w-8 text-gray-400" />
-                  </div>
-                )}
-              </div>
-              <div className="flex flex-col gap-2">
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept="image/*"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      const url = await handleImageUpload(file);
-                      if (url) {
-                        onChange(url);
-                      }
-                    }
-                  }}
-                  className="hidden"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2"
-                >
-                  <Image className="h-4 w-4" />
-                  Add Image
-                </Button>
-                {value && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      onChange(null);
-                      form.setValue('coverImageUrl', null, { shouldDirty: true });
-                    }}
-                    className="flex items-center gap-2 text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Remove
-                  </Button>
-                )}
-              </div>
-            </div>
+            <FileUpload
+              publisherSlug={publisherSlug}
+              fileType="podcast-cover"
+              podcastSlug={podcastSlug}
+              currentUrl={value}
+              onFileChange={(url) => onChange(url)}
+              previewSize="md"
+            />
           </FormControl>
           <FormMessage />
         </FormItem>

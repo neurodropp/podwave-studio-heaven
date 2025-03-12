@@ -10,9 +10,11 @@ export interface PodcastOption {
 }
 
 export interface UseEpisodeUploadProps {
-  form: UseFormReturn<EpisodeFormValues>;
+  form: UseFormReturn<EpisodeFormValues>; 
   podcasts: PodcastOption[];
   onMetadataExtracted?: (hasMetadata: boolean) => void;
+  publisherSlug?: string;
+  podcastSlug?: string;
 }
 
 export interface UseEpisodeUploadReturn {
