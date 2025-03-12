@@ -8,12 +8,13 @@ export const BackToDashboard = () => {
 
   return (
     <Button
+      id="BackToDashboardButton"
       variant="outline"
       onClick={() => navigate("/dashboard")}
       className="mb-6 bg-white text-black border-gray-400 hover:bg-black hover:text-white hover:border-black transition-colors"
     >
-      <ArrowLeft className="h-4 w-4 mr-2" />
-      Back to Dashboard
+      <ArrowLeft id="BackArrowIcon" className="h-4 w-4 mr-2" />
+      <span id="BackButtonText">Back to Dashboard</span>
     </Button>
   );
 };

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Session } from "@supabase/supabase-js";
@@ -80,8 +81,8 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-zinc-900"></div>
+      <div id="AuthLoadingScreen" className="min-h-screen flex items-center justify-center">
+        <div id="LoadingSpinner" className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-zinc-900"></div>
       </div>
     );
   }
@@ -89,10 +90,10 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const showSidebar = isAuthenticated && shouldShowSidebar(location.pathname);
 
   return (
-    <div className="min-h-screen flex w-full">
+    <div id="AuthWrapperRoot" className="min-h-screen flex w-full">
       {showSidebar && <LeftNavBar />}
       <PageContentWrapper showSidebar={showSidebar}>
-        {children}
+        <div id="AuthWrapperContent">{children}</div>
         <Footer />
       </PageContentWrapper>
     </div>

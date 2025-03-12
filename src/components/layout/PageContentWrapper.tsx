@@ -14,7 +14,7 @@ export const PageContentWrapper = ({ children, showSidebar = false }: PageConten
         showSidebar ? 'md:ml-64 ml-16' : ''
       }`}
     >
-      <div className="flex-1 max-w-6xl mx-auto w-full">
+      <div id="PageContentInner" className="flex-1 max-w-6xl mx-auto w-full">
         {children}
       </div>
     </div>
