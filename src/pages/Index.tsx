@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +8,7 @@ import { EpisodesSection } from "@/components/dashboard/EpisodesSection";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PodWaveLogo } from "@/components/common/PodWaveLogo";
+
 const Index = () => {
   const navigate = useNavigate();
   const {
@@ -54,6 +56,7 @@ const Index = () => {
       return data;
     }
   });
+  
   const getFormattedName = () => {
     if (!profile?.first_name) return '';
     return profile.first_name.charAt(0).toUpperCase() + profile.first_name.slice(1);
@@ -66,32 +69,35 @@ const Index = () => {
     }
     return "/new-episode";
   };
-  return <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-      <div className="mb-8 flex flex-col gap-4">
-        <div className="flex items-start gap-6">
-          <PodWaveLogo className="w-24 h-24" />
+  
+  return (
+    <div className="min-h-screen bg-background p-4 md:p-8">
+      <div className="mb-8 backend-card">
+        <div className="flex flex-col md:flex-row gap-6 items-start mb-6">
+          <PodWaveLogo className="w-20 h-20" />
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground">
               Hello {getFormattedName() || 'there'}!
             </h1>
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+            <h2 className="text-xl md:text-2xl font-medium text-foreground">
               Welcome to your PodWave dashboard
             </h2>
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-muted-foreground">
               Your central hub for managing all your podcasting assets. Create and manage your publishers, podcasts, and episodes all in one place.
             </p>
           </div>
         </div>
+        
         <div className="flex flex-row gap-4 flex-wrap md:flex-nowrap">
-          <Button onClick={() => navigate(getNewEpisodeUrl())} className="flex-1 bg-pink-500 hover:bg-pink-600">
+          <Button onClick={() => navigate(getNewEpisodeUrl())} variant="accent" className="flex-1">
             <Plus className="mr-2 h-4 w-4" />
             New Episode
           </Button>
-          <Button onClick={() => navigate("/new-podcast")} className="bg-blue-500 hover:bg-blue-600 flex-1">
+          <Button onClick={() => navigate("/new-podcast")} className="flex-1">
             <Plus className="mr-2 h-4 w-4" />
             New Podcast
           </Button>
-          <Button onClick={() => navigate("/publisher/new")} className="flex-1">
+          <Button onClick={() => navigate("/publisher/new")} variant="outline" className="flex-1">
             <Plus className="mr-2 h-4 w-4" />
             New Publisher
           </Button>
@@ -103,6 +109,8 @@ const Index = () => {
         <PodcastsSection />
         <EpisodesSection />
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default Index;
