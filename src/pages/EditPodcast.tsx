@@ -1,10 +1,10 @@
 
-import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { EditPodcastForm } from "@/components/podcast/EditPodcastForm";
 import { usePodcastForm } from "@/hooks/usePodcastForm";
 import { PodcastErrorState } from "@/components/podcast/PodcastErrorState";
 import { UUID_REGEX } from "@/lib/utils";
+import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 const EditPodcast = () => {
   const params = useParams<Record<string, string | undefined>>();
@@ -30,13 +30,15 @@ const EditPodcast = () => {
   const { form, onSubmit, isLoading, isSubmitting } = usePodcastForm(podcastId);
 
   if (isLoading) {
-    return <div className="p-8">Loading podcast information...</div>;
+    return <div className="p-8" id="edit-podcast-loading">Loading podcast information...</div>;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-8">
+    <div className="min-h-screen bg-gray-50 p-8" id="edit-podcast-page">
+      <div className="max-w-6xl mx-auto" id="edit-podcast-container">
+        <BackToDashboard id="edit-podcast-back-btn" />
+        
+        <div className="mb-8" id="edit-podcast-header">
           <h1 className="text-3xl font-bold">Edit Podcast</h1>
           <p className="text-gray-500">Update your podcast information and settings</p>
         </div>

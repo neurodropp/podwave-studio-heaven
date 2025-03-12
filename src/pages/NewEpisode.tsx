@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +11,7 @@ import * as z from "zod";
 import { episodeSchema } from "@/types/podcast";
 import { toast } from "@/components/ui/use-toast";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
+import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 
@@ -88,18 +88,11 @@ const NewEpisode = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mx-auto max-w-3xl">
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/dashboard")}
-          className="mb-6"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Dashboard
-        </Button>
+    <div className="min-h-screen bg-gray-50 p-8" id="new-episode-page">
+      <div className="mx-auto max-w-3xl" id="new-episode-container">
+        <BackToDashboard id="new-episode-back-btn" />
 
-        <div className="mb-8">
+        <div className="mb-8" id="new-episode-header">
           <h1 className="text-3xl font-bold text-gray-900">Create New Episode</h1>
           <p className="mt-1 text-sm text-gray-500">
             Upload your audio file and fill in the episode details
@@ -107,8 +100,8 @@ const NewEpisode = () => {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
-            <div className="bg-white p-6 rounded-lg shadow">
+          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8" id="new-episode-form">
+            <div className="bg-white p-6 rounded-lg shadow" id="new-episode-upload-section">
               <h2 className="text-xl font-semibold mb-4">Step 1: Upload Audio File</h2>
               <EpisodeMediaUpload 
                 form={form}
@@ -117,7 +110,7 @@ const NewEpisode = () => {
             </div>
 
             {showFormSections && (
-              <div className="bg-white p-6 rounded-lg shadow">
+              <div className="bg-white p-6 rounded-lg shadow" id="new-episode-details-section">
                 <h2 className="text-xl font-semibold mb-4">Step 2: Episode Details</h2>
                 <EpisodeFormSections 
                   form={form} 
@@ -135,17 +128,19 @@ const NewEpisode = () => {
             )}
 
             {showFormSections && (
-              <div className="flex justify-end gap-4">
+              <div className="flex justify-end gap-4" id="new-episode-actions">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => navigate("/dashboard")}
+                  id="new-episode-cancel-btn"
                 >
                   Cancel
                 </Button>
                 <Button 
                   type="submit"
                   disabled={isPending}
+                  id="new-episode-create-btn"
                 >
                   {isPending ? "Creating..." : "Create Episode"}
                 </Button>

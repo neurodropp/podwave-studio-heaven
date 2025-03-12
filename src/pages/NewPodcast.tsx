@@ -1,6 +1,5 @@
-import { Button } from "@/components/ui/button";
+
 import { Form } from "@/components/ui/form";
-import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { PodcastBasicInfo } from "@/components/podcast/PodcastBasicInfo";
 import { PodcastMetadata } from "@/components/podcast/PodcastMetadata";
@@ -9,24 +8,19 @@ import { PublisherSelect } from "@/components/podcast/PublisherSelect";
 import { PodcastTeamForm } from "@/components/podcast/PodcastTeamForm";
 import { PodcastFormSection } from "@/components/podcast/PodcastFormSection";
 import { usePodcastForm } from "@/hooks/usePodcastForm";
+import { Button } from "@/components/ui/button";
+import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 const NewPodcast = () => {
   const navigate = useNavigate();
   const { form, handleSubmit, isSubmitting } = usePodcastForm();
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mx-auto max-w-3xl">
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/dashboard")}
-          className="mb-6"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Dashboard
-        </Button>
+    <div className="min-h-screen bg-gray-50 p-8" id="new-podcast-page">
+      <div className="mx-auto max-w-3xl" id="new-podcast-container">
+        <BackToDashboard id="new-podcast-back-btn" />
 
-        <div className="mb-8">
+        <div className="mb-8" id="new-podcast-header">
           <h1 className="text-3xl font-bold text-gray-900">Create New Podcast</h1>
           <p className="mt-1 text-sm text-gray-500">
             Fill in the details below to create your new podcast
@@ -34,7 +28,7 @@ const NewPodcast = () => {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8" id="new-podcast-form">
             <PodcastFormSection 
               title="Basic Information"
               description="These details will be visible to your listeners"
@@ -66,17 +60,19 @@ const NewPodcast = () => {
               <PodcastCoverArt form={form} />
             </PodcastFormSection>
 
-            <div className="flex justify-end gap-4">
+            <div className="flex justify-end gap-4" id="new-podcast-actions">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => navigate("/dashboard")}
+                id="new-podcast-cancel-btn"
               >
                 Cancel
               </Button>
               <Button 
                 type="submit"
                 disabled={isSubmitting}
+                id="new-podcast-create-btn"
               >
                 {isSubmitting ? "Creating..." : "Create Podcast"}
               </Button>
