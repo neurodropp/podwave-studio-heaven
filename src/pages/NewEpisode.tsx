@@ -20,7 +20,6 @@ const NewEpisode = () => {
   const { form, onSubmit, isPending } = useEpisodeForm();
   const [showFormSections, setShowFormSections] = useState(false);
 
-  // Check authentication
   useQuery({
     queryKey: ['auth-check'],
     queryFn: async () => {
@@ -63,7 +62,6 @@ const NewEpisode = () => {
   const handleFormSubmit = (values: EpisodeFormValues) => {
     console.log("Form submission started with values:", values);
     
-    // First check for podcastId which is required by the schema
     if (!values.podcastId) {
       toast({
         title: "Error",
@@ -73,7 +71,6 @@ const NewEpisode = () => {
       return;
     }
     
-    // Then check for audioFile which is required
     if (!values.audioFile) {
       toast({
         title: "Error",
@@ -83,7 +80,6 @@ const NewEpisode = () => {
       return;
     }
     
-    // If all required fields are present, proceed with submission
     onSubmit(values);
   };
 

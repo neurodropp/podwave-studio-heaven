@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -182,6 +181,7 @@ const EpisodeDetails = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
+      <BackToDashboard />
       <div className="mb-8">
         <EpisodeHeader
           title={episode.title}
