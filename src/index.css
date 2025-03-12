@@ -46,30 +46,6 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    min-width: 480px; /* Set minimum viewport width */
-  }
-  html {
-    min-width: 480px; /* Ensure minimum width is applied to html as well */
-    overflow-x: auto; /* Allow horizontal scrolling when below min-width */
-  }
-}
-
-/* Mobile responsiveness utilities */
-@layer utilities {
-  .mobile-padding {
-    @apply p-4 md:p-6 lg:p-8;
-  }
-  
-  .content-container {
-    @apply max-w-6xl mx-auto w-full;
-  }
-  
-  .responsive-grid {
-    @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4;
-  }
-  
-  .page-content-wrapper {
-    @apply p-4 md:p-6 lg:p-8 flex-1 max-w-6xl mx-auto w-full;
   }
 }
 
@@ -84,15 +60,15 @@
 
 /* Backend-specific Styling */
 .backend-card {
-  @apply rounded-lg border border-border bg-card p-4 md:p-6 shadow-sm transition-all hover:shadow-md;
+  @apply rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md;
 }
 
 .backend-section-title {
-  @apply text-lg md:text-xl font-semibold text-foreground mb-4;
+  @apply text-xl font-semibold text-foreground mb-4;
 }
 
 .backend-form-section {
-  @apply space-y-4 md:space-y-6 p-4 md:p-6 rounded-lg border border-border;
+  @apply space-y-6 p-6 rounded-lg border border-border;
 }
 
 .backend-nav-item {
@@ -112,7 +88,7 @@
 }
 
 .backend-stat-value {
-  @apply text-xl md:text-2xl font-bold;
+  @apply text-2xl font-bold;
 }
 
 .backend-stat-label {
@@ -121,19 +97,19 @@
 
 /* Consistent spacing utilities */
 .section-spacing {
-  @apply space-y-4 md:space-y-6;
+  @apply space-y-6;
 }
 
 .section-container {
-  @apply mb-8 md:mb-12 space-y-4 md:space-y-6;
+  @apply mb-12 space-y-6;
 }
 
 .form-spacing {
-  @apply space-y-3 md:space-y-4;
+  @apply space-y-4;
 }
 
 .card-padding {
-  @apply p-4 md:p-6;
+  @apply p-6;
 }
 
 .card-header-spacing {
@@ -145,53 +121,17 @@
 }
 
 .section-title {
-  @apply text-xl md:text-2xl font-semibold mb-4 md:mb-6;
+  @apply text-2xl font-semibold mb-6;
 }
 
 .page-container {
-  @apply p-4 md:p-6 lg:p-8;
+  @apply p-6 md:p-8;
 }
 
 .flex-spacing {
-  @apply gap-3 md:gap-4;
+  @apply gap-4;
 }
 
 .grid-spacing {
-  @apply gap-4 md:gap-6;
-}
-
-/* Media queries for responsive design */
-@media (max-width: 640px) {
-  .hide-on-mobile {
-    display: none;
-  }
-  
-  .mobile-stack {
-    flex-direction: column;
-  }
-  
-  .mobile-text-center {
-    text-align: center;
-  }
-}
-
-/* Fixes for the navigation bar on mobile */
-@media (max-width: 768px) {
-  #PageContentWrapper {
-    width: 100%;
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-}
-
-/* Ensure proper margin for expanded sidebar */
-@media (min-width: 768px) {
-  .md\:ml-64 {
-      margin-left: 16rem;
-  }
-  
-  /* When sidebar is collapsed */
-  .sidebar-collapsed .md\:ml-64 {
-    margin-left: 4rem;
-  }
+  @apply gap-6;
 }

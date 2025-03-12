@@ -11,10 +11,12 @@ const EditPodcast = () => {
   const { id: podcastId, publisherSlug, podcastSlug } = params;
   const navigate = useNavigate();
   
+  // Determine if we're using legacy route or slug route
   const isLegacyRoute = !!podcastId;
   const isValidPodcastId = podcastId && UUID_REGEX.test(podcastId);
   const useSlugUrls = !!(publisherSlug && podcastSlug);
   
+  // If using legacy routes, validate the ID format
   if (isLegacyRoute && !isValidPodcastId) {
     return (
       <PodcastErrorState 
@@ -24,6 +26,7 @@ const EditPodcast = () => {
     );
   }
 
+  // For slug routes, podcastId will be undefined, which is fine
   const { form, onSubmit, isLoading, isSubmitting } = usePodcastForm(podcastId);
 
   if (isLoading) {

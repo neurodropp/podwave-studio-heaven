@@ -16,7 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { usePublisherForm } from "@/hooks/usePublisherForm";
 import { usePublisherQuery } from "@/hooks/usePublisherQuery";
-import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 const EditPublisher = () => {
   const { id } = useParams();
@@ -114,7 +113,14 @@ const EditPublisher = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-3xl">
-        <BackToDashboard />
+        <Button
+          variant="ghost"
+          onClick={() => navigate(`/publisher/${id}`)}
+          className="mb-6"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Publisher Details
+        </Button>
 
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Edit Publisher</h1>

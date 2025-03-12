@@ -19,16 +19,19 @@ export const LeftNavBar = () => {
 
   const handleLogout = async () => {
     try {
+      // First clear any local storage items
       localStorage.clear();
       
+      // Then attempt to sign out from Supabase
       const { error } = await supabase.auth.signOut({
-        scope: 'local'
+        scope: 'local'  // Only clear the current session, not all sessions
       });
       
       if (error && error.message !== "session_not_found") {
         throw error;
       }
       
+      // Navigate to login page after successful logout
       navigate("/login", { replace: true });
     } catch (error: any) {
       console.error('Logout error:', error);
@@ -41,66 +44,60 @@ export const LeftNavBar = () => {
   };
 
   const navItems = [
-    { icon: <Home className="h-4 w-4 min-w-4" />, label: "Dashboard", path: "/dashboard", id: "nav-dashboard" },
-    { icon: <PlusCircle className="h-4 w-4 min-w-4" />, label: "Wizard", path: "/wizard", id: "nav-wizard" },
-    { icon: <Radio className="h-4 w-4 min-w-4" />, label: "Publish", path: "/publish-guide", id: "nav-publish" },
-    { icon: <User className="h-4 w-4 min-w-4" />, label: "My Account", path: "/account", id: "nav-account" },
-    { icon: <BookOpen className="h-4 w-4 min-w-4" />, label: "Learn", path: "/knowledge-base", id: "nav-learn" },
-    { icon: <Info className="h-4 w-4 min-w-4" />, label: "About", path: "/about", id: "nav-about" },
+    { icon: <Home className="h-4 w-4 min-w-4" />, label: "Dashboard", path: "/dashboard" },
+    { icon: <PlusCircle className="h-4 w-4 min-w-4" />, label: "Wizard", path: "/wizard" },
+    { icon: <Radio className="h-4 w-4 min-w-4" />, label: "Publish", path: "/publish-guide" },
+    { icon: <User className="h-4 w-4 min-w-4" />, label: "My Account", path: "/account" },
+    { icon: <BookOpen className="h-4 w-4 min-w-4" />, label: "Learn", path: "/knowledge-base" },
+    { icon: <Info className="h-4 w-4 min-w-4" />, label: "About", path: "/about" },
   ];
 
   return (
-    <div 
-      id="LeftNavBar"
-      className={`${isCollapsed ? 'w-16' : 'w-64'} bg-white border-r border-gray-300 flex flex-col transition-all duration-300 fixed top-0 left-0 h-screen z-50 shadow-sm`}
-    >
-      <div id="NavBarContent" className="p-4 flex flex-col h-full overflow-y-auto">
+    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-background border-r border-border flex flex-col animate-fade-in transition-all duration-300 fixed top-0 left-0 h-screen z-50`}>
+      <div className="p-4 flex flex-col h-full overflow-y-auto">
         <Button
-          id="NavToggleButton"
           variant="ghost"
           className={cn(
             "mb-6 w-full flex",
             isCollapsed ? "justify-center" : "justify-start",
-            "items-center gap-2 py-2 text-gray-800"
+            "items-center gap-2 py-2"
           )}
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
-          <Menu className="h-5 w-5 text-gray-800 min-w-5" />
-          {!isCollapsed && <span id="MenuLabel">Menu</span>}
+          <Menu className="h-4 w-4" />
+          {!isCollapsed && "Menu"}
         </Button>
 
-        <nav id="MainNavigation" className="space-y-1 flex-1">
+        <nav className="space-y-1 flex-1">
           {navItems.map((item) => (
             <Button
               key={item.path}
-              id={item.id}
               variant="ghost"
               className={cn(
                 "w-full flex",
                 isCollapsed ? "justify-center px-2" : "justify-start px-4",
-                "items-center gap-2 py-2 text-gray-800",
-                isActive(item.path) && "bg-gray-100 font-medium"
+                "items-center gap-2 py-2",
+                isActive(item.path) && "bg-muted font-medium"
               )}
               onClick={() => navigate(item.path)}
             >
               {item.icon}
-              {!isCollapsed && <span id={`${item.id}-label`} className="truncate">{item.label}</span>}
+              {!isCollapsed && item.label}
             </Button>
           ))}
         </nav>
 
         <Button
-          id="LogoutButton"
           variant="ghost"
           className={cn(
             "mt-auto w-full flex",
             isCollapsed ? "justify-center px-2" : "justify-start px-4",
-            "items-center gap-2 py-2 text-red-600 hover:text-red-700"
+            "items-center gap-2 py-2 text-destructive hover:text-destructive"
           )}
           onClick={handleLogout}
         >
-          <LogOut className="h-4 w-4 min-w-4" />
-          {!isCollapsed && <span id="LogoutLabel">Log Out</span>}
+          <LogOut className="h-4 w-4" />
+          {!isCollapsed && "Log Out"}
         </Button>
       </div>
     </div>

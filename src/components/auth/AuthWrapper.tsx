@@ -1,12 +1,10 @@
-
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Session } from "@supabase/supabase-js";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Footer } from "../layout/Footer";
 import { LeftNavBar } from "../layout/LeftNavBar";
-import { PageContentWrapper } from "../layout/PageContentWrapper";
 
 interface AuthWrapperProps {
   children: React.ReactNode;
@@ -26,7 +24,11 @@ const shouldShowSidebar = (path: string): boolean => {
   const noSidebarPaths = [
     '/login',
     '/signup',
-    '/recover-credentials'
+    '/recover-credentials',
+    '/edit-podcast',
+    '/edit-episode',
+    '/edit-publisher',
+    '/new-publisher'
   ];
   return !noSidebarPaths.some(p => path.startsWith(p));
 };
@@ -36,7 +38,6 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const navigate = useNavigate();
-  const location = useLocation();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
       setIsAuthenticated(!!session);
       setAuthChecked(true);
 
-      const currentPath = location.pathname;
+      const currentPath = window.location.pathname;
       if (!session && !isPublicRoute(currentPath)) {
         navigate('/login');
       }
@@ -66,7 +67,7 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
       setIsAuthenticated(!!session);
       setAuthChecked(true);
 
-      const currentPath = location.pathname;
+      const currentPath = window.location.pathname;
       if (!session && !isPublicRoute(currentPath)) {
         navigate('/login');
       } else if (session && currentPath === '/login') {
@@ -77,25 +78,25 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
     return () => {
       subscription.unsubscribe();
     };
-  }, [navigate, toast, location.pathname]);
+  }, [navigate, toast]);
 
   if (!authChecked) {
     return (
-      <div id="AuthLoadingScreen" className="min-h-screen flex items-center justify-center">
-        <div id="LoadingSpinner" className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-zinc-900"></div>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-zinc-900"></div>
       </div>
     );
   }
 
-  const showSidebar = isAuthenticated && shouldShowSidebar(location.pathname);
-
   return (
-    <div id="AuthWrapperRoot" className="min-h-screen flex w-full">
-      {showSidebar && <LeftNavBar />}
-      <PageContentWrapper showSidebar={showSidebar}>
-        <div id="AuthWrapperContent">{children}</div>
+    <div className="min-h-screen flex">
+      {isAuthenticated && shouldShowSidebar(window.location.pathname) && <LeftNavBar />}
+      <div className={`flex-1 flex flex-col min-h-screen ${isAuthenticated && shouldShowSidebar(window.location.pathname) ? 'md:ml-16 ml-16' : ''}`}>
+        <div className="flex-1">
+          {children}
+        </div>
         <Footer />
-      </PageContentWrapper>
+      </div>
     </div>
   );
 };
