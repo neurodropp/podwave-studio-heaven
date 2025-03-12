@@ -18,7 +18,7 @@ export function WizardLayout({
   const navigate = useNavigate();
   
   return (
-    <div className="min-h-screen bg-background p-6 md:p-8">
+    <div className="min-h-screen bg-background p-8">
       <div className="mx-auto max-w-3xl">
         <Button variant="ghost" onClick={() => navigate("/dashboard")} className="mb-6">
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -34,7 +34,7 @@ export function WizardLayout({
 
         <WizardProgressBar currentStep={currentStep} />
 
-        <div className="space-y-6 backend-card p-6 mt-6">
+        <div className="space-y-6 backend-card">
           {children}
         </div>
       </div>

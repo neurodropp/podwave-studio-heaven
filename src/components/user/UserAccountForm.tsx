@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Separator } from "@/components/ui/separator";
 import { PersonalInfoForm } from "./PersonalInfoForm";
@@ -102,15 +101,15 @@ export function UserAccountForm({
         onCancel={onCancel}
       />
       
-      <Separator className="my-6" />
+      <Separator />
       
       <PasswordForm />
 
-      <Separator className="my-6" />
+      <Separator />
 
-      <div className="pt-2">
+      <div className="pt-4">
         <h2 className="text-xl font-semibold text-red-600 mb-4">Danger Zone</h2>
-        <div className="rounded-lg border border-red-200 p-6">
+        <div className="rounded-lg border border-red-200 p-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-medium">Delete Account</h3>

@@ -71,8 +71,8 @@ const Index = () => {
   };
   
   return (
-    <div className="min-h-screen bg-background p-6 md:p-8">
-      <div className="mb-8 backend-card p-6">
+    <div className="min-h-screen bg-background p-4 md:p-8">
+      <div className="mb-8 backend-card">
         <div className="flex flex-col md:flex-row gap-6 items-start mb-6">
           <PodWaveLogo className="w-20 h-20" />
           <div>
@@ -104,7 +104,7 @@ const Index = () => {
         </div>
       </div>
 
-      <div className="space-y-12">
+      <div className="space-y-8 md:space-y-12">
         <PublishersSection />
         <PodcastsSection />
         <EpisodesSection />

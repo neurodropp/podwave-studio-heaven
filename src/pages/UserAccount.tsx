@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,6 @@ import { CleanDatabase } from "@/components/database/CleanDatabase";
 import { seedDatabase } from "@/utils/seedDatabase";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
-import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 const UserAccount = () => {
   const navigate = useNavigate();
@@ -54,8 +54,17 @@ const UserAccount = () => {
 
   return (
     <div className="container max-w-4xl py-8 space-y-8 animate-fade-up">
-      <BackToDashboard />
-      
+      <div className="flex items-center justify-between">
+        <Button
+          variant="ghost"
+          className="gap-2"
+          onClick={() => navigate("/dashboard")}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Dashboard
+        </Button>
+      </div>
+
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Account Settings</h1>
         <p className="text-muted-foreground">

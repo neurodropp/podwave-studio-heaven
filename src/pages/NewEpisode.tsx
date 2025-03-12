@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -11,7 +12,6 @@ import * as z from "zod";
 import { episodeSchema } from "@/types/podcast";
 import { toast } from "@/components/ui/use-toast";
 import { EpisodeMediaUpload } from "@/components/episode/EpisodeMediaUpload";
-import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 export type EpisodeFormValues = z.infer<typeof episodeSchema>;
 
@@ -90,7 +90,14 @@ const NewEpisode = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-3xl">
-        <BackToDashboard />
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/dashboard")}
+          className="mb-6"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Dashboard
+        </Button>
 
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Create New Episode</h1>

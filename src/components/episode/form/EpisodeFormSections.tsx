@@ -27,7 +27,7 @@ export function EpisodeFormSections({
   inheritedValues 
 }: EpisodeFormSectionsProps) {
   return (
-    <div className="space-y-6">
+    <>
       <Card>
         <CardHeader>
           <h2 className="text-xl font-semibold">Basic Information</h2>
@@ -79,6 +79,6 @@ export function EpisodeFormSections({
           />
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 }

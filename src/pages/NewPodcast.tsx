@@ -9,7 +9,6 @@ import { PublisherSelect } from "@/components/podcast/PublisherSelect";
 import { PodcastTeamForm } from "@/components/podcast/PodcastTeamForm";
 import { PodcastFormSection } from "@/components/podcast/PodcastFormSection";
 import { usePodcastForm } from "@/hooks/usePodcastForm";
-import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 const NewPodcast = () => {
   const navigate = useNavigate();
@@ -18,7 +17,14 @@ const NewPodcast = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-3xl">
-        <BackToDashboard />
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/dashboard")}
+          className="mb-6"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Dashboard
+        </Button>
 
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Create New Podcast</h1>
