@@ -34,9 +34,9 @@ export const PodcastsSection = () => {
   }
 
   return (
-    <section>
+    <section className="space-y-6 mb-8">
       <DashboardAnalytics />
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-between items-center">
         <div className="flex items-center gap-4">
           <h2 className="text-2xl font-semibold">Podcasts</h2>
           <PodcastSearch
