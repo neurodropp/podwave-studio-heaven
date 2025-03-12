@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
@@ -9,6 +9,7 @@ import { EpisodeInformation } from "@/components/episode/EpisodeInformation";
 import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
 import { EpisodeAnalyticsSection } from "@/components/episode/EpisodeAnalyticsSection";
 import { UUID_REGEX } from "@/lib/utils";
+import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 type EpisodeParams = {
   publisherSlug?: string;

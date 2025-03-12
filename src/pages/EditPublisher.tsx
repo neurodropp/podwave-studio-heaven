@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { usePublisherForm } from "@/hooks/usePublisherForm";
 import { usePublisherQuery } from "@/hooks/usePublisherQuery";
+import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 const EditPublisher = () => {
   const { id } = useParams();
