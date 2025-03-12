@@ -178,3 +178,15 @@
     padding-right: 1rem;
   }
 }
+
+/* Ensure proper margin for expanded sidebar */
+@media (min-width: 768px) {
+  .md\:ml-64 {
+      margin-left: 16rem;
+  }
+  
+  /* When sidebar is collapsed */
+  .sidebar-collapsed .md\:ml-64 {
+    margin-left: 4rem;
+  }
+}

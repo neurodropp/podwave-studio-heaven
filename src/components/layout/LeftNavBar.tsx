@@ -1,4 +1,3 @@
-
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Home, Info, PlusCircle, Radio, User, Menu, BookOpen, Settings } from "lucide-react";
@@ -19,19 +18,16 @@ export const LeftNavBar = () => {
 
   const handleLogout = async () => {
     try {
-      // First clear any local storage items
       localStorage.clear();
       
-      // Then attempt to sign out from Supabase
       const { error } = await supabase.auth.signOut({
-        scope: 'local'  // Only clear the current session, not all sessions
+        scope: 'local'
       });
       
       if (error && error.message !== "session_not_found") {
         throw error;
       }
       
-      // Navigate to login page after successful logout
       navigate("/login", { replace: true });
     } catch (error: any) {
       console.error('Logout error:', error);
