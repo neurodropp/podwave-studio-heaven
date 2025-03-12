@@ -13,6 +13,7 @@ import { FormLabel } from "@/components/ui/form";
 import { AddContactDialog } from "@/components/publisher/AddContactDialog";
 import { ContactLinksList } from "@/components/publisher/ContactLinksList";
 import { supabase } from "@/integrations/supabase/client";
+import { BackToDashboard } from "@/components/common/BackToDashboard";
 
 const NewPublisher = () => {
   const { toast } = useToast();
@@ -96,14 +97,7 @@ const NewPublisher = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-3xl">
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/dashboard")}
-          className="mb-6"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Dashboard
-        </Button>
+        <BackToDashboard />
 
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Create New Publisher</h1>
