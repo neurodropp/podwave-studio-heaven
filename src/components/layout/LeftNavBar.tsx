@@ -53,7 +53,9 @@ export const LeftNavBar = () => {
   ];
 
   return (
-    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-white border-r border-gray-300 flex flex-col transition-all duration-300 fixed top-0 left-0 h-screen z-50 shadow-sm`}>
+    <div 
+      className={`${isCollapsed ? 'w-16' : 'w-64'} bg-white border-r border-gray-300 flex flex-col transition-all duration-300 fixed top-0 left-0 h-screen z-50 shadow-sm`}
+    >
       <div className="p-4 flex flex-col h-full overflow-y-auto">
         <Button
           variant="ghost"
@@ -64,7 +66,7 @@ export const LeftNavBar = () => {
           )}
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
-          <Menu className="h-5 w-5 text-gray-800" />
+          <Menu className="h-5 w-5 text-gray-800 min-w-5" />
           {!isCollapsed && "Menu"}
         </Button>
 
@@ -82,7 +84,7 @@ export const LeftNavBar = () => {
               onClick={() => navigate(item.path)}
             >
               {item.icon}
-              {!isCollapsed && item.label}
+              {!isCollapsed && <span className="truncate">{item.label}</span>}
             </Button>
           ))}
         </nav>
@@ -96,7 +98,7 @@ export const LeftNavBar = () => {
           )}
           onClick={handleLogout}
         >
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-4 w-4 min-w-4" />
           {!isCollapsed && "Log Out"}
         </Button>
       </div>

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Session } from "@supabase/supabase-js";
@@ -6,6 +5,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Footer } from "../layout/Footer";
 import { LeftNavBar } from "../layout/LeftNavBar";
+import { PageContentWrapper } from "../layout/PageContentWrapper";
 
 interface AuthWrapperProps {
   children: React.ReactNode;
@@ -91,12 +91,10 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
   return (
     <div className="min-h-screen flex w-full">
       {showSidebar && <LeftNavBar />}
-      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${showSidebar ? 'md:ml-16 ml-16' : ''}`}>
-        <div className="flex-1">
-          {children}
-        </div>
+      <PageContentWrapper showSidebar={showSidebar}>
+        {children}
         <Footer />
-      </div>
+      </PageContentWrapper>
     </div>
   );
 };
