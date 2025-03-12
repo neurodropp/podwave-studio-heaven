@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -34,7 +33,6 @@ const Index = () => {
     }
   });
 
-  // Get first publisher slug for new episode functionality
   const {
     data: publisherData
   } = useQuery({
@@ -62,7 +60,6 @@ const Index = () => {
     return profile.first_name.charAt(0).toUpperCase() + profile.first_name.slice(1);
   };
 
-  // Use publisher slug for new episode if available
   const getNewEpisodeUrl = () => {
     if (publisherData?.slug) {
       return `/dashboard/${publisherData.slug}/new-podcast/new-episode`;
