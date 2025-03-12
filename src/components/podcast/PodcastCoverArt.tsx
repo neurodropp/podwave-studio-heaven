@@ -34,12 +34,13 @@ export function PodcastCoverArt({ form, publisherSlug: propPublisherSlug }: Podc
   // Use the provided publisher slug or get it from the query or generate a temp one
   const publisherSlug = propPublisherSlug || 
                        publisherData?.slug || 
-                       publisherData?.name?.toLowerCase().replace(/\s+/g, '-') || 
+                       (publisherData?.name ? publisherData.name.toLowerCase().replace(/\s+/g, '-') : null) || 
                        'new-publisher';
 
   // Get podcast slug or generate a temp one
+  const podcastTitle = form.watch('title') || '';
   const podcastSlug = form.watch('slug') || 
-                    form.watch('title')?.toLowerCase().replace(/\s+/g, '-') || 
+                    podcastTitle.toLowerCase().replace(/\s+/g, '-') || 
                     'new-podcast';
 
   return (

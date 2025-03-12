@@ -63,10 +63,12 @@ export async function getPodcastAndPublisherSlugs(podcastId: string): Promise<{
     
     let publisherSlug = null;
     if (data?.publishers) {
-      if (Array.isArray(data.publishers)) {
-        publisherSlug = data.publishers[0]?.slug || null;
+      const publisherData = data.publishers as { slug?: string } | { slug?: string }[];
+      
+      if (Array.isArray(publisherData)) {
+        publisherSlug = publisherData[0]?.slug || null;
       } else {
-        publisherSlug = data.publishers.slug || null;
+        publisherSlug = publisherData.slug || null;
       }
     }
     

@@ -43,10 +43,9 @@ export function EpisodeCoverArt({
   });
 
   // Get publisher and podcast slugs with fallbacks
+  const publisherData = podcastData?.publishers as { slug?: string } | null;
   const publisherSlug = propPublisherSlug || 
-                       (podcastData?.publishers && typeof podcastData.publishers === 'object' && 'slug' in podcastData.publishers 
-                        ? podcastData.publishers.slug 
-                        : null) ||
+                       (publisherData?.slug) || 
                        'new-publisher';
   
   const podcastSlug = propPodcastSlug || 
@@ -54,8 +53,9 @@ export function EpisodeCoverArt({
                      'new-podcast';
 
   // Get episode slug or generate a temp one
+  const episodeTitle = form.watch('title') || '';
   const episodeSlug = form.watch('slug') || 
-                     form.watch('title')?.toLowerCase().replace(/\s+/g, '-') || 
+                     episodeTitle.toLowerCase().replace(/\s+/g, '-') || 
                      'new-episode';
 
   return (
@@ -71,7 +71,7 @@ export function EpisodeCoverArt({
               fileType="episode-image"
               podcastSlug={podcastSlug}
               episodeSlug={episodeSlug}
-              currentUrl={value || podcastData?.cover_image_url}
+              currentUrl={value || podcastData?.cover_image_url || null}
               onFileChange={(url) => onChange(url)}
               previewSize="md"
             />

@@ -19,7 +19,9 @@ export const PublisherImageUpload = ({
   form: UseFormReturn<Publisher>;
 }) => {
   // Get publisher slug or fallback to a temporary value
-  const publisherSlug = form.watch('slug') || form.watch('name')?.toLowerCase().replace(/\s+/g, '-') || 'new-publisher';
+  // Instead of using watch('slug') directly, we need to generate a slug from the name
+  const publisherName = form.watch('name') || '';
+  const publisherSlug = publisherName.toLowerCase().replace(/\s+/g, '-') || 'new-publisher';
 
   return (
     <FormField
