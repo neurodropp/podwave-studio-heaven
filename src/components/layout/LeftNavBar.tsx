@@ -53,18 +53,18 @@ export const LeftNavBar = () => {
   ];
 
   return (
-    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-background border-r border-border flex flex-col animate-fade-in transition-all duration-300 fixed top-0 left-0 h-screen z-50`}>
+    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-white border-r border-gray-300 flex flex-col transition-all duration-300 fixed top-0 left-0 h-screen z-50 shadow-sm`}>
       <div className="p-4 flex flex-col h-full overflow-y-auto">
         <Button
           variant="ghost"
           className={cn(
             "mb-6 w-full flex",
             isCollapsed ? "justify-center" : "justify-start",
-            "items-center gap-2 py-2"
+            "items-center gap-2 py-2 text-gray-800"
           )}
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-5 w-5 text-gray-800" />
           {!isCollapsed && "Menu"}
         </Button>
 
@@ -76,8 +76,8 @@ export const LeftNavBar = () => {
               className={cn(
                 "w-full flex",
                 isCollapsed ? "justify-center px-2" : "justify-start px-4",
-                "items-center gap-2 py-2",
-                isActive(item.path) && "bg-muted font-medium"
+                "items-center gap-2 py-2 text-gray-800",
+                isActive(item.path) && "bg-gray-100 font-medium"
               )}
               onClick={() => navigate(item.path)}
             >
@@ -92,7 +92,7 @@ export const LeftNavBar = () => {
           className={cn(
             "mt-auto w-full flex",
             isCollapsed ? "justify-center px-2" : "justify-start px-4",
-            "items-center gap-2 py-2 text-destructive hover:text-destructive"
+            "items-center gap-2 py-2 text-red-600 hover:text-red-700"
           )}
           onClick={handleLogout}
         >

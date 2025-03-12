@@ -1,5 +1,6 @@
+
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Session } from "@supabase/supabase-js";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,11 +25,7 @@ const shouldShowSidebar = (path: string): boolean => {
   const noSidebarPaths = [
     '/login',
     '/signup',
-    '/recover-credentials',
-    '/edit-podcast',
-    '/edit-episode',
-    '/edit-publisher',
-    '/new-publisher'
+    '/recover-credentials'
   ];
   return !noSidebarPaths.some(p => path.startsWith(p));
 };
@@ -38,6 +35,7 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -55,7 +53,7 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
       setIsAuthenticated(!!session);
       setAuthChecked(true);
 
-      const currentPath = window.location.pathname;
+      const currentPath = location.pathname;
       if (!session && !isPublicRoute(currentPath)) {
         navigate('/login');
       }
@@ -67,7 +65,7 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
       setIsAuthenticated(!!session);
       setAuthChecked(true);
 
-      const currentPath = window.location.pathname;
+      const currentPath = location.pathname;
       if (!session && !isPublicRoute(currentPath)) {
         navigate('/login');
       } else if (session && currentPath === '/login') {
@@ -78,7 +76,7 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
     return () => {
       subscription.unsubscribe();
     };
-  }, [navigate, toast]);
+  }, [navigate, toast, location.pathname]);
 
   if (!authChecked) {
     return (
@@ -88,10 +86,12 @@ export const AuthWrapper = ({ children }: AuthWrapperProps) => {
     );
   }
 
+  const showSidebar = isAuthenticated && shouldShowSidebar(location.pathname);
+
   return (
-    <div className="min-h-screen flex">
-      {isAuthenticated && shouldShowSidebar(window.location.pathname) && <LeftNavBar />}
-      <div className={`flex-1 flex flex-col min-h-screen ${isAuthenticated && shouldShowSidebar(window.location.pathname) ? 'md:ml-16 ml-16' : ''}`}>
+    <div className="min-h-screen flex w-full">
+      {showSidebar && <LeftNavBar />}
+      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${showSidebar ? 'md:ml-16 ml-16' : ''}`}>
         <div className="flex-1">
           {children}
         </div>
