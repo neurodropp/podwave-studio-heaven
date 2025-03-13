@@ -7,7 +7,7 @@ import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmation
 import { PodcastGrid } from "@/components/podcast/PodcastGrid";
 import { PublisherContactInfo } from "@/components/publisher/PublisherContactInfo";
 import { PublisherContactLinks } from "@/components/publisher/PublisherContactLinks";
-import { ContactLink } from "@/types/podcast";
+import { ContactLink, Podcast } from "@/types/podcast";
 import { EntityLayout } from "@/components/common/entity/EntityLayout";
 import { EntityHeader } from "@/components/common/entity/EntityHeader";
 import { EntityLoadingState } from "@/components/common/entity/EntityLoadingState";
@@ -28,18 +28,18 @@ interface PublisherData {
   contact_links?: ContactLink[];
 }
 
-// Define proper interface for podcast data
+// Define proper interface for podcast data that matches Podcast type
 interface PodcastData {
   id: string;
   title: string;
   description: string;
+  coverImage: string; // Make this required to match Podcast type
   cover_image_url?: string;
   episodes?: { count: number }[];
-  coverImage?: string;
   episodeCount?: number;
-  totalListens?: number;
-  totalDownloads?: number;
-  totalListeningTime?: number;
+  totalListens: number; // Make required fields
+  totalDownloads: number;
+  totalListeningTime: number;
 }
 
 const PublisherDetails = () => {
@@ -69,7 +69,7 @@ const PublisherDetails = () => {
       id: podcast.id,
       title: podcast.title,
       description: podcast.description,
-      coverImage: podcast.cover_image_url || '/placeholder.svg',
+      coverImage: podcast.cover_image_url || '/placeholder.svg', // Ensure this is always set
       episodeCount: podcast.episodes?.[0]?.count || 0,
       totalListens: 0,
       totalDownloads: 0,
@@ -164,7 +164,7 @@ const PublisherDetails = () => {
       <EntitySection title="Published Podcasts">
         {podcasts && podcasts.length > 0 ? (
           <PodcastGrid
-            podcasts={podcasts}
+            podcasts={podcasts as unknown as Podcast[]}
             onPodcastClick={(id) => navigate(`/podcast/${id}`)}
           />
         ) : (
