@@ -1,11 +1,21 @@
+
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { PodcastErrorState } from "@/components/podcast/PodcastErrorState";
-import { PodcastDetailsContent } from "@/components/podcast/PodcastDetailsContent";
-import { UUID_REGEX } from "@/lib/utils";
+import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
+import { EpisodeList } from "@/components/podcast/EpisodeList";
+import { PodcastMainContent } from "@/components/podcast/PodcastMainContent";
+import { PodcastAnalytics } from "@/components/podcast/PodcastAnalytics";
+import { PodcastPlatforms } from "@/components/podcast/PodcastPlatforms";
+import { filterPublishedEpisodes } from "@/utils/dateFilters";
+import { EntityLayout } from "@/components/common/entity/EntityLayout";
+import { EntityHeader } from "@/components/common/entity/EntityHeader";
+import { EntityLoadingState } from "@/components/common/entity/EntityLoadingState";
+import { EntityErrorState } from "@/components/common/entity/EntityErrorState";
+import { EntitySection } from "@/components/common/entity/EntityLayout";
 import { usePodcastData } from "@/hooks/usePodcastData";
+import { UUID_REGEX } from "@/lib/utils";
 
 type PodcastParams = {
   publisherSlug?: string;
@@ -56,7 +66,7 @@ const PodcastDetails = () => {
 
   if (isLegacyRoute && !isValidUUID) {
     return (
-      <PodcastErrorState 
+      <EntityErrorState
         title="Invalid Podcast ID"
         message="The podcast ID format is invalid."
       />
@@ -64,12 +74,12 @@ const PodcastDetails = () => {
   }
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <EntityLoadingState message="Loading podcast details..." />;
   }
 
   if (error) {
     return (
-      <PodcastErrorState 
+      <EntityErrorState
         title="Error Loading Podcast"
         message={error instanceof Error ? error.message : 'An unexpected error occurred'}
       />
@@ -78,33 +88,134 @@ const PodcastDetails = () => {
 
   if (!podcast) {
     return (
-      <PodcastErrorState 
+      <EntityErrorState
         title="Podcast Not Found"
         message="The podcast you're looking for doesn't exist."
       />
     );
   }
 
+  // Transform episodes for the EpisodeList component
+  const episodes = podcast.episodes || [];
+  
+  const publishedEpisodes = filterPublishedEpisodes(episodes.map((episode: any) => {
+    const episodeBase = {
+      id: episode.id,
+      title: episode.title,
+      episodeNumber: episode.episodeNumber || episode.episode_number || 0,
+      duration: episode.duration || 0,
+      listens: episode.listens || 0,
+      downloads: episode.downloads || 0,
+      listeningTime: episode.listeningTime || episode.duration || 0,
+      publishDate: episode.publishDate || episode.publish_date || new Date().toISOString(),
+      publish_date: episode.publishDate || episode.publish_date || new Date().toISOString(),
+      podcastId: episode.podcastId || episode.podcast_id || podcast.id,
+      type: episode.type || 'full',
+      explicit: episode.explicit ? 'true' : 'false',
+      description: episode.description || '',
+      audioFile: null,
+      season: episode.season_number || episode.season || 1,
+      slug: episode.slug || '',
+    };
+    
+    let episodeUrl;
+    if (publisherSlug && podcastSlug && episode.slug) {
+      // Use slug-based URL
+      episodeUrl = `/dashboard/${publisherSlug}/${podcastSlug}/${episode.slug}`;
+    } else {
+      // Fallback to legacy URL
+      episodeUrl = `/podcast/${podcast.id}/episode/${episode.id}`;
+    }
+    
+    return {
+      ...episodeBase,
+      onClick: () => navigate(episodeUrl)
+    };
+  }));
+
+  // Ensure platforms is an array before passing it to PodcastPlatforms
+  const platforms = Array.isArray(podcast.platforms) ? podcast.platforms : [];
+  
   return (
-    <PodcastDetailsContent
-      podcast={podcast}
-      id={podcast.id}
-      publisherSlug={publisherSlug || podcast.publisher?.slug}
-      podcastSlug={podcastSlug || podcast.slug}
-      isDeleteDialogOpen={isDeleteDialogOpen}
-      setIsDeleteDialogOpen={setIsDeleteDialogOpen}
-      handleDelete={handleDelete}
-      sortField={sortField}
-      sortDirection={sortDirection}
-      onSort={(field) => {
-        if (field === sortField) {
-          setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-        } else {
-          setSortField(field);
-          setSortDirection('desc');
-        }
-      }}
-    />
+    <EntityLayout>
+      <EntityHeader
+        title={podcast.title}
+        entityType="podcast"
+        onBack={() => navigate('/dashboard')}
+        onEdit={() => {
+          if (publisherSlug && podcastSlug) {
+            navigate(`/dashboard/${publisherSlug}/${podcastSlug}/edit`);
+          } else {
+            navigate(`/edit-podcast/${podcast.id}`);
+          }
+        }}
+        onDelete={() => setIsDeleteDialogOpen(true)}
+        onAdd={() => {
+          if (publisherSlug && podcastSlug) {
+            navigate(`/dashboard/${publisherSlug}/${podcastSlug}/new-episode`);
+          } else {
+            navigate(`/new-episode/${podcast.id}`);
+          }
+        }}
+        addLabel="Add Episode"
+      />
+
+      <div className="grid gap-8 md:grid-cols-[300px_1fr] mb-8">
+        <div>
+          <img
+            src={podcast.coverImage || podcast.coverImageUrl}
+            alt={podcast.title}
+            className="aspect-square w-full rounded-lg object-cover shadow-lg"
+          />
+        </div>
+
+        <PodcastMainContent 
+          podcast={{
+            ...podcast,
+            totalListens: podcast.totalListens || 0,
+            totalDownloads: podcast.totalDownloads || 0,
+            totalListeningTime: podcast.totalListeningTime || 0
+          }} 
+        />
+      </div>
+
+      <PodcastAnalytics podcast={podcast} />
+      
+      <EntitySection>
+        <PodcastPlatforms platforms={platforms} />
+      </EntitySection>
+
+      <EntitySection title="Episodes">
+        {publishedEpisodes.length > 0 ? (
+          <EpisodeList
+            episodes={publishedEpisodes}
+            podcastId={podcast.id}
+            publisherSlug={publisherSlug}
+            podcastSlug={podcastSlug}
+            sortField={sortField}
+            sortDirection={sortDirection}
+            onSort={(field) => {
+              if (field === sortField) {
+                setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+              } else {
+                setSortField(field);
+                setSortDirection('desc');
+              }
+            }}
+          />
+        ) : (
+          <p className="text-gray-500">No published episodes yet.</p>
+        )}
+      </EntitySection>
+
+      <DeleteConfirmationDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        onConfirm={handleDelete}
+        title="Delete Podcast"
+        description="Are you sure you want to delete this podcast? This action cannot be undone and will delete all associated episodes."
+      />
+    </EntityLayout>
   );
 };
 

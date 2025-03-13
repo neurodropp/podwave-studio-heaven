@@ -3,13 +3,16 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
 import { DeleteConfirmationDialog } from "@/components/common/DeleteConfirmationDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { EpisodeInformation } from "@/components/episode/EpisodeInformation";
-import { EpisodeHeader } from "@/components/episode/EpisodeHeader";
 import { EpisodeAnalyticsSection } from "@/components/episode/EpisodeAnalyticsSection";
 import { UUID_REGEX } from "@/lib/utils";
+import { EntityLayout } from "@/components/common/entity/EntityLayout";
+import { EntityHeader } from "@/components/common/entity/EntityHeader";
+import { EntityLoadingState } from "@/components/common/entity/EntityLoadingState";
+import { EntityErrorState } from "@/components/common/entity/EntityErrorState";
+import { EntitySection } from "@/components/common/entity/EntityLayout";
 
 type EpisodeParams = {
   publisherSlug?: string;
@@ -110,43 +113,23 @@ const EpisodeDetails = () => {
 
   if (isLegacyRoute && !isValidEpisodeId) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Invalid Episode ID</h1>
-          <p className="text-gray-600 mb-6">The episode ID format is invalid.</p>
-          <Button
-            onClick={() => navigate("/dashboard")}
-            variant="link"
-            className="text-blue-600 hover:text-blue-800"
-          >
-            Return to Dashboard
-          </Button>
-        </div>
-      </div>
+      <EntityErrorState
+        title="Invalid Episode ID"
+        message="The episode ID format is invalid."
+      />
     );
   }
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <EntityLoadingState message="Loading episode details..." />;
   }
 
   if (error || !episode) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Error Loading Episode</h1>
-          <p className="text-gray-600 mb-6">
-            {error instanceof Error ? error.message : "An unexpected error occurred"}
-          </p>
-          <Button
-            onClick={() => navigate("/dashboard")}
-            variant="link"
-            className="text-blue-600 hover:text-blue-800"
-          >
-            Return to Dashboard
-          </Button>
-        </div>
-      </div>
+      <EntityErrorState
+        title="Error Loading Episode"
+        message={error instanceof Error ? error.message : "An unexpected error occurred"}
+      />
     );
   }
 
@@ -181,19 +164,22 @@ const EpisodeDetails = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mb-8">
-        <EpisodeHeader
-          title={episode.title}
-          onBack={handleBack}
-          onEdit={handleEdit}
-          onDelete={() => setIsDeleteDialogOpen(true)}
-        />
+    <EntityLayout>
+      <EntityHeader
+        title={episode.title}
+        entityType="episode"
+        onBack={handleBack}
+        onEdit={handleEdit}
+        onDelete={() => setIsDeleteDialogOpen(true)}
+      />
 
+      <EntitySection>
         <EpisodeInformation episode={episodeInfo} />
+      </EntitySection>
 
+      <EntitySection>
         {episode.id && <EpisodeAnalyticsSection episodeId={episode.id} />}
-      </div>
+      </EntitySection>
 
       <DeleteConfirmationDialog
         isOpen={isDeleteDialogOpen}
@@ -202,7 +188,7 @@ const EpisodeDetails = () => {
         title="Delete Episode"
         description="Are you sure you want to delete this episode? This action cannot be undone."
       />
-    </div>
+    </EntityLayout>
   );
 };
 
