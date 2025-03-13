@@ -11,7 +11,7 @@ interface UseAudioUploadOptions {
 }
 
 export function useAudioUpload({
-  bucketName,
+  bucketName = 'episodes', // Default to episodes bucket
   maxSizeMB = 200,
   onMetadataExtracted
 }: UseAudioUploadOptions) {
@@ -52,6 +52,7 @@ export function useAudioUpload({
         });
 
       if (uploadError) {
+        console.error('Upload error:', uploadError);
         throw uploadError;
       }
 

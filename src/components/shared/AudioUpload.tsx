@@ -23,7 +23,7 @@ export function AudioUpload({
   audioUrl,
   onChange,
   onUploading,
-  bucketName,
+  bucketName = 'episodes', // Default to episodes bucket
   maxFileSizeMB = 200,
   acceptedFileTypes = "audio/mpeg,audio/mp3,audio/wav,audio/m4a"
 }: AudioUploadProps) {
@@ -62,6 +62,7 @@ export function AudioUpload({
         });
 
       if (uploadError) {
+        console.error('Upload error:', uploadError);
         throw uploadError;
       }
 
