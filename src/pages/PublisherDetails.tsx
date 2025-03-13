@@ -28,16 +28,14 @@ interface PublisherData {
   contact_links?: ContactLink[];
 }
 
-// Define proper interface for podcast data that matches Podcast type
-interface PodcastData {
+// Define a type that exactly matches what PodcastGrid expects
+interface PodcastGridItem {
   id: string;
   title: string;
   description: string;
-  coverImage: string; // Make this required to match Podcast type
-  cover_image_url?: string;
-  episodes?: { count: number }[];
-  episodeCount?: number;
-  totalListens: number; // Make required fields
+  coverImage: string;
+  episodeCount: number;
+  totalListens: number;
   totalDownloads: number;
   totalListeningTime: number;
 }
@@ -54,7 +52,7 @@ const PublisherDetails = () => {
     additionalSelect: 'contact_links'
   });
 
-  const { data: podcasts, isLoading: isLoadingPodcasts } = useEntityData<PodcastData[]>({
+  const { data: podcasts, isLoading: isLoadingPodcasts } = useEntityData<PodcastGridItem[]>({
     table: 'podcasts',
     additionalCondition: (query) => query
       .select(`
@@ -69,7 +67,7 @@ const PublisherDetails = () => {
       id: podcast.id,
       title: podcast.title,
       description: podcast.description,
-      coverImage: podcast.cover_image_url || '/placeholder.svg', // Ensure this is always set
+      coverImage: podcast.cover_image_url || '/placeholder.svg',
       episodeCount: podcast.episodes?.[0]?.count || 0,
       totalListens: 0,
       totalDownloads: 0,
@@ -164,7 +162,7 @@ const PublisherDetails = () => {
       <EntitySection title="Published Podcasts">
         {podcasts && podcasts.length > 0 ? (
           <PodcastGrid
-            podcasts={podcasts as unknown as Podcast[]}
+            podcasts={podcasts}
             onPodcastClick={(id) => navigate(`/podcast/${id}`)}
           />
         ) : (

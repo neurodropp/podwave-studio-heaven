@@ -24,9 +24,24 @@ type PodcastParams = {
   id?: string;
 }
 
-// Define a more specific type for transformed episodes that includes onClick
-interface EpisodeWithClick extends Omit<Episode, 'id'> {
-  id: string; // Make sure id is required
+// Define a type that matches the EpisodeList component's expectations
+interface EpisodeWithOnClick {
+  id: string;
+  title: string;
+  episodeNumber: number;
+  duration: number;
+  listens: number;
+  downloads: number;
+  listeningTime: number;
+  publishDate: string;
+  publish_date: string;
+  podcastId: string;
+  type: string;
+  explicit: string;
+  description: string;
+  audioFile: null;
+  season: number;
+  slug: string;
   onClick: () => void;
 }
 
@@ -105,7 +120,7 @@ const PodcastDetails = () => {
   // Transform episodes for the EpisodeList component
   const episodes = podcast.episodes || [];
   
-  const transformedEpisodes: EpisodeWithClick[] = episodes.map((episode: any) => {
+  const transformedEpisodes: EpisodeWithOnClick[] = episodes.map((episode: any) => {
     const episodeBase = {
       id: episode.id,
       title: episode.title,
@@ -140,8 +155,8 @@ const PodcastDetails = () => {
     };
   });
 
-  // Use proper type assertion to handle the custom type extension
-  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes) as unknown as Episode[];
+  // Instead of type assertion, make sure we provide the correct type to EpisodeList
+  const publishedEpisodes = filterPublishedEpisodes(transformedEpisodes);
 
   // Ensure platforms is an array before passing it to PodcastPlatforms
   const platforms = Array.isArray(podcast.platforms) ? podcast.platforms : [];
