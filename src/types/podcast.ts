@@ -10,12 +10,12 @@ const baseSchema = {
 
 // Team member schemas
 const teamSchema = {
-  host: z.string().optional(),
-  editor: z.string().optional(),
-  producer: z.string().optional(),
-  scriptwriter: z.string().optional(),
-  sound_designer: z.string().optional(),
-  sound_engineer: z.string().optional(),
+  host: z.string().optional().nullable(),
+  editor: z.string().optional().nullable(),
+  producer: z.string().optional().nullable(),
+  scriptwriter: z.string().optional().nullable(),
+  sound_designer: z.string().optional().nullable(),
+  sound_engineer: z.string().optional().nullable(),
 };
 
 // Podcast Schema
@@ -58,8 +58,14 @@ export const episodeSchema = z.object({
   listens: z.number().default(0),
   downloads: z.number().default(0),
   listeningTime: z.number().default(0),
-  ...teamSchema,
-  guest: z.string().optional(),
+  // Make team credits properly optional
+  host: z.string().optional().nullable(),
+  editor: z.string().optional().nullable(),
+  producer: z.string().optional().nullable(),
+  guest: z.string().optional().nullable(),
+  sound_designer: z.string().optional().nullable(),
+  sound_engineer: z.string().optional().nullable(),
+  scriptwriter: z.string().optional().nullable(),
 });
 
 // Analytics Schema

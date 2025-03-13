@@ -176,11 +176,8 @@ const PodcastDetails = () => {
         }}
         onDelete={() => setIsDeleteDialogOpen(true)}
         onAdd={() => {
-          if (publisherSlug && podcastSlug) {
-            navigate(`/dashboard/${publisherSlug}/${podcastSlug}/new-episode`);
-          } else {
-            navigate(`/new-episode/${podcast.id}`);
-          }
+          // Fix: Direct to new-episode page with the correct podcast ID
+          navigate(`/new-episode/${podcast.id}`);
         }}
         addLabel="Add Episode"
       />
