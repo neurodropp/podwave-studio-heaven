@@ -17,19 +17,44 @@ import { useEntityData } from "@/hooks/useEntityData";
 
 const DEFAULT_IMAGE = "/placeholder.svg";
 
+// Define proper interface for the publisher data structure
+interface PublisherData {
+  id: string;
+  name: string;
+  description: string;
+  email?: string;
+  website?: string;
+  profile_image_url?: string;
+  contact_links?: ContactLink[];
+}
+
+// Define proper interface for podcast data
+interface PodcastData {
+  id: string;
+  title: string;
+  description: string;
+  cover_image_url?: string;
+  episodes?: { count: number }[];
+  coverImage?: string;
+  episodeCount?: number;
+  totalListens?: number;
+  totalDownloads?: number;
+  totalListeningTime?: number;
+}
+
 const PublisherDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const { data: publisher, isLoading: isLoadingPublisher, error: publisherError } = useEntityData({
+  const { data: publisher, isLoading: isLoadingPublisher, error: publisherError } = useEntityData<PublisherData>({
     table: 'publishers',
     idParam: id,
     additionalSelect: 'contact_links'
   });
 
-  const { data: podcasts, isLoading: isLoadingPodcasts } = useEntityData({
+  const { data: podcasts, isLoading: isLoadingPodcasts } = useEntityData<PodcastData[]>({
     table: 'podcasts',
     additionalCondition: (query) => query
       .select(`

@@ -16,11 +16,17 @@ import { EntityErrorState } from "@/components/common/entity/EntityErrorState";
 import { EntitySection } from "@/components/common/entity/EntityLayout";
 import { usePodcastData } from "@/hooks/usePodcastData";
 import { UUID_REGEX } from "@/lib/utils";
+import { Episode } from "@/types/podcast";
 
 type PodcastParams = {
   publisherSlug?: string;
   podcastSlug?: string;
   id?: string;
+}
+
+// Define a more specific type for the transformed episode
+interface EpisodeWithClick extends Episode {
+  onClick: () => void;
 }
 
 const PodcastDetails = () => {
@@ -98,7 +104,7 @@ const PodcastDetails = () => {
   // Transform episodes for the EpisodeList component
   const episodes = podcast.episodes || [];
   
-  const publishedEpisodes = filterPublishedEpisodes(episodes.map((episode: any) => {
+  const transformedEpisodes: EpisodeWithClick[] = episodes.map((episode: any) => {
     const episodeBase = {
       id: episode.id,
       title: episode.title,
@@ -113,7 +119,7 @@ const PodcastDetails = () => {
       type: episode.type || 'full',
       explicit: episode.explicit ? 'true' : 'false',
       description: episode.description || '',
-      audioFile: null,
+      audioFile: null, // Required by Episode type
       season: episode.season_number || episode.season || 1,
       slug: episode.slug || '',
     };
@@ -131,7 +137,9 @@ const PodcastDetails = () => {
       ...episodeBase,
       onClick: () => navigate(episodeUrl)
     };
-  }));
+  });
+
+  const publishedEpisodes = filterPublishedEpisodes<EpisodeWithClick>(transformedEpisodes);
 
   // Ensure platforms is an array before passing it to PodcastPlatforms
   const platforms = Array.isArray(podcast.platforms) ? podcast.platforms : [];
