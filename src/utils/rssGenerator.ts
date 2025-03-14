@@ -188,8 +188,8 @@ export const generateRSSFeed = (podcast: RSSPodcast): string => {
   const selfLinkUrl = podcast.website ? 
     podcast.website : 
     (podcast.publisherSlug && podcast.podcastSlug) ? 
-      `${baseUrl}/${podcast.publisherSlug}/${podcast.podcastSlug}/feed.xml` : 
-      `${baseUrl}/podcast/${podcast.id}/feed.xml`;
+      `${baseUrl}/api/storage/media/${podcast.publisherSlug}/podcasts/${podcast.podcastSlug}/feed.xml` : 
+      `${baseUrl}/api/storage/media/${podcast.id}/feed.xml`;
 
   console.log("Generated RSS feed self-link URL:", selfLinkUrl);
 

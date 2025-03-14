@@ -57,9 +57,18 @@ export const PodcastHeader = ({
         // Continue anyway - the feed might already exist
       }
       
-      // Construct the RSS feed URL
+      // Construct the RSS feed URL using the new media path
       const baseUrl = window.location.origin;
-      const feedUrl = `${baseUrl}${endpoint}`;
+      let feedUrl;
+      
+      if (publisherSlug && podcastSlug) {
+        // Use the new media bucket path
+        feedUrl = `${baseUrl}/api/storage/media/${publisherSlug}/podcasts/${podcastSlug}/feed.xml`;
+      } else {
+        // Fallback to ID-based path
+        feedUrl = `${baseUrl}/api/storage/media/${podcastId}/feed.xml`;
+      }
+      
       setRssUrl(feedUrl);
       setIsRssDialogOpen(true);
     } catch (error) {

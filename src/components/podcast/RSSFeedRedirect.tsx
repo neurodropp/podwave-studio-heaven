@@ -28,7 +28,7 @@ export function RSSFeedRedirect() {
           throw new Error("Invalid URL parameters");
         }
 
-        // Check if the storage bucket for RSS feeds exists
+        // Check if the storage bucket exists
         const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
         
         if (bucketsError) {
@@ -36,17 +36,17 @@ export function RSSFeedRedirect() {
           throw new Error("Failed to check storage buckets");
         }
         
-        const rssBucketExists = buckets.some(bucket => bucket.name === 'rss-feeds');
+        const mediaBucketExists = buckets.some(bucket => bucket.name === 'media');
         
-        if (!rssBucketExists) {
-          console.log("RSS feeds bucket does not exist, creating it now...");
+        if (!mediaBucketExists) {
+          console.log("Media bucket does not exist, creating it now...");
           // We'll create the bucket via the edge function to ensure proper permissions
           await supabase.functions.invoke('generate-static-rss', {
             body: { ...requestParams, createBucket: true }
           });
           
           toast({
-            title: "Creating RSS Bucket",
+            title: "Creating Media Bucket",
             description: "Setting up RSS feed storage for the first time...",
           });
         }
@@ -57,9 +57,9 @@ export function RSSFeedRedirect() {
         
         if (publisherSlug && podcastSlug) {
           // Check by slug path
-          const storagePath = `${publisherSlug}/${podcastSlug}/feed.xml`;
+          const storagePath = `${publisherSlug}/podcasts/${podcastSlug}/feed.xml`;
           const { data } = await supabase.storage
-            .from('rss-feeds')
+            .from('media')
             .getPublicUrl(storagePath);
             
           feedUrl = data.publicUrl;
@@ -67,8 +67,8 @@ export function RSSFeedRedirect() {
           try {
             // Verify if the file exists
             const { data: fileData, error: fileError } = await supabase.storage
-              .from('rss-feeds')
-              .list(`${publisherSlug}/${podcastSlug}`);
+              .from('media')
+              .list(`${publisherSlug}/podcasts/${podcastSlug}`);
               
             fileExists = !fileError && fileData && fileData.some(file => file.name === 'feed.xml');
           } catch (listError) {
@@ -79,7 +79,7 @@ export function RSSFeedRedirect() {
           // Check by ID path
           const storagePath = `${podcastId}/feed.xml`;
           const { data } = await supabase.storage
-            .from('rss-feeds')
+            .from('media')
             .getPublicUrl(storagePath);
             
           feedUrl = data.publicUrl;
@@ -87,7 +87,7 @@ export function RSSFeedRedirect() {
           try {
             // Verify if the file exists
             const { data: fileData, error: fileError } = await supabase.storage
-              .from('rss-feeds')
+              .from('media')
               .list(podcastId);
               
             fileExists = !fileError && fileData && fileData.some(file => file.name === 'feed.xml');

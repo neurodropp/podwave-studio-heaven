@@ -73,9 +73,9 @@ export const usePodcastMutation = (id?: string) => {
           throw bucketsError;
         }
         
-        const rssBucketExists = buckets.some(bucket => bucket.name === 'rss-feeds');
+        const mediaBucketExists = buckets.some(bucket => bucket.name === 'media');
         
-        if (!rssBucketExists) {
+        if (!mediaBucketExists) {
           // Bucket doesn't exist, create it first
           await supabase.functions.invoke('generate-static-rss', {
             body: { createBucket: true }
