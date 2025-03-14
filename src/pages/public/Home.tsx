@@ -6,8 +6,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Home() {
-  const { user } = useAuth();
-  const isLoggedIn = !!user;
+  const { isAuthenticated } = useAuth();
 
   return (
     <PublicLayout>
@@ -21,7 +20,7 @@ export default function Home() {
               PodWave helps you launch and grow your podcast from concept to millions of listeners
             </p>
             <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-              {isLoggedIn ? (
+              {isAuthenticated ? (
                 <Button asChild size="lg" className="text-lg px-8 bg-pink-600 hover:bg-pink-700">
                   <Link to="/dashboard">Dashboard</Link>
                 </Button>
@@ -91,12 +90,12 @@ export default function Home() {
           <p className="text-xl mb-8 max-w-2xl mx-auto">
             Join thousands of creators who trust PodWave to power their podcasting journey
           </p>
-          {!isLoggedIn && (
+          {!isAuthenticated && (
             <Button asChild size="lg" variant="secondary">
               <Link to="/signup">Start for free</Link>
             </Button>
           )}
-          {isLoggedIn && (
+          {isAuthenticated && (
             <Button asChild size="lg" variant="secondary">
               <Link to="/dashboard">Go to Dashboard</Link>
             </Button>
