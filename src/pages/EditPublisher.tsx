@@ -1,11 +1,13 @@
-
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { useToast } from "@/components/ui/use-toast";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormLabel } from "@/components/ui/form";
-import { Publisher, ContactLink } from "@/types/podcast";
+import { Publisher, publisherSchema, ContactLink } from "@/types/podcast";
 import { AddContactDialog } from "@/components/publisher/AddContactDialog";
 import { PublisherFormFields } from "@/components/publisher/PublisherFormFields";
 import { ContactLinksList } from "@/components/publisher/ContactLinksList";
@@ -14,8 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { usePublisherForm } from "@/hooks/usePublisherForm";
 import { usePublisherQuery } from "@/hooks/usePublisherQuery";
-import { BackToDashboard } from "@/components/common/BackToDashboard";
-import { ArrowLeft } from "lucide-react";
 
 const EditPublisher = () => {
   const { id } = useParams();
@@ -107,23 +107,22 @@ const EditPublisher = () => {
   };
 
   if (isLoading) {
-    return <div className="p-8" id="edit-publisher-loading">Loading...</div>;
+    return <div className="p-8">Loading...</div>;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8" id="edit-publisher-page">
-      <div className="mx-auto max-w-3xl" id="edit-publisher-container">
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="mx-auto max-w-3xl">
         <Button
           variant="ghost"
           onClick={() => navigate(`/publisher/${id}`)}
           className="mb-6"
-          id="back-to-publisher-btn"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Publisher Details
         </Button>
 
-        <div className="mb-8" id="edit-publisher-header">
+        <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Edit Publisher</h1>
           <p className="mt-1 text-sm text-gray-500">
             Update your publisher details below
@@ -131,12 +130,12 @@ const EditPublisher = () => {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8" id="edit-publisher-form">
-            <div className="rounded-lg border bg-card p-6 space-y-6" id="edit-publisher-form-content">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <div className="rounded-lg border bg-card p-6 space-y-6">
               <PublisherImageUpload form={form} />
               <PublisherFormFields form={form} />
 
-              <div className="space-y-4" id="edit-publisher-contacts-section">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <FormLabel>Contact Links</FormLabel>
                   <AddContactDialog 
@@ -153,19 +152,17 @@ const EditPublisher = () => {
               </div>
             </div>
 
-            <div className="flex justify-end gap-4" id="edit-publisher-actions">
+            <div className="flex justify-end gap-4">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => navigate(`/publisher/${id}`)}
-                id="edit-publisher-cancel-btn"
               >
                 Cancel
               </Button>
               <Button 
                 type="submit"
                 disabled={updatePublisherMutation.isPending}
-                id="edit-publisher-save-btn"
               >
                 {updatePublisherMutation.isPending ? "Saving..." : "Save Changes"}
               </Button>

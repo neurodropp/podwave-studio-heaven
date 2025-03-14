@@ -30,15 +30,15 @@ export const PodcastsSection = () => {
   };
 
   if (isLoading) {
-    return <div id="podcasts-loading">Loading podcasts...</div>;
+    return <div>Loading podcasts...</div>;
   }
 
   return (
-    <section id="podcasts-section">
+    <section>
       <DashboardAnalytics />
-      <div className="flex justify-between items-center mb-4" id="podcasts-header">
-        <div className="flex items-center gap-4" id="podcasts-search-container">
-          <h2 className="text-2xl font-semibold" id="podcasts-title">Podcasts</h2>
+      <div className="flex justify-between items-center mb-4">
+        <div className="flex items-center gap-4">
+          <h2 className="text-2xl font-semibold">Podcasts</h2>
           <PodcastSearch
             podcastSearch={podcastSearch}
             setPodcastSearch={setPodcastSearch}
