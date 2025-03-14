@@ -6,7 +6,7 @@ import { Share2, Pencil, Trash2, Rss } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import { useClipboard } from "@/lib/clipboard";
+import { copyToClipboard } from "@/lib/clipboard";
 
 interface PodcastHeaderProps {
   podcast: any;
@@ -31,7 +31,6 @@ export const PodcastHeader = ({
   const [isLoading, setIsLoading] = useState(false);
   const [rssUrl, setRssUrl] = useState("");
   const { toast } = useToast();
-  const { copyToClipboard } = useClipboard();
   
   const handleGetRssFeed = async () => {
     setIsLoading(true);

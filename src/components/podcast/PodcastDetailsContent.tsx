@@ -114,11 +114,12 @@ export const PodcastDetailsContent = ({
     <div className="min-h-screen bg-gray-50 pt-12 px-8 pb-8">
       <div className="mb-12">
         <PodcastHeader
-          title={podcast.title}
+          podcast={podcast}
           podcastId={id}
           publisherSlug={publisherSlug}
           podcastSlug={podcastSlug}
-          onBack={() => navigate('/dashboard')}
+          isOwner={true}
+          onEdit={() => navigate(`/dashboard/podcast/${id}/edit`)}
           onDelete={() => setIsDeleteDialogOpen(true)}
         />
       </div>
