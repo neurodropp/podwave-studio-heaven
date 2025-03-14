@@ -1,12 +1,10 @@
+
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Rss, CheckCircle, BarChart, AlertTriangle } from "lucide-react"; 
 import { Link } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
 
 export default function Home() {
-  const { isAuthenticated } = useAuth();
-
   return (
     <PublicLayout>
       <div className="py-12 md:py-20">
@@ -19,21 +17,12 @@ export default function Home() {
               PodWave helps you launch and grow your podcast from concept to millions of listeners
             </p>
             <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-              {!isAuthenticated && (
-                <>
-                  <Button asChild size="lg" className="text-lg px-8">
-                    <Link to="/signup">Get Started</Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg" className="text-lg">
-                    <Link to="/about">Learn More</Link>
-                  </Button>
-                </>
-              )}
-              {isAuthenticated && (
-                <Button asChild variant="outline" size="lg" className="text-lg">
-                  <Link to="/about">Learn More</Link>
-                </Button>
-              )}
+              <Button asChild size="lg" className="text-lg px-8">
+                <Link to="/signup">Get Started</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="text-lg">
+                <Link to="/about">Learn More</Link>
+              </Button>
             </div>
           </div>
         </div>
@@ -90,16 +79,9 @@ export default function Home() {
           <p className="text-xl mb-8 max-w-2xl mx-auto">
             Join thousands of creators who trust PodWave to power their podcasting journey
           </p>
-          {!isAuthenticated && (
-            <Button asChild size="lg" variant="secondary">
-              <Link to="/signup">Start for free</Link>
-            </Button>
-          )}
-          {isAuthenticated && (
-            <Button asChild size="lg" variant="secondary">
-              <Link to="/dashboard">Go to Dashboard</Link>
-            </Button>
-          )}
+          <Button asChild size="lg" variant="secondary">
+            <Link to="/signup">Start for free</Link>
+          </Button>
         </div>
       </div>
     </PublicLayout>
