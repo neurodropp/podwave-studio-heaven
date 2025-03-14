@@ -1,123 +1,184 @@
 
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, Trash, Rss } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Share2, Pencil, Trash2, Rss } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
+import { useClipboard } from "@/lib/clipboard";
 
 interface PodcastHeaderProps {
-  title: string;
+  podcast: any;
+  isOwner: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
   podcastId: string;
   publisherSlug?: string;
   podcastSlug?: string;
-  onBack: () => void;
-  onDelete?: () => void;
 }
 
-export const PodcastHeader = ({ 
-  title, 
-  onBack,
+export const PodcastHeader = ({
+  podcast,
+  isOwner,
+  onEdit,
   onDelete,
   podcastId,
   publisherSlug,
   podcastSlug
 }: PodcastHeaderProps) => {
-  const navigate = useNavigate();
+  const [isRssDialogOpen, setIsRssDialogOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [rssUrl, setRssUrl] = useState("");
   const { toast } = useToast();
+  const { copyToClipboard } = useClipboard();
   
-  const useSlugUrls = !!(publisherSlug && podcastSlug);
-  
-  const handleRSSClick = async () => {
+  const handleGetRssFeed = async () => {
+    setIsLoading(true);
     try {
-      // Check if the RSS feeds bucket exists first
-      const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
-      
-      if (bucketsError) {
-        throw new Error("Could not check storage buckets");
+      // Decide which params to use based on available data
+      let endpoint;
+      if (publisherSlug && podcastSlug) {
+        endpoint = `/dashboard/${publisherSlug}/${podcastSlug}/feed.xml`;
+      } else {
+        endpoint = `/podcast/${podcastId}/feed.xml`;
       }
-
-      const rssBucketExists = buckets.some(bucket => bucket.name === 'rss-feeds');
       
-      if (!rssBucketExists) {
-        toast({
-          title: "Setting up RSS feed",
-          description: "This is the first time accessing the RSS feed. Setting up the storage...",
-        });
-        
-        // Trigger creation via edge function
+      // Generate the RSS feed
+      try {
         await supabase.functions.invoke('generate-static-rss', {
-          body: { 
-            podcastId, 
-            publisherSlug, 
-            podcastSlug,
-            createBucket: true 
+          body: {
+            podcastId,
+            publisherSlug,
+            podcastSlug
           }
         });
+      } catch (err) {
+        console.error('Error generating RSS feed:', err);
+        // Continue anyway - the feed might already exist
       }
       
-      // Determine which URL to use - slug-based or ID-based - at the root level
-      if (useSlugUrls) {
-        window.open(`/${publisherSlug}/${podcastSlug}/feed.xml`, '_blank');
-      } else if (podcastId) {
-        window.open(`/podcast/${podcastId}/feed.xml`, '_blank');
-      }
+      // Construct the RSS feed URL
+      const baseUrl = window.location.origin;
+      const feedUrl = `${baseUrl}${endpoint}`;
+      setRssUrl(feedUrl);
+      setIsRssDialogOpen(true);
     } catch (error) {
-      console.error("Error opening RSS feed:", error);
+      console.error('Error getting RSS feed:', error);
       toast({
         title: "Error",
-        description: "There was a problem accessing the RSS feed. Please try again.",
+        description: "Failed to generate RSS feed. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
+  
+  const handleCopyRssUrl = () => {
+    copyToClipboard(rssUrl);
+    toast({
+      title: "Success",
+      description: "RSS feed URL copied to clipboard!",
+    });
+  };
 
-  const getEditUrl = () => {
-    return useSlugUrls
-      ? `/dashboard/${publisherSlug}/${podcastSlug}/edit`
-      : `/edit-podcast/${podcastId}`;
+  const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase();
   };
 
   return (
-    <div>
-      <Button
-        variant="ghost"
-        onClick={() => navigate('/dashboard')}
-        className="mb-4"
-      >
-        <ArrowLeft className="h-4 w-4 mr-2" />
-        Back to Dashboard
-      </Button>
-      
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <div className="flex items-center gap-2">
+    <div className="flex flex-col md:flex-row gap-6 mb-8 items-start md:items-center">
+      <Avatar className="h-24 w-24 rounded-md border">
+        <AvatarImage src={podcast.coverImageUrl} alt={podcast.title} />
+        <AvatarFallback className="text-lg rounded-md">
+          {getInitials(podcast.title)}
+        </AvatarFallback>
+      </Avatar>
+
+      <div className="flex-1">
+        <h1 className="text-3xl font-bold mb-1">{podcast.title}</h1>
+        <p className="text-gray-500 text-sm mb-3">
+          {podcast.shortDescription || podcast.description?.substring(0, 120)}
+          {podcast.description?.length > 120 && "..."}
+        </p>
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
-            className="h-10 px-4 bg-white hover:bg-gray-100 text-black font-medium rounded-lg flex items-center gap-2 border border-gray-200"
-            onClick={handleRSSClick}
+            size="sm"
+            className="flex items-center gap-1"
+            onClick={handleGetRssFeed}
+            disabled={isLoading}
           >
-            <Rss className="h-5 w-5" />
-            RSS Feed
+            <Rss className="h-4 w-4" />
+            {isLoading ? "Loading..." : "RSS Feed"}
           </Button>
+          
           <Button
-            className="h-10 px-4 bg-black hover:bg-gray-800 text-white font-medium rounded-lg flex items-center gap-2"
-            onClick={() => navigate(getEditUrl())}
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-1"
+            onClick={() => {
+              const url = window.location.href;
+              copyToClipboard(url);
+              toast({
+                title: "Success",
+                description: "Podcast URL copied to clipboard!",
+              });
+            }}
           >
-            <Pencil className="h-5 w-5" />
-            Edit Podcast
+            <Share2 className="h-4 w-4" />
+            Share
           </Button>
-          {onDelete && (
-            <Button
-              variant="destructive"
-              className="h-10 px-4 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg flex items-center gap-2"
-              onClick={onDelete}
-            >
-              <Trash className="h-5 w-5" />
-              Delete Podcast
-            </Button>
+
+          {isOwner && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex items-center gap-1"
+                onClick={onEdit}
+              >
+                <Pencil className="h-4 w-4" />
+                Edit
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex items-center gap-1 text-red-500 hover:text-red-600"
+                onClick={onDelete}
+              >
+                <Trash2 className="h-4 w-4" />
+                Delete
+              </Button>
+            </>
           )}
         </div>
       </div>
+      
+      {/* RSS Feed Dialog */}
+      <AlertDialog open={isRssDialogOpen} onOpenChange={setIsRssDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>RSS Feed URL</AlertDialogTitle>
+            <AlertDialogDescription>
+              Use this URL to subscribe to your podcast in apps and directories:
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="bg-gray-100 p-3 rounded-md overflow-x-auto">
+            <code className="text-sm break-all">{rssUrl}</code>
+          </div>
+          <AlertDialogFooter>
+            <Button onClick={handleCopyRssUrl} className="w-full">
+              Copy to Clipboard
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

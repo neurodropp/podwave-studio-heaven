@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
@@ -287,28 +288,6 @@ serve(async (req) => {
         return `${hours}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
       }
       return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-    }
-
-    // Check if the storage bucket exists; if not, create it
-    async function ensureRssBucketExists() {
-      const { data: buckets } = await supabase.storage.listBuckets();
-      
-      const rssBucketExists = buckets?.some(bucket => bucket.name === 'rss-feeds');
-      
-      if (!rssBucketExists) {
-        console.log('RSS feeds bucket does not exist, creating it');
-        const { error } = await supabase.storage.createBucket('rss-feeds', {
-          public: true,
-          fileSizeLimit: 5242880, // 5MB
-        });
-        
-        if (error) {
-          console.error('Error creating rss-feeds bucket:', error);
-          throw error;
-        }
-        
-        console.log('RSS feeds bucket created successfully');
-      }
     }
 
     // Main execution starts here
