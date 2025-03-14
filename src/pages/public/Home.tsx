@@ -1,4 +1,3 @@
-
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Rss, CheckCircle, BarChart, AlertTriangle } from "lucide-react"; 
@@ -20,11 +19,7 @@ export default function Home() {
               PodWave helps you launch and grow your podcast from concept to millions of listeners
             </p>
             <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-              {isAuthenticated ? (
-                <Button asChild size="lg" className="text-lg px-8 bg-pink-600 hover:bg-pink-700">
-                  <Link to="/dashboard">Dashboard</Link>
-                </Button>
-              ) : (
+              {!isAuthenticated && (
                 <>
                   <Button asChild size="lg" className="text-lg px-8">
                     <Link to="/signup">Get Started</Link>
@@ -33,6 +28,11 @@ export default function Home() {
                     <Link to="/about">Learn More</Link>
                   </Button>
                 </>
+              )}
+              {isAuthenticated && (
+                <Button asChild variant="outline" size="lg" className="text-lg">
+                  <Link to="/about">Learn More</Link>
+                </Button>
               )}
             </div>
           </div>
