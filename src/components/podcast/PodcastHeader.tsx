@@ -44,18 +44,20 @@ export const PodcastHeader = ({
           description: "This is the first time accessing the RSS feed. Setting up the storage...",
         });
         
-        // Trigger creation via edge function
-        await supabase.functions.invoke('generate-static-rss', {
-          body: { 
-            podcastId, 
-            publisherSlug, 
-            podcastSlug,
-            createBucket: true 
-          }
+        // Create the bucket if it doesn't exist
+        const { error: createError } = await supabase.storage.createBucket('rss-feeds', {
+          public: true
         });
+        
+        if (createError) {
+          throw createError;
+        }
       }
+
+      // Generate the RSS feed
+      await generateRSSFeed(podcastId, publisherSlug, podcastSlug);
       
-      // Determine which URL to use - slug-based or ID-based - at the root level
+      // Determine which URL to use - slug-based or ID-based
       if (useSlugUrls) {
         window.open(`/${publisherSlug}/${podcastSlug}/feed.xml`, '_blank');
       } else if (podcastId) {
@@ -76,12 +78,89 @@ export const PodcastHeader = ({
       ? `/dashboard/${publisherSlug}/${podcastSlug}/edit`
       : `/edit-podcast/${podcastId}`;
   };
+  
+  // Helper function to generate the RSS feed
+  const generateRSSFeed = async (
+    podcastId: string, 
+    publisherSlug?: string, 
+    podcastSlug?: string
+  ) => {
+    try {
+      // Fetch podcast data including episodes
+      const { data: podcast, error: podcastError } = await supabase
+        .from('podcasts')
+        .select(`
+          *,
+          publishers (
+            name,
+            slug
+          ),
+          episodes (*)
+        `)
+        .eq('id', podcastId)
+        .single();
+      
+      if (podcastError) {
+        throw podcastError;
+      }
+      
+      if (!podcast) {
+        throw new Error('Podcast not found');
+      }
+      
+      // Format the data for the RSS feed generator
+      const podcastData = {
+        id: podcast.id,
+        title: podcast.title,
+        description: podcast.description,
+        author: podcast.author,
+        coverImageUrl: podcast.cover_image_url,
+        category: podcast.category,
+        language: podcast.language,
+        explicit: podcast.explicit,
+        copyright: podcast.copyright,
+        website: podcast.website,
+        episodes: podcast.episodes.map((episode: any) => ({
+          title: episode.title,
+          description: episode.description,
+          audioUrl: episode.audio_url,
+          duration: episode.duration,
+          publishDate: episode.publish_date,
+          episodeNumber: episode.episode_number,
+          season: episode.season_number,
+          type: episode.type,
+          explicit: episode.explicit,
+          imageUrl: episode.image_url,
+          guid: episode.slug || episode.id
+        })),
+        publisherSlug: publisherSlug || (podcast.publishers?.slug || ''),
+        podcastSlug: podcastSlug || podcast.slug
+      };
+      
+      // Generate the RSS feed XML
+      const { generateRSSFeed } = await import('@/utils/rssGenerator');
+      const xmlContent = generateRSSFeed(podcastData);
+      
+      // Save the RSS feed to storage
+      const { saveRssFeed } = await import('@/utils/rssStorage');
+      const pubSlug = publisherSlug || podcastData.publisherSlug || podcastId;
+      const podSlug = podcastSlug || podcastData.podcastSlug || 'feed';
+      
+      const feedUrl = await saveRssFeed(pubSlug, podSlug, xmlContent);
+      console.log('RSS feed saved at:', feedUrl);
+      
+      return feedUrl;
+    } catch (error) {
+      console.error('Error generating RSS feed:', error);
+      throw error;
+    }
+  };
 
   return (
     <div>
       <Button
         variant="ghost"
-        onClick={() => navigate('/dashboard')}
+        onClick={onBack}
         className="mb-4"
       >
         <ArrowLeft className="h-4 w-4 mr-2" />

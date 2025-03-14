@@ -41,6 +41,28 @@ export function useAudioUpload({
         onMetadataExtracted(extractedMetadata);
       }
 
+      // Check if the bucket exists, create it if not
+      const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
+      
+      if (bucketsError) {
+        console.error('Error checking buckets:', bucketsError);
+        throw bucketsError;
+      }
+      
+      const bucketExists = buckets.some(bucket => bucket.name === bucketName);
+      
+      if (!bucketExists) {
+        console.log(`Creating ${bucketName} bucket...`);
+        const { error: createError } = await supabase.storage.createBucket(bucketName, {
+          public: true
+        });
+        
+        if (createError) {
+          console.error('Error creating bucket:', createError);
+          throw createError;
+        }
+      }
+
       // Upload the file
       const fileExt = file.name.split('.').pop();
       const fileName = `${crypto.randomUUID()}.${fileExt}`;
