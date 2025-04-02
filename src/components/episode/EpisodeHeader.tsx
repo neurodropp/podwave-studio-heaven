@@ -1,5 +1,7 @@
+
 import { Button } from "@/components/ui/button";
 import { Edit, ArrowLeft, Trash2 } from "lucide-react";
+import styles from "./EpisodeHeader.module.css";
 
 interface EpisodeHeaderProps {
   title: string;
@@ -10,8 +12,8 @@ interface EpisodeHeaderProps {
 
 export const EpisodeHeader = ({ title, onBack, onEdit, onDelete }: EpisodeHeaderProps) => {
   return (
-    <div className="flex justify-between items-center mb-6">
-      <div className="flex items-center gap-4">
+    <div className={styles.headerContainer}>
+      <div className={styles.titleGroup}>
         <Button 
           variant="ghost" 
           onClick={onBack}
@@ -19,9 +21,9 @@ export const EpisodeHeader = ({ title, onBack, onEdit, onDelete }: EpisodeHeader
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+        <h1 className={styles.title}>{title}</h1>
       </div>
-      <div className="flex gap-4">
+      <div className={styles.actionGroup}>
         <Button onClick={onEdit}>
           <Edit className="mr-2 h-4 w-4" />
           Edit Episode

@@ -1,0 +1,32 @@
+
+/* Layout Styles */
+.container-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.page-section {
+  margin-bottom: 2rem;
+}
+
+.flex-container {
+  display: flex;
+  gap: 1rem;
+}
+
+.grid-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .container-main {
+    padding: 1rem;
+  }
+  
+  .flex-container {
+    flex-direction: column;
+  }
+}

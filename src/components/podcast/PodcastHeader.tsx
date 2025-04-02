@@ -1,12 +1,13 @@
 
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Share2, Pencil, Trash2, Rss } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { copyToClipboard } from "@/lib/clipboard";
+import styles from "./PodcastHeader.module.css";
 
 interface PodcastHeaderProps {
   podcast: any;
@@ -100,21 +101,21 @@ export const PodcastHeader = ({
   };
 
   return (
-    <div className="flex flex-col md:flex-row gap-6 mb-8 items-start md:items-center">
-      <Avatar className="h-24 w-24 rounded-md border">
+    <div className={styles.headerContainer}>
+      <Avatar className={styles.avatar}>
         <AvatarImage src={podcast.coverImageUrl} alt={podcast.title} />
         <AvatarFallback className="text-lg rounded-md">
           {getInitials(podcast.title)}
         </AvatarFallback>
       </Avatar>
 
-      <div className="flex-1">
-        <h1 className="text-3xl font-bold mb-1">{podcast.title}</h1>
-        <p className="text-gray-500 text-sm mb-3">
+      <div className={styles.headerContent}>
+        <h1 className={styles.title}>{podcast.title}</h1>
+        <p className={styles.description}>
           {podcast.shortDescription || podcast.description?.substring(0, 120)}
           {podcast.description?.length > 120 && "..."}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className={styles.buttonGroup}>
           <Button
             variant="outline"
             size="sm"
@@ -170,14 +171,14 @@ export const PodcastHeader = ({
       
       {/* RSS Feed Dialog */}
       <AlertDialog open={isRssDialogOpen} onOpenChange={setIsRssDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className={styles.dialogContent}>
           <AlertDialogHeader>
             <AlertDialogTitle>RSS Feed URL</AlertDialogTitle>
             <AlertDialogDescription>
               Use this URL to subscribe to your podcast in apps and directories:
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="bg-gray-100 p-3 rounded-md overflow-x-auto">
+          <div className={styles.codeBlock}>
             <code className="text-sm break-all">{rssUrl}</code>
           </div>
           <AlertDialogFooter>
