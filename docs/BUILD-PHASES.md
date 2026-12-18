@@ -50,7 +50,7 @@ Le milestone raggruppano risultati, le dipendenze GitHub determinano l’ordine 
 | Identità e catalogo | Entrambi i marchi. Catalogo diretto con «Accesso admin». | Design system e varianti restituite da Claude Design. |
 | Storico | Migrare alla fine lo storico delle serie autorizzate. Preservare Eléctrico 28 su Spotify. | Censimento completo, corrispondenze tra inventari, gestione dei conflitti e serie per il primo rilascio nativo. |
 | Regia e metadati | Anteprima, poi automazione per serie. Eccezioni in revisione. | Campioni MP3, fine trasferimento di Cobian, protocollo, tag obbligatori, fuso e regole per repliche. |
-| Infrastruttura | Partire dal server attuale e confrontare un archivio audio separato. | Costi, limiti, cache, log, ripristino e prova sotto carico. |
+| Infrastruttura | Provare [Workers Free per PodWave e hosting esistente per gli MP3](INFRASTRUCTURE.md). | Verificare uso consentito, quote, log, backup, picchi e confronto con storage separato. |
 | Statistiche | Tre livelli. Player PodWave e WordPress, server audio, Spotify e Apple. Altri canali nella seconda iterazione. | CSV reali, disponibilità Apple, soglie, conservazione e copertura minima per fonte. |
 | WordPress | Elenco con player e dettaglio facoltativo, senza nuovi articoli automatici. | Associare programmi e vecchi contenuti, evitare importatori concorrenti, provare la diretta. |
 | Ruoli | Amministratore, redazione che pubblica, sola lettura statistiche. | Primo accesso, export e permesso di forzare una replica. |
