@@ -1,8 +1,8 @@
 # Da Podcast Generator a PodWave
 
-**Mandato.** Trasferire tutte le trasmissioni e tutto lo storico di Orme Radio. PodWave raccoglie il catalogo completo. Ogni serie ha una sola origine di pubblicazione. Per Eléctrico 28 rimane Spotify. Le procedure di cambio feed e di hosting si applicano solo alle serie effettivamente trasferite. Simulare prima su una serie esistente e provare il ritorno alla configurazione precedente. Ogni intervento in produzione richiede la finestra concordata. [Fasi e dipendenze](BUILD-PHASES.md)
+**Ordine vincolante.** Prima costruire e verificare la piattaforma con dati sintetici e un pilota nativo. Migrare gli archivi reali solo in M8, dopo la fase 30. Eléctrico 28 rimane su Spotify e nel catalogo. Escluderlo da cancellazioni, cambi di origine, lotti e dismissioni, incluse le risorse condivise necessarie alla serie. La consultazione in sola lettura dei riferimenti esistenti serve a progettare i test. Lo storico non alimenta il collaudo preliminare. [Fasi e dipendenze](BUILD-PHASES.md)
 
-## Cosa censire prima del trasferimento
+## M8 · Censimento e preparazione del primo lotto
 
 - Costruire l’elenco delle istanze partendo da server e backup, cartelle della regia, feed, pagine WordPress e directory esterne. Includere trasmissioni concluse, sospese, feed non più indicizzati e file fuori dal feed. Tenere separati programma WordPress, contenuto podcast, sorgente di importazione e istanza del generatore.
 - Per ogni serie registrare identificativo interno, vecchi indirizzi del feed e relativi alias, pagina pubblica, ID WordPress, directory collegate e ID esterni. Per ogni episodio conservare GUID originale letterale, URL di pagina e audio, metadati, date, stagioni, numeri, note, immagini, categorie, durata, dimensioni e impronte. Catalogare anche bozze, ritiri e file orfani senza renderli pubblici.
@@ -15,12 +15,12 @@
 
 Il collegamento [RSS del sito](https://www.ormeradio.it/podcast/electrico28/external.php?name=RSS) conduce al [feed Spotify/Anchor](https://anchor.fm/s/10ac3e820/podcast/rss). Alla prima verifica, 28 voci nell’amministrazione di Podcast Generator e 48 GUID distinti nel feed esterno. La differenza tra conteggi non misura le puntate mancanti. Una puntata con titolo «S2 E15» dichiara stagione 15. Conservare entrambi i valori e segnalare l’incongruenza. Il feed include anche riferimenti a trascrizioni.
 
-1. Acquisire separatamente i due inventari. Identificare corrispondenze certe, candidati, voci solo locali e voci solo Spotify. Usare gli ID e le impronte disponibili. Un titolo o un numero da solo non autorizza la fusione.
-2. Associare il catalogo pubblico al feed Spotify. Importare nell’archivio privato le voci locali non riconciliate, incluse le risorse che dipendono ancora dal generatore. Verificare che ogni riferimento rimanga disponibile dopo lo spegnimento.
-3. Aggiornare le puntate dal feed esterno senza produrre un feed parallelo, scrivere su Spotify o inviare nuovamente la serie alle directory. Conservare il percorso RSS storico verso Spotify anche dopo lo spegnimento. Non applicare il trasferimento di hosting a questa serie.
-4. Per verificare la pubblicazione nativa usare una serie di prova distinta e una serie reale concordata prima del rilascio. Il campione Mitonauti permette di provare il recupero dei GUID storici.
+1. Conservare l’istanza, i file, i GUID, gli URL pubblici, gli alias RSS e i collegamenti WordPress. Non modificare la distribuzione, gli account o i file su Spotify. Una serie esterna non si trasferisce implicitamente insieme a un’altra.
+2. Aggiornare solo la rappresentazione interna del catalogo dal feed Spotify. Conservare la versione valida se la risposta è vuota, troncata o in errore. Mettere in revisione discrepanze e materiali locali senza corrispondenza. Non eliminare le voci assenti dal feed.
+3. Identificare la serie tramite ID stabile e associazione all’origine. Impedire cancellazione e cambio origine sul server, anche se cambiano titolo o slug e anche nei processi pianificati. Se il lotto coinvolge dipendenze condivise necessarie, fermarlo prima della prima scrittura.
+4. Provare la regola con dati fittizi, includendo un lotto misto e una richiesta diretta. Verificare che riferimenti, disponibilità e identità restino intatti. Una futura migrazione di Eléctrico 28 richiede una nuova decisione di Polo.
 
-## Prove per ciascuna serie
+## M8 · Prove per ciascuna serie autorizzata
 
 | Passaggio | Condizione per procedere |
 | --- | --- |
@@ -29,6 +29,6 @@ Il collegamento [RSS del sito](https://www.ormeradio.it/podcast/electrico28/exte
 | Prova di passaggio | Conservare gli URL esistenti dove possibile. Se il feed cambia, predisporre redirect permanente, riferimento al nuovo feed e verifica sulle directory secondo le [istruzioni Apple](https://podcasters.apple.com/support/837-change-the-rss-feed-url). Verificare anche i vecchi link di puntate, MP3 e immagini. Il GUID rimane invariato anche se è un URL. |
 | Attivazione concordata | Fermare le scritture della singola istanza e gli importatori concorrenti. Catturare il delta, confrontare nuovamente e attivare un solo produttore di feed. Verificare WordPress, directory e ascolto da un abbonamento già esistente. Conservare il registro delle nuove uscite. |
 | Recupero | In caso di perdita di dati, GUID cambiati, duplicati o audio indisponibile, sospendere il lotto, riconciliare il delta e ripristinare servizio e instradamento senza riemettere puntate. Provare anche il caso di redirect già memorizzati dai client. |
-| Dismissione | Per ogni istanza documentare esito, copertura e periodo di osservazione concordato. A inventario riconciliato disattivare processi, amministrazione e accessi superflui. Mantenere backup verificati e compatibilità degli URL su un servizio indipendente da Podcast Generator. Nessuna cancellazione automatica degli originali. |
+| Dismissione | Per ogni istanza autorizzata documentare esito, copertura e periodo di osservazione concordato. A inventario riconciliato disattivare processi, amministrazione e accessi superflui. Mantenere backup verificati e compatibilità degli URL su un servizio indipendente da Podcast Generator. Nessuna cancellazione automatica degli originali. |
 
-Il passaggio termina quando ogni serie ha una destinazione verificata, tutti gli scarti hanno un esito approvato e la pubblicazione, l’ascolto e i link storici funzionano a generatore spento.
+Il passaggio termina con un esito per ogni serie, incluse le esclusioni. Verificare i collegamenti delle serie trasferite dopo la disattivazione delle sole istanze sostituite. Eléctrico 28 deve rimanere raggiungibile senza modifiche.

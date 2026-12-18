@@ -31,7 +31,7 @@ Progetta questi percorsi, su desktop e telefono.
 
 1. Un ascoltatore trova una trasmissione, ascolta una puntata, scorre le note e si iscrive. Sulla pagina WordPress del programma mostra l’elenco con player e la convivenza con la diretta. Il titolo può aprire un dettaglio con descrizione e player, come in Orme Academy. Evita la creazione di un articolo per ogni puntata.
 2. Un amministratore crea una serie, associa una cartella, vede l’anteprima di ciò che verrà importato e attiva la scansione.
-   Mostra anche Eléctrico 28, che rimane su Spotify. In questo caso si vede l’ultimo aggiornamento dal feed e si può riprovare la sincronizzazione. Escludi i comandi di pubblicazione locale.
+   Mostra anche Eléctrico 28, che rimane su Spotify. In questo caso si vede l’ultimo aggiornamento dal feed e si può riprovare la sincronizzazione. Escludi i comandi di pubblicazione locale, cancellazione e cambio origine. Se il feed è indisponibile, mantieni il catalogo visibile con l’ora dell’ultimo aggiornamento riuscito.
 3. Una puntata arriva dalla regia. Mostra il percorso automatico riuscito, il caso di un MP3 privo di titolo e un conflitto fra una nuova versione del file e una replica intenzionale.
 4. Un operatore aggiunge una puntata manualmente, controlla il feed e distingue lo stato WordPress da quello di Apple e Spotify.
 5. Il responsabile entra con «Accesso admin». Dalla panoramica di Orme Radio apre una trasmissione, sceglie una puntata e confronta due episodi a sette giorni dall’uscita. Al ritorno ritrova periodo e canali selezionati.

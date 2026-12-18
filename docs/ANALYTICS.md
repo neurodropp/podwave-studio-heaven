@@ -6,6 +6,28 @@
 
 **Due casi reali.** Spotify mostra «Riproduzioni» per Germi e «Riproduzioni e download» per Eléctrico 28. Conservare il valore combinato come tale se manca il dettaglio. Vietato sommarlo a download o riproduzioni potenzialmente inclusi. Per Eléctrico 28 Spotify resta l’origine. Il player incorporato, se autorizzato e osservabile, misura la propria sessione. I log del server PodWave non coprono l’audio erogato da altri. Indicare il dato non disponibile.
 
+## Verifica di riuso
+
+Nel [confronto delle alternative](ANALYTICS-OSS.md) ogni componente copre una funzione specifica. Per il player usare [gli intervalli riprodotti del browser](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/played) come controllo della copertura. Misurare separatamente il tempo attivo. Eventi e report passano attraverso adattatori indipendenti, con identificatori stabili, coda limitata e riesecuzione senza duplicati. Un malfunzionamento della raccolta non interrompe la riproduzione.
+
+**Prima prova OPAWG.** Eseguire `python3 tools/check_opawg.py` dalla radice. Lo [script](../tools/check_opawg.py) legge solo quattro JSON pubblici dalla [revisione fissata](https://github.com/opawg/user-agents-v2/tree/988ea1cbe0c9bb4e7cfae470d2054e96b8bce802) e verifica i relativi SHA-256 prima di usare le regole. Con i quattro file già presenti usare `--offline CARTELLA`. Nessun log o dato dell’emittente viene trasmesso.
+
+Risultato iniziale con Python 3, 992 regole compilate e 1.525 esempi del progetto superati. Superati anche cinque casi sintetici, inclusa la distinzione tra cache di Spotify e app. Il risultato misura la compatibilità con gli esempi. Per valutare la precisione effettiva occorre un campione indipendente, con conteggi attesi, falsi positivi, falsi negativi e sconosciuti separati. Un client sconosciuto resta tale. Identificare un’app non dimostra l’ascolto.
+
+## Struttura proposta per il pilota
+
+Usare inizialmente l’archivio dati e il processo pianificato del progetto se superano la prova di carico. Tenere separati i dati editoriali e le statistiche con permessi distinti. Introdurre ulteriori servizi solo se le prove mostrano un limite misurabile.
+
+| Ingresso | Chiave per gestire le ripetizioni | Limite da rispettare |
+| --- | --- | --- |
+| Eventi del player | ID evento univoco. Raggruppare per sessione, puntata e revisione. | Un ID di sessione non identifica una persona. Limitare la durata della coda ed esplicitare eventuali perdite. |
+| Log sui byte serviti | ID della richiesta lato client, origine del log e versione del file. | Separare richieste reali e riempimenti della cache. Deduplicare i download in un passaggio distinto. |
+| Report Spotify e Apple | Fonte, account, ID esterno, metrica e versione, intervallo, fuso e segmenti. | Non ripartire un dato di serie sulle singole puntate. A parità di chiave una correzione sostituisce il valore precedente. |
+
+Acquisire e convalidare ciascun lotto in isolamento. Registrare data di copertura, scarti e versione del calcolo. Aggiornare insieme gli aggregati interessati e lo stato del lotto, mantenendo visibile l’ultima versione completa in caso di errore. Un nuovo tentativo riparte dall’ultimo lotto confermato. I grafici e i CSV usano la stessa interrogazione autorizzata. Se la fonte manca, il resto della dashboard continua a funzionare.
+
+**Prova di recupero.** Interrompere un’importazione dopo la lettura e prima della conferma. Ripeterla due volte e confrontare i tre livelli con un’esecuzione pulita. Correggere una sola giornata, poi simulare il guasto del processo di analisi durante la pubblicazione. Verificare che gli altri giorni restino invariati, il ritardo sia visibile e l’episodio raggiunga ugualmente il feed.
+
 ## Cosa deve poter decidere la redazione
 
 Le metriche e le soglie seguenti sono proposte da collaudare. Ogni grafico ha una tabella equivalente, con unità e denominatore leggibili anche da telefono e tastiera.
