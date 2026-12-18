@@ -3,3 +3,6 @@
 .env.*
 !.env.example
 *.log
+
+# Materiali locali per la revisione prima della pubblicazione
+/consegne-locali/

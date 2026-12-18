@@ -4,9 +4,17 @@
 
 ## Testo da consegnare
 
-Riparti dal marchio e dalle schermate allegate per creare l’identità visiva e l’esperienza di PodWave, uno strumento editoriale per pubblicare podcast. La prima installazione è per Orme Radio. Cura il rapporto fra il marchio dello strumento nello studio e la riconoscibilità dell’emittente per chi ascolta.
+Crea un design system per PodWave, lo strumento con cui la redazione di Orme Radio pubblica e segue le sue trasmissioni. Stiamo riprogettando il prodotto da zero per questa sola emittente. Lo studio è riservato alla redazione. Il catalogo serve a trovare e ascoltare le puntate. Usa l’italiano in tutte le schermate.
 
-Preserva il carattere del lettering inclinato, la chiarezza della base bianca, l’uso delle copertine e l’immediatezza delle azioni di creazione. Verifica nel nuovo sistema se mantenere Inter, il rosa per l’episodio e il blu per il podcast. Il publisher è già configurato. La redazione lavora in italiano. Deve poter capire in pochi secondi se una puntata è pubblicata, in attesa di dati o riconosciuta come doppione.
+### Come leggere i tre allegati
+
+- **podwave.svg** è il marchio di partenza. Conserva il carattere del lettering inclinato in bianco e nero. Mostra come funziona anche a dimensioni ridotte.
+- **podwave-dashboard.png** mostra il fondo chiaro, la navigazione compatta, le copertine quadrate e le azioni rapide. Valuta Inter, il rosa per «Aggiungi episodio» e il blu per «Crea podcast». Orme Radio è già configurata. Elimina la gestione di altri publisher, il saluto dimostrativo e il riquadro «Analytics Disabled». Metti in evidenza ciò che la redazione deve controllare.
+- **podwave-home.png** dà un riferimento per tipografia e spaziature. Ripensa la home come catalogo di ascolto. Evita inviti alla registrazione, piani commerciali e promesse promozionali.
+
+Mostra quale marchio firma lo studio, il catalogo e il player incorporato. Distingui le proposte dalle scelte già confermate. Se manca un asset ufficiale di Orme Radio, usa il nome in testo e segnalalo tra i materiali da acquisire.
+
+### Percorsi da mostrare
 
 Progetta questi percorsi, su desktop e telefono.
 
@@ -16,7 +24,13 @@ Progetta questi percorsi, su desktop e telefono.
 4. Un operatore aggiunge una puntata manualmente, controlla il feed e distingue lo stato WordPress da quello di Apple e Spotify.
 5. Il responsabile confronta due puntate a sette giorni dall’uscita. Mostra tempo ascoltato, andamento, punti di abbandono, download e dati esterni. Indica chiaramente fonte, unità, aggiornamento e dati mancanti.
 
-Restituisci logotipo vettoriale e varianti, icona e favicon, palette con contrasti, scala tipografica, spaziature, componenti riutilizzabili, testi del brand e schermate annotate. Includi stati vuoti, caricamento, errori, focus da tastiera e controlli audio. Indica formati di esportazione e vincoli d’uso degli asset. Mostra come si comportano titoli lunghi, grandi cataloghi e dati incompleti.
+### Cosa consegnare per lo sviluppo
+
+1. **Identità.** Logotipo vettoriale e varianti, icona, favicon, regole di utilizzo e testi di esempio per studio, catalogo e player.
+2. **Design system.** Definisci colori per funzione con valori e contrasti, scala tipografica, spaziature e regole responsive. Consegna i valori con nomi riutilizzabili e indica dove si applicano.
+3. **Componenti.** Mostra i componenti condivisi nei cinque percorsi, con varianti, stati vuoti, caricamento, errori, focus da tastiera e controlli audio. Distingui con parole e segnali visivi l’esito dell’importazione, lo stato della puntata e la conferma di ciascun canale.
+4. **Schermate annotate.** Includi titoli lunghi, grandi cataloghi, copertina mancante e dati incompleti. Per la revisione affianca desktop e telefono in tre casi verificabili. Un caricamento riesce, un doppione rimanda all’episodio esistente e un ascoltatore avvia una puntata senza sovrapporla alla diretta.
+5. **File.** Includi sorgenti modificabili ed esportazioni, con formati e vincoli d’uso di font e asset. Elenca le decisioni ancora da approvare.
 
 ## Criterio di rientro
 
