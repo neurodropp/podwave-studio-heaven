@@ -6,7 +6,7 @@ Per le skill di design e audio segui la preferenza di Polo descritta nell’hand
 
 ## Ramo esclusivo Orme Radio
 
-Usa branch brevi da e verso `podwave-ormeradio`. Riparti da zero per applicazione, architettura, schema dati e dipendenze. Dal tag `legacy` conserva solo l’impostazione grafica documentata in `docs/legacy/`. Per costruire l’interfaccia usa il design system elaborato da Claude Design e validato con Polo in fase 02. La continuità dell’archivio editoriale e dei feed si decide separatamente con Wayfinder.
+Usa branch brevi da e verso `podwave-ormeradio`. Riparti da zero per applicazione, architettura, schema dati e dipendenze. Dal tag `legacy` conserva solo l’impostazione grafica documentata in `docs/legacy/`. Per costruire l’interfaccia usa il design system elaborato da Claude Design e validato con Polo in fase 02. Prima costruire e verificare la piattaforma con dati sintetici e un pilota nativo. Migrare gli archivi reali solo in M8, dopo la fase 30. Eléctrico 28 rimane su Spotify e nel catalogo. Escluderlo da cancellazioni, cambi di origine, lotti e dismissioni, incluse le risorse condivise necessarie alla serie. Per le statistiche confronta prima le soluzioni open source con prove ripetibili. Segui il [piano di migrazione](docs/MIGRATION.md).
 
 ## Agent skills
 
