@@ -1,6 +1,6 @@
 # PodWave per Orme Radio
 
-Alla ripresa leggi [handout](docs/HANDOUT.md), [PRD](docs/PRD.md) e la fase pertinente nel [piano](docs/BUILD-PHASES.md). Verifica su GitHub lo stato vivo di mappa, fase, dipendenze, PR e branch. Mostra una scheda di avvio in italiano. Al primo passaggio di brand ricorda a Polo di consegnare a Claude Design il [brief](docs/CLAUDE-DESIGN.md).
+Alla ripresa leggi [handout](docs/HANDOUT.md), [PRD](docs/PRD.md) e la fase pertinente nel [piano](docs/BUILD-PHASES.md). Verifica su GitHub lo stato vivo di mappa, fase, dipendenze, PR e branch. Mostra una scheda di avvio in italiano. Al primo passaggio di brand ricorda a Polo di consegnare a Claude Design il [brief](docs/CLAUDE-DESIGN.md) con i due marchi e le due schermate.
 
 Per le skill di design e audio segui la preferenza di Polo descritta nell’handout. Chiedi la scelta esplicita nella chat e fase correnti prima di applicarle. Prima di 200.000 token prepara il passaggio, conservando prove e istruzioni di ripresa.
 

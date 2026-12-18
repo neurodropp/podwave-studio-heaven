@@ -6,7 +6,7 @@
 
 ## Messaggio pronto per la nuova chat
 
-> Riprendiamo PodWave sul ramo `podwave-ormeradio`, da zero con la sola impostazione grafica di Legacy. Leggi AGENTS.md, docs/HANDOUT.md, docs/PRD.md e docs/BUILD-PHASES.md. Usa Wayfinder di Matt Pocock già installato nel progetto, apri la mappa GitHub e mostrami la fase avviabile con i blocchi e la prova finale. Se siamo all’inizio, parti dalla fase 01 e ricordami di passare il brief, il logo e le due schermate a Claude Design. Fammi solo le domande necessarie. Dopo ogni fase verifica, correggi e riprova, aggiorna GitHub e continua con il primo lavoro sbloccato. Prepara l’handoff prima di esaurire il contesto.
+> Riprendiamo PodWave sul ramo `podwave-ormeradio`, da zero con la sola impostazione grafica di Legacy. Leggi AGENTS.md, docs/HANDOUT.md, docs/PRD.md e docs/BUILD-PHASES.md. Usa Wayfinder di Matt Pocock già installato nel progetto, apri la mappa GitHub e mostrami la fase avviabile con i blocchi e la prova finale. Se siamo all’inizio, parti dalla fase 01 e ricordami di passare il brief, i due marchi e le due schermate a Claude Design. Fammi solo le domande necessarie. Dopo ogni fase verifica, correggi e riprova, aggiorna GitHub e continua con il primo lavoro sbloccato. Prepara l’handoff prima di esaurire il contesto.
 
 ## 1. Orientamento
 
@@ -30,7 +30,7 @@ La scheda di avvio in chat soddisfa la richiesta di mostrare la mappa all’aper
 | Destinazione | Pubblicare e misurare una puntata di Orme Radio dalla cartella alla pagina WordPress. |
 | Fase | [Preparare il passaggio a Claude Design](https://github.com/neurodropp/podwave-studio-heaven/issues/10) |
 | Input di Polo | Consegnare il pacchetto a Claude Design e scegliere l’identità da mantenere. |
-| Prova | Brief, SVG e schermate apribili. Collegare l’esito alla decisione di brand. |
+| Prova | Brief, SVG PodWave, PNG di Orme Radio e schermate apribili. Collegare l’esito alla decisione di brand. |
 | Lavoro autonomo | La verifica delle fonti statistiche può anticipare l’implementazione quando le sue dipendenze sono risolte. |
 
 ## 2. Usare Wayfinder
@@ -83,6 +83,6 @@ Skill suggerite e autorizzazioni da richiedere nella nuova chat
 
 ## 5. Brand e strumenti
 
-Al primo avvio consegnare a Polo il [brief](CLAUDE-DESIGN.md). In ogni fase grafica consultare l’indice anti-ai-slop del Mac e proporre le skill pertinenti con un beneficio concreto. Per esempio, Taste Skill per la composizione e Impeccable per percorsi e stati. Chiedere prima la scelta esplicita per la fase e la chat correnti. L’installazione da sola non esprime consenso. In assenza di scelta usare strumenti ordinari. Per Earshot, Real SFX e Openverse applicare la stessa preferenza e consultare sound-effects-kit. La verifica tecnica degli MP3 segue il contratto ID3 del progetto.
+Al primo avvio consegnare a Polo il [brief](CLAUDE-DESIGN.md) e i quattro allegati elencati al suo interno. La [decisione sui marchi](https://github.com/neurodropp/podwave-studio-heaven/issues/2) riguarda anche il player incorporato. In ogni fase grafica consultare l’indice anti-ai-slop del Mac e proporre le skill pertinenti con un beneficio concreto. Per esempio, Taste Skill per la composizione e Impeccable per percorsi e stati. Chiedere prima la scelta esplicita per la fase e la chat correnti. L’installazione da sola non esprime consenso. In assenza di scelta usare strumenti ordinari. Per Earshot, Real SFX e Openverse applicare la stessa preferenza e consultare sound-effects-kit. La verifica tecnica degli MP3 segue il contratto ID3 del progetto.
 
 Per modificare il tracker o il lessico, aggiornare i file in `docs/agents/`. Per dubbi sui termini consultare [GLOSSARY.md](../GLOSSARY.md). Per le integrazioni esterne controllare documentazione ufficiale e permessi effettivi della serie pilota.

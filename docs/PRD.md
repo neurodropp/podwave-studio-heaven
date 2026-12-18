@@ -10,7 +10,7 @@ Il primo rilascio serve una redazione, un publisher e molti podcast su [podcast.
 
 ## 1. Identità e prima esperienza
 
-Il prodotto si chiama **PodWave**. Orme Radio è l’editore visibile al pubblico. Lo [studio Legacy](legacy/podwave-dashboard.png) e la [home Legacy](legacy/podwave-home.png) documentano il punto di partenza. Recuperare il marchio inclinato in bianco e nero, la tipografia Inter, le superfici chiare, la navigazione compatta, le copertine quadrate e la distinzione tra azioni rosa per gli episodi e blu per i podcast come riferimenti per la revisione.
+Il prodotto si chiama **PodWave**. Orme Radio è l’editore. [Entrambi i marchi](https://github.com/neurodropp/podwave-studio-heaven/issues/2) compaiono nello studio, nel catalogo e nel player, anche incorporato in WordPress e su telefono. La gerarchia visiva si verifica con Polo in fase 02. Lo [studio Legacy](legacy/podwave-dashboard.png) e la [home Legacy](legacy/podwave-home.png) documentano il punto di partenza. Recuperare il marchio inclinato in bianco e nero, la tipografia Inter, le superfici chiare, la navigazione compatta, le copertine quadrate e la distinzione tra azioni rosa per gli episodi e blu per i podcast come riferimenti per la revisione.
 
 **All’avvio ricordare a Polo di portare il materiale in Claude Design.** Il [brief pronto per la consegna](CLAUDE-DESIGN.md) richiede asset di brand, voce e testi, componenti, flussi pubblici e amministrativi, stati ed esempi responsive. Polo sceglie la direzione e indica quali file usare prima della realizzazione visiva. I colori e i testi finali restano da validare.
 
