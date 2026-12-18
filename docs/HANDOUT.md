@@ -1,10 +1,12 @@
 # Riprendere PodWave in una nuova chat
 
-**Punto di partenza · 18 dicembre 2026.** Il mandato è progettare e collaudare PodWave per il solo publisher Orme Radio. Il codice al tag [legacy](https://github.com/neurodropp/podwave-studio-heaven/tree/legacy) documenta il precedente prototipo. Il ramo di integrazione è `v2`. La denominazione pubblica è PodWave. Prima di lavorare verificare sempre il ramo attivo, le modifiche locali e lo stato GitHub.
+**Punto di partenza · 18 dicembre 2026.** Il mandato è progettare e collaudare PodWave per il solo publisher Orme Radio. Il codice al tag [legacy](https://github.com/neurodropp/podwave-studio-heaven/tree/legacy) documenta il precedente prototipo. Il ramo di integrazione è `podwave-ormeradio`. La denominazione pubblica è PodWave. Prima di lavorare verificare sempre il ramo attivo, le modifiche locali e lo stato GitHub.
+
+**Ripartenza da zero.** Il ramo è esclusivo di Orme Radio. Progettare nuovamente flussi, codice, schema dati, migrazioni, configurazione e dipendenze. Il logo e le due schermate in [docs/legacy](legacy/) sono i soli riferimenti grafici del prototipo. Passarli con il brief a Claude Design, poi validare con Polo il design system in fase 02 prima di implementare le interfacce. La scelta sullo storico editoriale, sui GUID e sui feed resta separata.
 
 ## Messaggio pronto per la nuova chat
 
-> Riprendiamo PodWave per Orme Radio. Leggi AGENTS.md, docs/HANDOUT.md, docs/PRD.md e docs/BUILD-PHASES.md. Usa Wayfinder di Matt Pocock già installato nel progetto, apri la mappa GitHub e mostrami la fase avviabile con i blocchi e la prova finale. Se siamo all’inizio, parti dalla fase 01 e ricordami di passare il brief, il logo e le due schermate a Claude Design. Fammi solo le domande necessarie. Dopo ogni fase verifica, correggi e riprova, aggiorna GitHub e continua con il primo lavoro sbloccato. Prepara l’handoff prima di esaurire il contesto.
+> Riprendiamo PodWave sul ramo `podwave-ormeradio`, da zero con la sola impostazione grafica di Legacy. Leggi AGENTS.md, docs/HANDOUT.md, docs/PRD.md e docs/BUILD-PHASES.md. Usa Wayfinder di Matt Pocock già installato nel progetto, apri la mappa GitHub e mostrami la fase avviabile con i blocchi e la prova finale. Se siamo all’inizio, parti dalla fase 01 e ricordami di passare il brief, il logo e le due schermate a Claude Design. Fammi solo le domande necessarie. Dopo ogni fase verifica, correggi e riprova, aggiorna GitHub e continua con il primo lavoro sbloccato. Prepara l’handoff prima di esaurire il contesto.
 
 ## 1. Orientamento
 
@@ -19,7 +21,7 @@ gh issue view 1 --comments
 gh issue list --state open --label build-phase --limit 60
 ```
 
-Per le scritture verifica il profilo autorizzato sulla repo. Se il profilo corrente ha solo lettura, usa quello del proprietario limitatamente al comando. Le [istruzioni del tracker](agents/issue-tracker.md) includono le query per trovare le decisioni e le fasi avviabili. Se il clone è su un altro computer, verificare che sia stato selezionato `v2` prima di cercare i documenti.
+Per le scritture verifica il profilo autorizzato sulla repo. Se il profilo corrente ha solo lettura, usa quello del proprietario limitatamente al comando. Le [istruzioni del tracker](agents/issue-tracker.md) includono le query per trovare le decisioni e le fasi avviabili. Se il clone è su un altro computer, verificare che sia stato selezionato `podwave-ormeradio` prima di cercare i documenti.
 
 La scheda di avvio in chat soddisfa la richiesta di mostrare la mappa all’apertura. Ricalcolarla a ogni ripresa. Esempio del primo avvio:
 
@@ -49,10 +51,10 @@ La pianificazione e la costruzione hanno registri diversi. Le 33 issue `build-ph
 
 1. **Riprendere.** Controllare prima l’eventuale fase già assegnata e la sua PR. Leggere solo le sezioni pertinenti del PRD, i commenti recenti, il glossario e le decisioni collegate. Mostrare la scheda iniziale con l’obiettivo e la verifica.
 2. **Chiarire.** Se la scelta cambia il prodotto, presentare a Polo il caso concreto e la risposta consigliata. Se la decisione è già documentata, applicarla. Prendere in carico l’issue libera e indicare come riprodurre lo scenario.
-3. **Costruire.** Per il codice partire da `origin/v2` aggiornato su un branch breve, per esempio `feat/15-deduplica`. Realizzare il comportamento completo della fase, comprese migrazioni e gestione degli errori. Per una consegna di design o di ricerca produrre l’artefatto indicato nella prova.
+3. **Costruire.** Per il codice partire da `origin/podwave-ormeradio` aggiornato su un branch breve, per esempio `codex/15-deduplica`. Realizzare il comportamento completo della fase, comprese migrazioni e gestione degli errori. Per una consegna di design o di ricerca produrre l’artefatto indicato nella prova.
 4. **Verificare.** Eseguire i controlli previsti dal progetto e la prova della issue. Per modifiche all’interfaccia verificare browser desktop e mobile, tastiera e stati di errore. Per ingresso e pubblicazione provare anche interruzione, concorrenza e ripetizione. Riportare comandi, dati di prova e risultati effettivi. Segnalare le verifiche esterne ancora impossibili.
 5. **Correggere e riprovare.** Se una prova fallisce, riprodurre il problema, correggerlo e rieseguire la verifica e le regressioni interessate. Lasciare aperta la fase finché manca una prova necessaria. Se dipende da un terzo, registrare chi deve intervenire e quale riscontro serve.
-6. **Versionare.** Rivedere il diff rispetto alla specifica. Commit mirati, push del branch e PR verso `v2` con riferimento all’issue, evidenze, rischi e ripristino se opportuno. Verificare l’integrazione prima di chiudere una fase di codice. Con `v2` diverso dal ramo predefinito verificare esplicitamente la chiusura. Per fasi documentali allegare invece esito e link.
+6. **Versionare.** Rivedere il diff rispetto alla specifica. Commit mirati, push del branch e PR verso `podwave-ormeradio` con riferimento all’issue, evidenze, rischi e ripristino se opportuno. Verificare l’integrazione prima di chiudere una fase di codice. Con `podwave-ormeradio` diverso dal ramo predefinito verificare esplicitamente la chiusura. Per fasi documentali allegare invece esito e link.
 7. **Continuare.** Aggiornare lo stato GitHub, ricalcolare i blocchi e ripartire dal primo lavoro disponibile. Tenere traccia delle scelte in sospeso. La pubblicazione in produzione è una fase dedicata, con finestra e autorizzazione da concordare.
 
 ## 4. Contesto e passaggio tra chat

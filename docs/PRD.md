@@ -1,10 +1,12 @@
 # PodWave per Orme Radio
 
-**Specifica di prodotto · bozza operativa 0.1 · 18 dicembre 2026**
+**Specifica di prodotto · bozza operativa 0.2 · 18 dicembre 2026**
 
 Il primo rilascio serve una redazione, un publisher e molti podcast su [podcast.ormeradio.it](https://podcast.ormeradio.it). Un operatore deposita un MP3 nella cartella della trasmissione o lo aggiunge dallo studio. PodWave riconosce la puntata, la pubblica una volta sola, aggiorna il feed e la fa comparire nella pagina WordPress collegata. La redazione confronta il rendimento della puntata tra i canali di ascolto.
 
 [33 fasi e prove](BUILD-PHASES.md) · [Mappa delle decisioni](https://github.com/neurodropp/podwave-studio-heaven/issues/1) · [Handout](HANDOUT.md) · [Glossario](../GLOSSARY.md)
+
+**Vincolo per `podwave-ormeradio`.** Il ramo serve esclusivamente Orme Radio. L’applicazione si riprogetta da zero. Di Legacy si conserva soltanto l’impostazione grafica da passare a Claude Design. Il design system validato in fase 02 guiderà studio, catalogo, player e integrazione WordPress. La continuità dei contenuti pubblicati si valuta a parte con la [decisione su archivio e feed](https://github.com/neurodropp/podwave-studio-heaven/issues/3).
 
 ## 1. Identità e prima esperienza
 
@@ -120,7 +122,7 @@ Ogni valore espone fonte, definizione, unità, periodo, fuso, ultimo aggiornamen
 
 ## 8. Esercizio e collaudo
 
-- **Infrastruttura.** Installazione HTTPS sul sottodominio, database, storage e processi pianificati con ambienti separati. Decidere in base al server reale quanto riusare di React, TypeScript e Supabase. Confrontare storage esistente e R2 con dominio audio dedicato misurando costi, cache e accesso ai log. Verificare che un picco di ascolti lasci lo studio utilizzabile. [Cache R2](https://developers.cloudflare.com/cache/interaction-cloudflare-products/r2/)
+- **Infrastruttura.** Installazione HTTPS sul sottodominio, database, storage e processi pianificati con ambienti separati. Scegliere lo stack in base al server reale e ai requisiti del pilota. Creare da zero configurazione, schema, migrazioni e manifesti delle dipendenze. Confrontare storage esistente e R2 con dominio audio dedicato misurando costi, cache e accesso ai log. Verificare che un picco di ascolti lasci lo studio utilizzabile. [Cache R2](https://developers.cloudflare.com/cache/interaction-cloudflare-products/r2/)
 - **Accessi e dati.** Credenziali sul server, permessi minimi, protezione delle operazioni amministrative e autenticazione delle notifiche. Minimizzare i dati degli ascoltatori e definire durata di conservazione, informativa e preferenze prima della raccolta. Verificare i diritti di distribuzione on demand dei materiali in palinsesto.
 - **Recupero.** Backup e ripristino provati di catalogo, media, mappature, identificativi, registro delle acquisizioni e configurazione. Monitorare scansioni ferme, errori RSS, URL audio irraggiungibili, ritardi WordPress e fonti statistiche ferme. Assegnare al responsabile una procedura di verifica e ripresa.
 - **Consegna.** Allegare alla fase 30 una prova end-to-end reale autorizzata, riscontri delle piattaforme, verifica di ascolto mobile e desktop, risultato del ripristino, limiti residui e piano di ritorno. Estendere alle altre trasmissioni dopo il riscontro del pilota.
@@ -129,6 +131,6 @@ Ogni valore espone fonte, definizione, unità, periodo, fuso, ultimo aggiornamen
 
 **Strumenti di regia.** Definire con Polo il plugin Adobe Audition per velocizzare scrittura e validazione dei tag, verificando prima le capacità della versione installata. Su Windows pianificare la conversione da `Trasmissioni/<serie>/<anno>/` a `Podcast/<serie>/`, MP3 da 320 a 128 kbps, preservando originali, tag e artwork. Scrivere prima in un file temporaneo, verificare e poi rendere disponibile. Confrontare l’invio incrementale di Cobian con gli eventuali requisiti per un uploader PodWave.
 
-**Evoluzioni da deliberare.** App Orme Radio, pacchetto installabile autonomamente, servizio gestito per publisher esterni, registrazione, catalogo comune e discovery. Riutilizzare il core editoriale. Prima dell’apertura a terzi valutare separazione dei dati, quote, abusi, diritti, moderazione, segnalazioni e privacy. La scelta della forma di distribuzione resta aperta.
+**Evoluzioni da deliberare.** App Orme Radio, pacchetto installabile autonomamente, servizio gestito per publisher esterni, registrazione, catalogo comune e discovery. Valutare queste evoluzioni fuori dal ramo dedicato a Orme Radio. Prima dell’apertura a terzi valutare separazione dei dati, quote, abusi, diritti, moderazione, segnalazioni e privacy. La scelta della forma di distribuzione resta aperta.
 
 Le decisioni ancora necessarie per il pilota sono collegate alle fasi nel [piano operativo](BUILD-PHASES.md). Le proposte tecniche diventano vincoli dopo la relativa decisione con Polo.
