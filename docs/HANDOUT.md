@@ -2,7 +2,7 @@
 
 **Punto di partenza · 18 dicembre 2026.** Il mandato è progettare e collaudare PodWave per il solo publisher Orme Radio. Il codice al tag [legacy](https://github.com/neurodropp/podwave-studio-heaven/tree/legacy) documenta il precedente prototipo. Il ramo di integrazione è `podwave-ormeradio`. La denominazione pubblica è PodWave. Prima di lavorare verificare sempre il ramo attivo, le modifiche locali e lo stato GitHub.
 
-**Ripartenza da zero.** Il ramo è esclusivo di Orme Radio. Progettare nuovamente flussi, codice, schema dati, migrazioni, configurazione e dipendenze. Il logo e le due schermate in [docs/legacy](legacy/) sono i soli riferimenti grafici del prototipo. Passarli con il brief a Claude Design, poi validare con Polo il design system in fase 02 prima di implementare le interfacce. La scelta sullo storico editoriale, sui GUID e sui feed resta separata.
+**Ripartenza da zero.** Il ramo è esclusivo di Orme Radio. Progettare nuovamente flussi, codice, schema dati, migrazioni, configurazione e dipendenze. Il logo e le due schermate in [docs/legacy](legacy/) sono i soli riferimenti grafici del prototipo. Passarli con il brief a Claude Design, poi validare con Polo il design system in fase 02 prima di implementare le interfacce. Migrare tutto lo storico da Podcast Generator, preservando GUID e continuità dei collegamenti. Leggere il [piano di migrazione](MIGRATION.md) e le [specifiche delle statistiche](ANALYTICS.md).
 
 ## Messaggio pronto per la nuova chat
 
@@ -19,6 +19,7 @@ git fetch origin --tags
 gh repo view --json nameWithOwner,viewerPermission
 gh issue view 1 --comments
 gh issue list --state open --label build-phase --limit 60
+gh api 'repos/{owner}/{repo}/milestones?state=all' --jq '.[] | [.title,.open_issues,.closed_issues]'
 ```
 
 Per le scritture verifica il profilo autorizzato sulla repo. Se il profilo corrente ha solo lettura, usa quello del proprietario limitatamente al comando. Le [istruzioni del tracker](agents/issue-tracker.md) includono le query per trovare le decisioni e le fasi avviabili. Se il clone è su un altro computer, verificare che sia stato selezionato `podwave-ormeradio` prima di cercare i documenti.
@@ -45,7 +46,7 @@ Invocazione esplicita, in un client che espone i comandi slash:
 
 In Codex è sufficiente anche chiedere «Usa la skill wayfinder del progetto e apri la mappa del pilota». La mappa è una issue con domande figlie e dipendenze. Mostrare il titolo della domanda e la proposta consigliata. Per quelle interattive usare grilling e domain-modeling. **Una decisione interattiva per sessione Wayfinder.** L’esito è una scelta confermata da Polo con un commento di risoluzione e un rimando nella mappa. Le ipotesi del PRD restano proposte fino a quel momento. Se emerge un’altra domanda, collegarla alle sole fasi effettivamente bloccate. Se c’è un lavoro indipendente avviabile, proseguire.
 
-La pianificazione e la costruzione hanno registri diversi. Le 33 issue `build-phase` rappresentano risultati verificabili. I blocchi nativi indicano le dipendenze effettive. L’ordine numerico è la sequenza preferita a parità di condizioni. Ogni fase ha una prova e un risultato consultabile. Le ultime tre si svolgono dopo il pilota.
+La pianificazione e la costruzione hanno registri diversi. Le 40 issue `build-phase` rappresentano risultati verificabili. I blocchi nativi indicano le dipendenze effettive. L’ordine numerico è la sequenza preferita a parità di condizioni. Ogni fase ha una prova e un risultato consultabile. Le fasi 31–33 si svolgono dopo il pilota. Le fasi 30A e 30B coprono migrazione completa e dismissione del generatore.
 
 ## 3. Ciclo di una fase
 

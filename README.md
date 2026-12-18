@@ -2,6 +2,8 @@
 
 Questo ramo, `podwave-ormeradio`, è dedicato alla redazione di Orme Radio. L’obiettivo è pubblicare una puntata una sola volta dalla regia al catalogo, al feed e alla pagina WordPress, poi misurarne gli ascolti.
 
+La pagina pubblica apre il catalogo con «Accesso admin». Lo studio include [statistiche per radio, podcast ed episodio](docs/ANALYTICS.md). Il [piano di migrazione](docs/MIGRATION.md) copre l’intero storico di Podcast Generator e la sincronizzazione delle serie che mantengono un’origine esterna.
+
 ## Da dove partire
 
 - Consulta la [mappa Wayfinder](https://github.com/neurodropp/podwave-studio-heaven/issues/1) per le decisioni aperte e il [piano](docs/BUILD-PHASES.md) per dipendenze e prove.

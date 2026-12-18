@@ -14,6 +14,8 @@ La redazione pubblica puntate dalla regia e dallo studio. Il responsabile contro
 
 Un MP3 deve produrre una sola puntata, anche se arriva dalla cartella e dallo studio. La redazione deve riconoscere un doppione, correggere un errore e capire dove la puntata è disponibile.
 
+La pagina iniziale mostra direttamente il catalogo di tutti i podcast pubblicati e il pulsante «Accesso admin». Lo studio offre statistiche riservate per episodio, per podcast e per l’intera emittente.
+
 ## Operating Context
 
 Un publisher, Orme Radio. Interfaccia italiana su desktop e telefono. Il [PRD](docs/PRD.md) descrive i percorsi e il [glossario](GLOSSARY.md) i termini editoriali. Le scelte aperte restano nella [mappa Wayfinder](https://github.com/neurodropp/podwave-studio-heaven/issues/1).

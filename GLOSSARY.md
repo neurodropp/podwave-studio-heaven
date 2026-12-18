@@ -23,3 +23,7 @@ Termini condivisi per la pubblicazione delle trasmissioni di Orme Radio.
 **Consegna audio** è il trasferimento di dati relativo a un **episodio** verso un client.
 
 **Ascolto misurato** è la riproduzione osservata da un player secondo la definizione della fonte che la rileva.
+
+**Origine di pubblicazione** è il servizio che pubblica le puntate e mantiene il feed ufficiale di un **podcast**. Per Eléctrico 28 resta Spotify.
+
+**Podcast sincronizzato** è una serie di cui PodWave aggiorna il catalogo a partire da un’**origine di pubblicazione** esterna.

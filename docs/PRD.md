@@ -1,12 +1,12 @@
 # PodWave per Orme Radio
 
-**Specifica di prodotto · bozza operativa 0.2 · 18 dicembre 2026**
+**Specifica di prodotto · bozza operativa 0.3 · 18 dicembre 2026**
 
-Il primo rilascio serve una redazione, un publisher e molti podcast su [podcast.ormeradio.it](https://podcast.ormeradio.it). Un operatore deposita un MP3 nella cartella della trasmissione o lo aggiunge dallo studio. PodWave riconosce la puntata, la pubblica una volta sola, aggiorna il feed e la fa comparire nella pagina WordPress collegata. La redazione confronta il rendimento della puntata tra i canali di ascolto.
+Il primo rilascio serve una redazione, un publisher e molti podcast su [podcast.ormeradio.it](https://podcast.ormeradio.it). Un operatore deposita un MP3 nella cartella della trasmissione gestita direttamente o lo aggiunge dallo studio. PodWave riconosce la puntata, la pubblica una volta sola, aggiorna il feed e la fa comparire nella pagina WordPress collegata. La redazione confronta il rendimento della puntata tra i canali di ascolto.
 
-[33 fasi e prove](BUILD-PHASES.md) · [Mappa delle decisioni](https://github.com/neurodropp/podwave-studio-heaven/issues/1) · [Handout](HANDOUT.md) · [Glossario](../GLOSSARY.md)
+[40 fasi e 9 milestone](BUILD-PHASES.md) · [Mappa delle decisioni](https://github.com/neurodropp/podwave-studio-heaven/issues/1) · [Handout](HANDOUT.md) · [Glossario](../GLOSSARY.md)
 
-**Vincolo per `podwave-ormeradio`.** Il ramo serve esclusivamente Orme Radio. L’applicazione si riprogetta da zero. Di Legacy si conserva soltanto l’impostazione grafica da passare a Claude Design. Il design system validato in fase 02 guiderà studio, catalogo, player e integrazione WordPress. La continuità dei contenuti pubblicati si valuta a parte con la [decisione su archivio e feed](https://github.com/neurodropp/podwave-studio-heaven/issues/3).
+**Vincolo per `podwave-ormeradio`.** Il ramo serve esclusivamente Orme Radio. L’applicazione si riprogetta da zero. Di Legacy si conserva soltanto l’impostazione grafica da passare a Claude Design. Il design system validato in fase 02 guiderà studio, catalogo, player e integrazione WordPress. L’intero storico editoriale migra da Podcast Generator a PodWave. La [procedura di migrazione](MIGRATION.md) separa il recupero dei contenuti dalla riscrittura del software.
 
 ## 1. Identità e prima esperienza
 
@@ -21,7 +21,7 @@ Il prodotto si chiama **PodWave**. Orme Radio è l’editore. [Entrambi i marchi
 | Persona | Risultato che deve poter ottenere |
 | --- | --- |
 | Redazione | Creare una serie, associare la cartella, pubblicare o programmare un MP3, controllare gli errori e correggere una puntata. |
-| Responsabile | Configurare ingressi, accessi e distribuzione, controllare l’esito di ogni sincronizzazione e confrontare gli ascolti. I ruoli definitivi sono aperti. |
+| Responsabile | Configurare ingressi, accessi e distribuzione, controllare l’esito di ogni sincronizzazione e confrontare gli ascolti. L’amministratore configura e importa. La redazione prepara e pubblica. Il ruolo di sola lettura consulta le statistiche. |
 | Ascoltatore | Trovare una trasmissione, ascoltare da telefono o computer e iscriversi tramite feed o piattaforma. |
 | Gestore WordPress | Collegare una pagina al podcast una volta e ricevere lì nuovi episodi, correzioni e ritiri. |
 
@@ -43,12 +43,18 @@ Il prodotto si chiama **PodWave**. Orme Radio è l’editore. [Entrambi i marchi
 
 **Studio riservato.** Accesso autenticato e permessi controllati sul server. La home mostra nuove puntate, elementi da rivedere, errori, ultimo controllo delle cartelle e azioni rapide. Scheda serie con impostazioni, episodi filtrabili, distribuzione, collegamento WordPress e statistiche. Scheda episodio con anteprima audio, origine dei valori, correzione, programmazione, pubblicazione, sostituzione e ritiro. Registrare autore e data delle operazioni sensibili. Nessuna registrazione aperta nel pilota.
 
-**Catalogo pubblico.** Home Orme Radio, ultime uscite, ricerca, pagina serie con elenco paginato e iscrizione, pagina episodio con note, condivisione e player. Comandi per avvio, pausa, posizione, durata, volume e velocità. Verificare tastiera, focus, etichette, contrasto, telefono, rete lenta e sorgente indisponibile. Evitare avvio automatico e sovrapposizioni con il flusso live di WordPress.
+**Catalogo pubblico.** La radice di podcast.ormeradio.it apre direttamente il catalogo di tutti i podcast pubblicati, senza landing promozionale. Copertina e titolo portano alle puntate. Il pulsante «Accesso admin» apre l’autenticazione dello studio anche su telefono. Ricerca, pagina serie con elenco paginato e iscrizione, pagina episodio con note, condivisione e player sono accessibili senza login. Escludere bozze, ritiri e statistiche riservate anche dalle risposte pubbliche. Comandi per avvio, pausa, posizione, durata, volume e velocità. Verificare tastiera, focus, etichette, contrasto, telefono, rete lenta e sorgente indisponibile. Evitare avvio automatico e sovrapposizioni con il flusso live di WordPress.
+
+### Origine della serie
+
+Il catalogo riunisce serie gestite da PodWave e serie sincronizzate da un feed esterno. Per **Eléctrico 28** l’origine resta Spotify. Importare e aggiornare le voci, conservare link e GUID, mostrare la provenienza e l’ultimo aggiornamento. Disabilitare caricamento, scansioni di pubblicazione, invio alle directory e generazione di un secondo feed per questa serie. La rimozione dal feed esterno va verificata prima di intervenire sul catalogo.
 
 ## 4. Dal computer alla pubblicazione
 
+Il percorso seguente riguarda le serie pubblicate da PodWave. Dopo l’anteprima iniziale, attivare l’automatismo per serie solo su MP3 completi, con tag validi e senza conflitti. Inviare le eccezioni in revisione.
+
 1. Il programma di trasferimento esistente, inizialmente Cobian se compatibile, carica sulla destinazione FTP. Per ciascuna serie l’amministratore configura e prova un percorso univoco. Proposta iniziale, una cartella per serie come `/Podcast/Germi/`, con anno facoltativo e ricorsione esplicita. Rifiutare percorsi sovrapposti che assegnerebbero lo stesso file a due serie. Preferire SFTP o FTPS se disponibili. Se il volume è locale al server, permetterne la lettura diretta.
-2. **Prima scansione controllata.** Censire lo storico e classificare nuovi, già presenti e ambigui prima di attivare l’automatismo. Scegliere per serie se importare lo storico, collegarlo a dati preesistenti o registrarlo come già visto. Conservare il risultato del censimento. Un semplice confronto con la data odierna perde file trasferiti in ritardo.
+2. **Prima scansione controllata.** Censire lo storico e classificare nuovi, già presenti e ambigui prima di attivare l’automatismo. Importare lo storico completo e collegare le corrispondenze verificate. Marcare come già acquisiti i file riconciliati. Conservare il risultato del censimento. Un semplice confronto con la data odierna perde file trasferiti in ritardo.
 3. Il server esegue un job anche senza visite al sito. L’operatore può avviarlo a mano. Registrare inizio, ultimo successo, prossima esecuzione, file trovati, importati, ignorati e sospesi. Un errore su una serie permette alle altre di procedere.
 4. **Fine trasferimento.** Preferire un file temporaneo rinominato a fine upload o un segnale di completamento. Dove assente, controllare stabilità su più passaggi e integrità del flusso MP3. Una pausa di rete può simulare un file stabile. In caso di dubbio trattenere il file, riprovare e segnalare. Ignorare file temporanei ed estensioni estranee. Verificare il formato effettivo.
 5. Il caricamento manuale e quello da cartella passano dagli stessi controlli. Leggere tag e dati tecnici, rilevare conflitti, mostrare anteprima e conservare la provenienza. Un file valido con i campi necessari segue la regola di pubblicazione della serie. Prevedere anche l’ingresso in bozza.
@@ -88,26 +94,28 @@ Una correzione manuale prevale sulle successive scansioni. Sanificare testi e im
 
 ## 5. RSS, piattaforme e continuità
 
-Produrre un feed RSS 2.0 pubblico HTTPS per serie con namespace necessari, XML UTF-8 valido, campi di canale e puntata, artwork, categorie ammesse, date con fuso e un enclosure per episodio con URL univoco, lunghezza effettiva in byte e tipo `audio/mpeg`. Il GUID resta stabile anche se cambiano titolo, numero o file. Verificare HEAD e richieste parziali, compreso lo spostamento nel player. Rendere visibili solo episodi pubblicati alla data corrente e disponibili. [Requisiti Apple](https://podcasters.apple.com/support/823-podcast-requirements)
+Per le serie gestite direttamente produrre un feed RSS 2.0 pubblico HTTPS per serie con namespace necessari, XML UTF-8 valido, campi di canale e puntata, artwork, categorie ammesse, date con fuso e un enclosure per episodio con URL univoco, lunghezza effettiva in byte e tipo `audio/mpeg`. Il GUID resta stabile anche se cambiano titolo, numero o file. Verificare HEAD e richieste parziali, compreso lo spostamento nel player. Rendere visibili solo episodi pubblicati alla data corrente e disponibili. [Requisiti Apple](https://podcasters.apple.com/support/823-podcast-requirements)
 
 Sostituire il feed solo dopo una validazione positiva. Mostrare l’ultima versione valida e l’eventuale errore nello studio. In caso di ritiro urgente, bloccare subito l’erogazione controllata del file e invalidare le copie in cache. Verificare separatamente feed, pagine e destinazioni che ospitano copie esterne.
 
 **Distribuzione guidata.** Per Apple Podcasts, Spotify e gli altri aggregatori fornire URL copiabile, controlli tecnici, percorso per invio o rivendicazione, stato, URL pubblico, ultima verifica e azione successiva. Dopo l’associazione iniziale la piattaforma legge gli aggiornamenti RSS con i propri tempi. Mantenere separati i controlli automatizzabili e i passaggi che richiedono l’account del titolare. [Apple Podcasts Connect](https://podcasters.apple.com/support/897-submit-a-show) · [Spotify for Creators](https://support.spotify.com/se/creators/article/adding-a-new-show-to-your-spotify-for-creators-account/)
 
-**Archivio.** Il sito ha già un [catalogo WordPress](https://www.ormeradio.it/podcasts/). Verificare quali episodi e feed sono in uso prima della migrazione. Conservare i GUID già distribuiti e prevedere redirect permanenti se cambiano gli indirizzi dei feed. Provare il ritorno alla configurazione precedente su una serie campione. Nel Legacy il generatore statico compone il GUID col numero e scrive una lunghezza audio pari a zero. Il secondo generatore omette la lunghezza. Coprire entrambi i casi in regressione. [Migrazione feed Apple](https://podcasters.apple.com/support/837-change-the-rss-feed-url)
+**Archivio.** Migrare tutte le istanze, comprese le serie terminate. Provare il passaggio su una serie esistente, estenderlo per lotti e dismettere Podcast Generator dopo la verifica di tutte le serie. Il sito ha già un [catalogo WordPress](https://www.ormeradio.it/podcasts/). Verificare quali episodi e feed sono in uso prima della migrazione. Conservare i GUID già distribuiti e prevedere redirect permanenti se cambiano gli indirizzi dei feed. Provare il ritorno alla configurazione precedente su una serie campione. Nel Legacy il generatore statico compone il GUID col numero e scrive una lunghezza audio pari a zero. Il secondo generatore omette la lunghezza. Coprire entrambi i casi in regressione. [Migrazione feed Apple](https://podcasters.apple.com/support/837-change-the-rss-feed-url)
 
 ## 6. Plugin WordPress e app mobile
 
 Creare un plugin PodWave indipendente dal componente a pagamento del tema. Configurare la relazione tra ID del podcast e ID della pagina o del contenuto WordPress, inclusi tipi personalizzati. Il percorso `/trasmissioni/nome/` è illustrativo. Esistono anche [pagine sotto /shows/](https://www.ormeradio.it/shows/una-canzone-per-te/). Verificare il tipo effettivo in staging.
 
-- Proposta per il pilota. Un blocco o shortcode sulla pagina esistente mostra puntate in ordine di pubblicazione, player incorporato e link di riserva. WordPress memorizza i dati di visualizzazione. L’MP3 resta sul servizio audio. La creazione di articoli dedicati è una decisione aperta.
+- La pagina del programma mostra un elenco con player. Collegare il tipo WordPress `shows` o la pagina esistente al podcast. Conservare gli URL dei contenuti storici `podcast`. Nessun nuovo articolo automatico. Il titolo può aprire il dettaglio della puntata con descrizione e player, come in Orme Academy. WordPress memorizza i dati di visualizzazione e lascia l’MP3 al servizio audio.
 - Prima sincronizzazione dell’intero catalogo disponibile tramite API paginata o RSS completo. Usare l’ID stabile per inserire o aggiornare. Preferire un controllo periodico affidabile e una notifica HTTP firmata per accelerare. Verificare firma, validità temporale e identificatore evento. Rileggere lo stato corrente da PodWave. Riconciliare ritiri e modifiche anche a notifiche perse.
 - Mostrare ultima sincronizzazione, errore e riprova. Conservare l’ultima lista valida durante guasti temporanei. Una risposta parziale o un episodio uscito dalla finestra RSS non autorizzano la cancellazione. Per orari prevedibili usare uno scheduler di sistema. [WordPress, cron](https://developer.wordpress.org/plugins/cron/)
 - Esporre un contratto di lettura versionato per la futura app Orme Radio. Elenco serie, dettaglio, episodi paginati, modifiche e ritiri, ID, titolo, descrizione, immagini, durata, date e URL audio. Applicare gli stessi filtri di visibilità del catalogo. Escludere credenziali, bozze, log e percorsi privati. Verificare con un client indipendente. Eventuali comandi editoriali da mobile richiederanno una scelta successiva.
 
 ## 7. Analytics unificate
 
-La domanda della redazione è «Come sta andando questa puntata rispetto alle altre, dove viene ascoltata e quando le persone smettono di seguirla?». Dare priorità alla verificabilità delle fonti fin dall’inizio. Esporre livelli publisher, serie ed episodio, intervallo, canale e confronto a pari giorni dall’uscita. Proporre 7, 28 e 90 giorni, confronto con periodo precedente ed esportazione CSV della vista.
+**Requisito di rilascio.** La dashboard admin aggrega l’intero catalogo di Orme Radio. Ogni podcast ha una vista della serie e ogni episodio ha un dettaglio. Navigando tra i tre livelli si mantengono periodo e filtri compatibili. Le viste e gli export richiedono un’autorizzazione sul server. Il [piano di misurazione](ANALYTICS.md) distingue requisiti, proposte e fonti da verificare.
+
+La domanda della redazione è «Come sta andando questa puntata rispetto alle altre, dove viene ascoltata e quando le persone smettono di seguirla?». Dare priorità alla verificabilità delle fonti fin dall’inizio. Esporre livelli publisher, serie ed episodio, intervallo, canale e confronto a pari giorni dall’uscita. Nel primo rilascio includere i player PodWave e WordPress, il server audio, Spotify e Apple. Altri aggregatori nella seconda iterazione. Proporre 7, 28 e 90 giorni, confronto con periodo precedente ed esportazione CSV della vista.
 
 | Fonte | Misure desiderate | Prova di disponibilità |
 | --- | --- | --- |
@@ -122,10 +130,10 @@ Ogni valore espone fonte, definizione, unità, periodo, fuso, ultimo aggiornamen
 
 ## 8. Esercizio e collaudo
 
-- **Infrastruttura.** Installazione HTTPS sul sottodominio, database, storage e processi pianificati con ambienti separati. Scegliere lo stack in base al server reale e ai requisiti del pilota. Creare da zero configurazione, schema, migrazioni e manifesti delle dipendenze. Confrontare storage esistente e R2 con dominio audio dedicato misurando costi, cache e accesso ai log. Verificare che un picco di ascolti lasci lo studio utilizzabile. [Cache R2](https://developers.cloudflare.com/cache/interaction-cloudflare-products/r2/)
+- **Infrastruttura.** Installazione HTTPS sul sottodominio, database, storage e processi pianificati con ambienti separati. Valutare prima il server attuale e confrontarlo con un archivio audio separato. Scegliere lo stack in base al server reale e ai requisiti del pilota. Creare da zero configurazione, schema, migrazioni e manifesti delle dipendenze. Confrontare storage esistente e R2 con dominio audio dedicato misurando costi, cache e accesso ai log. Verificare che un picco di ascolti lasci lo studio utilizzabile. [Cache R2](https://developers.cloudflare.com/cache/interaction-cloudflare-products/r2/)
 - **Accessi e dati.** Credenziali sul server, permessi minimi, protezione delle operazioni amministrative e autenticazione delle notifiche. Minimizzare i dati degli ascoltatori e definire durata di conservazione, informativa e preferenze prima della raccolta. Verificare i diritti di distribuzione on demand dei materiali in palinsesto.
 - **Recupero.** Backup e ripristino provati di catalogo, media, mappature, identificativi, registro delle acquisizioni e configurazione. Monitorare scansioni ferme, errori RSS, URL audio irraggiungibili, ritardi WordPress e fonti statistiche ferme. Assegnare al responsabile una procedura di verifica e ripresa.
-- **Consegna.** Allegare alla fase 30 una prova end-to-end reale autorizzata, riscontri delle piattaforme, verifica di ascolto mobile e desktop, risultato del ripristino, limiti residui e piano di ritorno. Estendere alle altre trasmissioni dopo il riscontro del pilota.
+- **Consegna.** Allegare alla fase 30 una prova end-to-end reale autorizzata, riscontri delle piattaforme, verifica di ascolto mobile e desktop, risultato del ripristino, limiti residui e piano di ritorno. Le fasi 30A e 30B estendono la migrazione a tutto il catalogo e verificano la dismissione del vecchio generatore.
 
 ## 9. Dopo il pilota
 
